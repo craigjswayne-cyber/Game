@@ -12,12 +12,13 @@ import { playerValue } from '../../game/attributes'
 import { fmtMoney, seasonLabel } from '../../game/model'
 import { t, localeTag, compLabel } from '../../game/i18n'
 import { Glyph } from '../glyphs'
-import { listSaves, type SaveMeta } from '../../game/save'
 import { SUPPORTER_SKU, buyOwnable, proChallengesOpen, saveSlotLimit } from '../../game/monetise'
 import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId } from '../../game/prochallenge'
-import { OverwriteConfirm, SLOTS as SAVE_SLOTS, slotName } from './Saves'
+import { OverwriteConfirm, SLOTS as SAVE_SLOTS, SavesUnread, slotName, useSaveList } from './Saves'
 import { rowNav } from '../rowNav'
+import { setBackHandler } from '../backStack'
 import { acc } from '../accent'
+import { endingText } from '../purchase'
 import { cleanName, MANAGER_NAME_MAX, normaliseName } from '../nameCase'
 
 // Guided setup: STEP x OF 4, breadcrumbs, tile grids,
@@ -62,11 +63,18 @@ export default function NewGame() {
   const [proId, setProId] = useState<ProChallengeId | null>(null)
   const [isPro, setIsPro] = useState(() => proChallengesOpen())
   const [proMsg, setProMsg] = useState<string | null>(null)
+  const [buying, setBuying] = useState(false)
   const pickPro = async (id: ProChallengeId) => {
+    if (buying) return
     setProMsg(null)
     if (!isPro) {
+      setBuying(true)
+      setProMsg(t('till.asking'))
       const out = await buyOwnable(SUPPORTER_SKU)
-      if (out !== 'owned') { setProMsg(t('pro.notBought')); return }
+      setBuying(false)
+      // the store's own reason, unless he simply backed out (2.0.2, C1-13)
+      if (out !== 'owned') { setProMsg(out === 'cancelled' ? t('pro.notBought') : endingText(out)); return }
+      setProMsg(null)
       setIsPro(true)
       claimSupporter()
     }
@@ -82,9 +90,8 @@ export default function NewGame() {
    * it is empty, then the first empty one, and when all four are full it asks
    * which to replace rather than choosing for you. */
   const activeSlot = useStore(s => s.saveSlot)
-  const [saves, setSaves] = useState<SaveMeta[] | null>(null)
+  const { saves, failed: savesFailed, refresh } = useSaveList()
   const [pickSlot, setPickSlot] = useState<string | null>(null)
-  useEffect(() => { void listSaves().then(setSaves).catch(() => setSaves([])) }, [])
   const usedSlots = new Set((saves ?? []).map(sv => sv.slot))
   // a new career that takes a used slot asks first, naming the career it
   // deletes (Craig, 12 Dec night, M3)
@@ -174,7 +181,7 @@ export default function NewGame() {
     : step === 0 ? t('wizard.needCompetition')
     : step === 1 ? t('wizard.needClub')
     : step === 2 ? t('wizard.needName')
-    : t('wizard.needSlot')
+    : savesFailed ? null : t('wizard.needSlot')
 
   const next = () => {
     if (step < 3) { setStep(step + 1); return }
@@ -215,6 +222,12 @@ export default function NewGame() {
     if (challengeId && step === 2) { setChallengeId(null); setClubId(null); setLeagueIdx(null); setStep(0); return }
     setStep(step - 1)
   }
+  // the phone's Back is this wizard's own back arrow until its first step
+  useEffect(() => setBackHandler(() => {
+    if (step === 0) return false
+    prev()
+    return true
+  }))
 
   const squad = club ? squads.get(club.id) ?? club.players : []
   const starPlayer = [...squad].sort((a, b) => b.q - a.q)[0] ?? null
@@ -303,7 +316,7 @@ export default function NewGame() {
             <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6 }}>
               {defs.map((d, i) => (
                 <button key={d.id} data-league={d.id} className={`club-pick${leagueIdx === i ? ' sel' : ''}`} style={{ margin: 0 }}
-                  onClick={() => { setLeagueIdx(i); setClubId(null); setStep(1) }}>
+                  onClick={() => { setLeagueIdx(i); setClubId(null); setChallengeId(null); setStep(1) }}>
                   <span style={{ fontSize: '1rem', color: 'var(--gold)' }}><Glyph name="trophy" /></span>
                   <span className="cname">{compLabel(d.name)}</span>
                   <span className="muted">{t('wizard.clubCount', { n: d.clubs.length })}</span>
@@ -340,7 +353,7 @@ export default function NewGame() {
             <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 6 }} data-pro-challenges>
               {PRO_CHALLENGE_IDS.map(id => (
                 <button key={id} type="button" className={`card challenge-card pro-card${proId === id ? ' sel' : ''}`} style={{ margin: 0 }} data-pro={id}
-                  aria-pressed={proId === id} onClick={() => { void pickPro(id) }}>
+                  aria-pressed={proId === id} disabled={buying} aria-busy={buying} onClick={() => { void pickPro(id) }}>
                   <span style={{ flex: 1, textAlign: 'left', minWidth: 0 }}>
                     <b style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: '0.875rem', color: 'var(--text-primary)' }}>{t(`pro.${id}`)}{!isPro && <span className="pro-badge">PRO</span>}</b>
                     <span className="meta" style={{ display: 'block', fontSize: '0.75rem' }}>{t(`pro.${id}Desc`, { n: PRO_SEASONS[id] })}</span>
@@ -372,7 +385,7 @@ export default function NewGame() {
               {[...league.clubs].sort((a, b) => b.rep - a.rep).map(c => (
                 <button key={c.id} className={`tile club-tile${clubId === c.id ? ' sel' : ''}`}
                   style={{ '--c1': c.colors[0], '--c2': c.colors[1] } as React.CSSProperties}
-                  onClick={() => setClubId(c.id)}>
+                  onClick={() => { setClubId(c.id); if (c.id !== challenge?.clubId) setChallengeId(null) }}>
                   <Crest club={c} size={34} mr={0} />
                   <b>{c.short}</b>
                 </button>
@@ -467,6 +480,7 @@ export default function NewGame() {
         {step === 3 && club && league && (
           <>
             <div className="wizard-hint">{t('wizard.allSet')}</div>
+            {savesFailed && <SavesUnread onRetry={() => void refresh()} />}
             {saves != null && (freeSlot ? (
               <div className="meta muted" style={{ margin: '0 0 8px' }}>{t('wizard.savesTo', { slot: slotName(freeSlot) })}</div>
             ) : (

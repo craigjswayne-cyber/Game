@@ -231,6 +231,8 @@ const START: Record<SiegeFrom, string[]> = {
 }
 const TRY = ['comm.trySiege1', 'comm.trySiege2', 'comm.trySiege3', 'comm.trySiege4']
 const TRY_WIDE = ['comm.trySiegeWide1', 'comm.trySiegeWide2']
+/** a short one has not earned "finally" or "at last" (W3, writingFix203) */
+const TRY_SHORT = ['comm.trySiegeShort1', 'comm.trySiegeShort2', 'comm.trySiegeShort3']
 const END: Record<Exclude<SiegeOut, 'try'>, string[]> = {
   heldup: ['comm.siegeHeld1', 'comm.siegeHeld2', 'comm.siegeHeld3'],
   knock: ['comm.siegeKnock1', 'comm.siegeKnock2', 'comm.siegeKnock3'],
@@ -317,7 +319,7 @@ export function runSiege(state: GameState, ctx: LiveCtx, side: SideCtx, opp: Sid
     if (out === 'try') {
       // the man with the ball on the last phase goes over: a forward off a pick, a back off the pass wide
       const scorer = last && side.onPitch.has(last.id) ? last : carrierOf(wide)
-      const line = said(ctx, wide ? TRY_WIDE : TRY)
+      const line = said(ctx, wide ? TRY_WIDE : R2.writingFix203 && phases <= 4 ? TRY_SHORT : TRY)
       return { out, phases, at, scorer, line, v: { player: scorer?.name ?? team, team, opp: oppT, n: phases, y: yy } }
     }
     if (out === 'pen') {

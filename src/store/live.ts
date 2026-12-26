@@ -3,6 +3,7 @@ import { tIn } from '../game/i18n'
 import { hasSupporter, tillOpen } from '../game/monetise'
 import { isKnockoutTie, resolveKnockoutDraw, weekRng } from '../game/season'
 import type { LiveCtx } from '../game/matchEngine'
+import { tieSettled } from '../game/match/finalize'
 import { isHighlight } from '../game/highlights'
 import { proMatchPlayed, readFunnel, writeFunnel } from '../game/profunnel'
 import { countMatch } from '../game/usage'
@@ -60,5 +61,8 @@ export function settleKnockout(g: GameState, ctx: LiveCtx) {
       ctx.events.push({ min: l.min, type: l.type, teamId: l.teamId, text: tIn('en', l.k, l.v), k: l.k, v: l.v, homeScore: hs, awayScore: as })
     }
     fx.events = ctx.events
+    // the report and the dressing room hear how it ended
+    const last = lines[lines.length - 1]
+    if (last) tieSettled(g, ctx, { ...last.v, k: last.k })
   }
 }

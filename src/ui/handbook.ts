@@ -43,6 +43,11 @@ export const HANDBOOK: HandbookEntry[] = [
   // ---------------- Match Day ----------------
   {
     cat: 'match',
+    q: 'handbook.q109',
+    a: 'handbook.a109',
+  },
+  {
+    cat: 'match',
     q: 'handbook.q1',
     a: 'handbook.a1',
   },
@@ -478,6 +483,11 @@ export const HANDBOOK: HandbookEntry[] = [
   },
 
   // ---------------- Rugby Words ----------------
+  {
+    cat: 'words',
+    q: 'handbook.q110',
+    a: 'handbook.a110',
+  },
   {
     cat: 'words',
     q: 'handbook.q80',

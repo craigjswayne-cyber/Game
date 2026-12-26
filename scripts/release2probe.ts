@@ -146,7 +146,7 @@ for (const [from, to, label] of [[RELEASE2_DEFAULTS, ALL_OFF, 'on, then off'], [
   setRelease2(to)
   const back = migrate(saved)
   const b = play(back, 20)
-  const unplayed = back.fixtures.filter(f => f.postponedFrom != null && !f.played && f.week < back.week && f.season <= back.season).length
+  const unplayed = back.fixtures.filter(f => f.postponedFrom != null && !f.played && f.week < back.week).length
   ok(!a.err && !b.err && a.weeks === 20 && b.weeks === 20,
     `${label}: 20 weeks, saved, loaded and 20 more${a.err || b.err ? ' THREW ' + (a.err ?? b.err) : ''} (${moved} game${moved === 1 ? '' : 's'} called off before the switch)`)
   ok(unplayed === 0, `${label}: every rearranged game was played (${unplayed} left over)`)

@@ -7,7 +7,7 @@ import AttrGrid, { bestInShirt } from '../AttrGrid'
 import { ATTR_KEYS, POS_ORDER, SEASON_WEEKS, careerRows, careerTable, injuryRecord, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type Attrs, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
 import { liveRivalBid } from '../../game/rivalbids'
 import { keepJoker, keepJokerTerms } from '../../game/joker'
-import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
+import { agreeFee, agreePreContract, preContractWage, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
 import { openDate } from '../../game/window'
 import { InjuryMark, PosBadge, SectionTitle, Stars, TwoStep, RewardedButton, spotNote } from '../components'
 import { deskNat, natBarOf, natCallUp, natDrop, natWindow } from '../../game/country'
@@ -512,6 +512,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         {p.acad && <span className="chip" style={{ color: 'var(--info)', fontWeight: 700 }}>{t('player.academySquad')}</span>}
         {p.natSquad && <span className="chip">{t('player.onIntlDuty')}</span>}
         {/* where he is, not only that he is away (1.9.17, a player's report) */}
+        {!mine && p.loanFrom && game.clubs[p.loanFrom] && <span className="chip" style={{ color: 'var(--gold)' }}>{t('player.onLoanFrom', { club: game.clubs[p.loanFrom].short })}</span>}
         {p.onLoan && <span className="chip" style={{ color: 'var(--gold)' }}>{p.loanClub && game.clubs[p.loanClub] ? t('player.onLoanAt', { club: game.clubs[p.loanClub].short }) : t('player.awayOnLoan')}</span>}
         {p.transferListed && <span className="chip" style={{ color: 'var(--gold)' }}>{t('player.transferListed')}</span>}
       </div>
@@ -1173,14 +1174,15 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               }} />
           )}
           {/* once a fee is agreed the table is about terms, not the fee */}
-          {termsFee != null || pendingDeal(game, p.id) ? null : !bidding
+          {p.loanFrom ? <div className="meta muted" style={{ margin: '6px 14px' }}>{t('reply.onLoanParent')}</div>
+            : termsFee != null || pendingDeal(game, p.id) ? null : !bidding
             ? <>
               {p.contractEnds <= game.season && game.week >= 25 && !(game.preContracts ?? []).some(x => x.playerId === p.id) && (
-                <button className="btn gold block" onClick={() => {
-                  setMsg(agreePreContract(game, p.id).msg); touch()
-                }}>
-                  {t('player.agreePreContract')}
-                </button>
+                // two taps, the wage on both: it binds, and nothing cancels it
+                <TwoStep className="btn gold block"
+                  label={`${t('player.agreePreContract')} · ${t('player.preContractWage', { wage: fmtWage(preContractWage(p)) })}`}
+                  confirm={t('player.preContractConfirm', { wage: fmtWage(preContractWage(p)) })}
+                  onConfirm={() => { setMsg(agreePreContract(game, p.id).msg); touch() }} />
               )}
               {/* NOT A BUTTON THAT CANNOT WORK (1.8.15): over the budget it
                   used to stay live and answer with a refusal; now it is

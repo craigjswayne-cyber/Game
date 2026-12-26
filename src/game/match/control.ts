@@ -11,7 +11,7 @@ import { hashString } from '../rng'
 import { briefForSeat } from '../bench'
 import { MAX_SUBS, paperOverall, teamShort } from './selection'
 import { resolveDecision } from './scoring'
-import { COVER_ATT, COVER_DEF, applyBrief, benchTank, forcedSwitchCost, frontRowGap, isFrontRower, needsFrontRower, pickBenchSub, sendOnForInjury } from './subs'
+import { COVER_ATT, COVER_DEF, applyBrief, briefSaid, benchTank, forcedSwitchCost, frontRowGap, isFrontRower, needsFrontRower, pickBenchSub, sendOnForInjury } from './subs'
 import { simTick } from './tick'
 import { blowFullTime, blowHalfTime } from './finalize'
 import { cameOn, fieldChanged, recomputeSideUnits } from './field'
@@ -340,7 +340,7 @@ export function makeSubstitution(state: GameState, ctx: LiveCtx, outId: number, 
   // the brief he was given, and the bill if the shirt does not fit him (F4)
   const briefsBefore = mine.briefsUsed ?? 0
   const coverBefore = !!mine.coverBlown
-  const brief = applyBrief(state, mine, inId)
+  const brief = briefSaid(ctx, mine, applyBrief(state, mine, inId), min)
   forcedSwitchCost(state, ctx, mine, outId, pin, min)
   // nobody trained was left for the front-row shirt: uncontested from here
   if (slotOut <= 2 && !isFrontRower(pin)) frontRowGap(state, ctx, mine, min, pout)
@@ -456,7 +456,7 @@ export function swapInjuryCover(state: GameState, ctx: LiveCtx, onId: number, in
     layer(mine, 'attack', 1 / COVER_ATT)
     layer(mine, 'defence', 1 / COVER_DEF)
   }
-  const brief = applyBrief(state, mine, inId)
+  const brief = briefSaid(ctx, mine, applyBrief(state, mine, inId), min)
   forcedSwitchCost(state, ctx, mine, onId, pin, min)
   // nobody trained was left for a front-row shirt: uncontested from here
   if (slotOn <= 2 && !isFrontRower(pin)) frontRowGap(state, ctx, mine, min, inj ? state.players[inj.hurtId] : pon)
@@ -609,6 +609,13 @@ export function swapShirts(state: GameState, ctx: LiveCtx, aId: number, bId: num
   if (!mine.onPitch.has(aId) || !mine.onPitch.has(bId)) return t('touch.bothOnPitch')
   mine.lineup[ai] = bId
   mine.lineup[bi] = aId
+  // a front-row cover moved to another shirt is still the man who leaves when
+  // the bin ends (subs.ts frontRowCoverEnds)
+  for (const r of mine.frCover ?? []) {
+    if (r.shirt !== ai && r.shirt !== bi) continue
+    r.home ??= r.shirt
+    r.shirt = r.shirt === ai ? bi : ai
+  }
   // a switch after an undo would otherwise resurrect a stale record
   ctx.lastSub = null
   ctx.subStack = []
@@ -626,7 +633,7 @@ export function applyTacticsChange(state: GameState, ctx: LiveCtx) {
   recomputeSideUnits(state, ctx, mine)
   // the club's dials are a recorded command (store liveTactics, resume.ts
   // 'dials'), so they stir the dice the same way live and on a reload; a
-  // Test's plan is not recorded, and stirring for it would part the two
+  // Test's plan ('natplan') changes the side but does not stir
   const tac = ctx.userSideId === state.userClubId ? state.clubs[state.userClubId]?.tactic : undefined
   if (tac) stirDice(ctx, `dials|${tac.style}|${tac.tempo}|${tac.kicking}|${tac.aggression}`)
 }

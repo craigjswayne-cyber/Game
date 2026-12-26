@@ -50,7 +50,7 @@ function pitch(on: boolean) {
   const opps = Object.values(g.clubs).filter(c => c.leagueId === me.leagueId && c.id !== CLUB)
   for (const c of [me, ...opps]) {
     const pool = c.players.map(x => g.players[x]).filter((p): p is Player => !!p && !p.acad && !p.injury && !p.onLoan)
-    c.tactic.lineup = autoSelect(g, pool, c.tactic.split)
+    c.tactic.lineup = autoSelect(g, pool, c.tactic.bench)
   }
   me.tactic.userPicked = true
   const base = structuredClone(g)
@@ -137,8 +137,11 @@ function emails(on: boolean, pinned: number | null, seed: number) {
     const seniors = club.players.map(id => g.players[id]).filter((p): p is Player => !!p && !p.acad)
     if (pinned != null) for (const p of seniors) p.morale = pinned
     const pool = seniors.filter(p => !p.injury && p.bans === 0 && !p.natSquad && !p.onLoan)
-    if (pool.length >= 23) { club.tactic.lineup = autoSelect(g, pool, club.tactic.split); club.tactic.userPicked = true }
+    if (pool.length >= 23) { club.tactic.lineup = autoSelect(g, pool, club.tactic.bench); club.tactic.userPicked = true }
     const mood = new Map(seniors.map(p => [p.id, p.morale]))
+    // the squad as the week began: the rollover can take a named man out of
+    // the world in the same week his rift story is filed
+    const were = seniors.map(p => [p.id, p.name] as const)
     type F = { a: number; b: number }
     const feudsOf = () => ((g as GameState & { feuds?: F[] }).feuds ?? []).map(f => `${f.a}|${f.b}`)
     const before = new Set(feudsOf())
@@ -155,6 +158,7 @@ function emails(on: boolean, pinned: number | null, seed: number) {
         rifts++
         // the story is a rift the game now carries, and the room feels it
         const ids = Object.values(g.players).filter(p => n.v && (p.name === n.v.a || p.name === n.v.b)).map(p => p.id)
+        for (const [id, name] of were) if (n.v && !g.players[id] && (name === n.v.a || name === n.v.b)) ids.push(id)
         if (ids.length === 2 && (after.has(`${ids[0]}|${ids[1]}`) || after.has(`${ids[1]}|${ids[0]}`))) tracked++
         const fs = (g as GameState & { feuds?: F[] }).feuds ?? []
         const h = squadHarmony(g)

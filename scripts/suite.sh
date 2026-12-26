@@ -34,8 +34,10 @@ FAILED_NAMES=""
 # the release-to-release performance comparison (run in two worktrees).
 # carryover21make and carryover20 (2.0.0) need saves made on an older checkout
 # (carryover21make.ts's header says how): run by hand before a release, never in
-# the engine loop, where the files are not there.
-REPORTERS="carryover21make carryover20 firesaleprobe preseasonprobe analysis leaguestrength gapreport icons shots qa-shots qa-shots2 newspeak boardprobe disttest loantest nattest summertest dataaudit squaddiff premmerge stancecheck womensvoice newsmix perfrun seasonswing"
+# the engine loop, where the files are not there. selectionseason and
+# textharvest (2.0.2) print and write /tmp and cannot fail: they ran in every
+# Gate for minutes without a verdict. textfacts.mjs judges a harvest by hand.
+REPORTERS="carryover21make carryover20 firesaleprobe preseasonprobe analysis leaguestrength gapreport icons shots qa-shots qa-shots2 newspeak boardprobe disttest loantest nattest summertest dataaudit squaddiff premmerge stancecheck womensvoice newsmix perfrun seasonswing selectionseason textharvest"
 # minutes each, not seconds: only on request
 # dialweight is here too (v1.2.2): a qualitative balance audit that sims
 # ~290 paired seasons and alone took ten of the Gate's thirty minutes. Its

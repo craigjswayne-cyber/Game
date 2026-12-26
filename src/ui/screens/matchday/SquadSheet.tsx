@@ -180,17 +180,15 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
   // man - tapping him again is a decision, it is just the same decision
   const settled = waitId != null ? !waiting() : !mustDecide || decided || !freeLeft
   // WHEN THE MATCH WAITS ON A REPLACEMENT (QA MIN-1): the bench is under the XV, below
-  // the fold of a phone, so the sheet opens scrolled to it, under the sticky brief
-  // that names the man coming off
+  // the fold of a phone, so the sheet opens scrolled to it, under the brief that
+  // names the man coming off. The scroller is .sheet-body (1.9.12), not the box.
   const benchCol = useRef<HTMLDivElement>(null)
   const openWait = useRef(isWait)
   useLayoutEffect(() => {
     const col = benchCol.current
-    const box = col?.closest<HTMLElement>('.modal')
+    const box = col?.closest<HTMLElement>('.sheet-body')
     if (!openWait.current || !col || !box) return
-    const top = box.querySelector<HTMLElement>('.sheet-top')?.offsetHeight ?? 0
-    const y = col.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
-    box.scrollTop = Math.max(0, y - top - 8)
+    box.scrollTop += col.getBoundingClientRect().top - box.getBoundingClientRect().top
   }, [])
   return (
     <Veil portal onClose={() => { if (settled) close() }} boxClassName="modal squad-sheet">

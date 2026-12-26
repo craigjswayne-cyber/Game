@@ -1,11 +1,12 @@
 import { healBackToAcademy } from './acadcall'
+import { SUMMER_SHUT } from './window'
 import { COACHING_STYLES } from './tactics'
 import { healWageRoom } from './grants'
 import { healRetrains } from './retrain'
 import type { CareerRow, Club, FacilityId, GameState, Player } from './model'
 import { LEGEND_APPS, service } from './legends'
 import { migrateRivalBids } from './rivalbids'
-import { ATTR_KEYS, FACILITY_INFO, MAX_FACILITY, POS_ORDER, SEASON_WEEKS, WEEK_BASIS, emptyStats, finalVenue, foldCareer, careerTable, initFacilities, logInjury } from './model'
+import { absWeek, ATTR_KEYS, FACILITY_INFO, MAX_FACILITY, POS_ORDER, SEASON_WEEKS, WEEK_BASIS, emptyStats, finalVenue, foldCareer, careerTable, initFacilities, logInjury } from './model'
 import { ensureCaptains } from './analysis'
 import { ACADEMY_MAX, ACADEMY_MIN, buildPlayer, deriveCaps, deriveHist, deriveTrait, peekPid, resetIds, playerWage } from './attributes'
 import { LEAGUE_DEFS, seedExClubs } from './newgame'
@@ -624,6 +625,8 @@ function migrateCollections(s: GameState): void {
   // in English, and answered questions are history the room never sweeps - so
   // they are read back out of the stored sentences here, once, on the way in
   migratePress(s.press)
+  // the once-a-season press record (media.ts): absent in an older save
+  if (s.pressAsked != null) s.pressAsked = asList<unknown>(s.pressAsked).filter((k): k is string => typeof k === 'string')
   s.offers = asList(s.offers)
   s.fixtures = asList(s.fixtures)
   // RENAMED KEYS (v1.2.5). A story is stored as a key, so renaming one in the
@@ -1171,6 +1174,16 @@ function migrateManagerAndNation(s: GameState): void {
   // the camp's focus (1.9.14): a malformed one is no focus, never a crash
   if (s.natCamp != null && (typeof s.natCamp !== 'object' || !['fitness', 'setpiece', 'attack', 'defence'].includes(s.natCamp.focus) ||
     ![s.natCamp.season, s.natCamp.start, s.natCamp.end].every(n => typeof n === 'number' && Number.isFinite(n)) || typeof s.natCamp.nat !== 'string')) delete s.natCamp
+  // the camp's training load (2.0.2): a damaged one is dropped, and a damaged week of it
+  if (s.natLoad != null) {
+    const c = s.natLoad
+    if (typeof c !== 'object' || typeof c.nat !== 'string' || !c.weeks || typeof c.weeks !== 'object' || Array.isArray(c.weeks) ||
+      ![c.season, c.start, c.end].every(n => typeof n === 'number' && Number.isFinite(n)) || c.end - c.start > 60) delete s.natLoad
+    else for (const [k, e] of Object.entries(c.weeks as Record<string, { load?: unknown; tired?: unknown } | null>)) {
+      if (!e || typeof e !== 'object' || (e.load !== 'light' && e.load !== 'hard')) delete c.weeks[k as unknown as number]
+      else if (e.tired !== undefined && e.tired !== true) delete e.tired
+    }
+  }
   // the Test game plan (1.9.14): a dial that is not a number reads as the
   // middle, a captain who is not a player is no captain
   if (s.natPlan != null) {
@@ -1378,6 +1391,17 @@ function fillPerson(s: GameState, p: Player, reprice: boolean): void {
   p.ca0 ??= p.ca
   p.rust ??= 0
   p.loanFrom ??= null
+  // a man bought while another AI club had him on loan kept the loan on him,
+  // and would have gone "home" at the rollover. The manager's own loan-ins
+  // carry loanCa or loanOpt; a loan between AI clubs carries neither. joinedAt
+  // (the purchase stamp) keeps very old loan-ins, older than loanCa, as loans.
+  // AI loans are made as the summer window shuts, so a purchase of a man on one
+  // is stamped that week or later: an older stamp is an honest loan (2.0.2).
+  if (p.loanFrom && p.clubId === s.userClubId && p.loanShare === 0.5 && p.loanUntil == null && p.loanCa == null && p.loanOpt == null && p.joinedAt != null &&
+    p.joinedAt >= absWeek(s.season, SUMMER_SHUT)) {
+    p.loanFrom = null
+    p.loanShare = p.loanAcad = p.loanYouth = undefined
+  }
   p.acad ??= false
   p.stats.mins ??= 0
   // the Player of the Month window (SeasonStats.mSum). Starting an old save at
@@ -1424,7 +1448,7 @@ function migrateClubsAndPeople(s: GameState): Set<string> {
   const between = new Set(s.vacancies.map(v => v?.clubId))
   // clubs whose leaders this save already records (see ensureCaptains below)
   const settled = new Set<string>()
-  for (const c of Object.values(s.clubs)) { if (c.captain !== undefined && c.vice !== undefined) settled.add(c.id); c.captain ??= null; c.vice ??= null; c.legends = list(c.legends) as typeof c.legends; c.marquee = list(c.marquee) as typeof c.marquee; c.tactic.roles = list(c.tactic.roles) as typeof c.tactic.roles; if (c.id !== s.userClubId && !between.has(c.id)) c.coach ??= 'The Head Coach' }
+  for (const c of Object.values(s.clubs)) { if (c.captain !== undefined && c.vice !== undefined) settled.add(c.id); c.captain ??= null; c.vice ??= null; c.legends = list(c.legends) as typeof c.legends; c.marquee = (list(c.marquee) as number[]).filter(id => s.players[id]?.clubId === c.id); c.tactic.roles = list(c.tactic.roles) as typeof c.tactic.roles; if (c.id !== s.userClubId && !between.has(c.id)) c.coach ??= 'The Head Coach' }
   /**
    * WHO THE STAFF ARE, on a save written before the game asked.
    *
@@ -1920,17 +1944,30 @@ export function readImport(txt: string): GameState | null {
   return isPlayable(g) ? g : null
 }
 
+/** What a slot gave back (2.0.2, HSMS-04): the career, or why there is none.
+ *  'spare' is an earlier copy opened in place of a damaged save. */
+export type Opened =
+  | { from: 'main'; game: GameState }
+  | { from: 'spare'; game: GameState; spareAt: number }
+  | { from: 'damaged' | 'empty'; game: null }
+
 export async function loadGame(slot: string): Promise<GameState | null> {
+  return (await openSave(slot)).game
+}
+
+export async function openSave(slot: string): Promise<Opened> {
   const db = await openDb()
   const rec = await readKey(db, slot)
-  if (!rec) return null
+  if (!rec) return { from: 'empty', game: null }
   const healed = heal(rec)
-  if (healed) return healed
+  if (healed) return { from: 'main', game: healed }
   // a file too damaged even to heal no longer just reads as an empty slot
   // (1.9.3): it is set aside, and the session's spare copy is tried instead
   await setAside(db, slot, rec)
   const bak = await readKey(db, bakKey(slot)).catch(() => null)
-  return bak ? heal(bak) : null
+  const spare = bak ? heal(bak) : null
+  if (!spare) return { from: 'damaged', game: null }
+  return { from: 'spare', game: spare, spareAt: (bak as { savedAt?: number }).savedAt ?? 0 }
 }
 
 /** Where a slot's label lives beside it (1.9.1, listSaves). */
@@ -1947,6 +1984,18 @@ const metaKey = (slot: string) => `${slot}::meta`
  * label is written so the next listing is cheap.
  */
 export async function listSaves(): Promise<SaveMeta[]> {
+  // A LIST THAT CANNOT BE READ IS NOT AN EMPTY ONE (2.0.2, HSMS-02): this
+  // rejects, and the connection that failed is dropped so a retry opens a
+  // fresh one (WebKit's "connection to Indexed Database server lost").
+  try {
+    return await readList()
+  } catch (e) {
+    dbOpen = null
+    throw e
+  }
+}
+
+async function readList(): Promise<SaveMeta[]> {
   const db = await openDb()
   const keys = await new Promise<string[]>((resolve, reject) => {
     const req = db.transaction(STORE, 'readonly').objectStore(STORE).getAllKeys()
@@ -1999,6 +2048,9 @@ export async function deleteSave(slot: string): Promise<void> {
     tx.objectStore(STORE).delete(metaKey(slot))
     tx.objectStore(STORE).delete(bakKey(slot))
     tx.objectStore(STORE).delete(corruptKey(slot))
+    // the 7MB half of any match left in progress goes too (2.0.2, HSMS-05).
+    // The short record stays: a copy exported mid-match is still held to it.
+    tx.objectStore(STORE).delete(preKey(slot))
     backedUp.delete(slot)
     tx.oncomplete = () => { resolve() }
     tx.onerror = () => { reject(tx.error) }

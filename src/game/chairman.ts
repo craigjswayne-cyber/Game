@@ -335,7 +335,7 @@ function wishMet(state: GameState, wish: string, row: { pos: number; deb: number
       return pos > 0 && (prev && prev.leagueId === club.leagueId ? pos < prev.pos || (pos === prev.pos && pos <= aim) : pos <= aim)
     }
     case 'black': return club.balance - (state.injectedThisSeason ?? 0) >= 0 && drift >= 0
-    case 'silver': return state.mgr.trophies.some(x => x.season === state.season) ||
+    case 'silver': return state.mgr.trophies.some(x => (x.clubId ?? club.id) === club.id && x.season === state.season) ||
       state.fixtures.some(f => f.stage === 'F' && f.played && (f.homeId === club.id || f.awayId === club.id))
     case 'topfour': return pos > 0 && pos <= 4
     case 'debuts': return (row?.deb ?? 0) >= 3

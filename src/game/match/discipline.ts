@@ -7,7 +7,7 @@ import { refFor } from './referee'
 import { colour, onField, upOf } from './commentary'
 import { checkFrontRow } from './subs'
 import { fieldChanged } from './field'
-import type { SideCtx } from './side'
+import { type SideCtx, cardOnRecord, markBan } from './side'
 import { natCaptain } from '../natcamp'
 import { type LiveCtx, binUntil, pushLine } from './live'
 
@@ -33,8 +33,9 @@ export function giveYellow(state: GameState, ctx: LiveCtx, side: SideCtx, p: Pla
   if (side.yellowUntil.has(p.id)) {
     side.sent += 1
     side.onPitch.delete(p.id)
-    p.stats.rc += 1
-    p.bans += (p.id + min) % 2
+    if (cardOnRecord(state, ctx, side)) p.stats.rc += 1
+    const ban = (p.id + min) % 2
+    if (ban) { p.bans += ban; markBan(state, p) }
     side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 2)
     pushLine(state, ctx, min, 'RC', side, 'comm.secondYellow', { player: p.name, team: teamShort(state, side.teamId) }, p.id)
     checkFrontRow(state, ctx, side, min, p, 'red')
@@ -45,7 +46,7 @@ export function giveYellow(state: GameState, ctx: LiveCtx, side: SideCtx, p: Pla
   side.yellowUntil.set(p.id, binUntil(ctx, min))
   side.onPitch.delete(p.id)
   side.binned.add(p.id)
-  p.stats.yc += 1
+  if (cardOnRecord(state, ctx, side)) p.stats.yc += 1
   side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 0.7)
   pushLine(state, ctx, min, 'YC', side, key, { player: p.name, team: teamShort(state, side.teamId), ...(v ?? {}) }, p.id)
   checkFrontRow(state, ctx, side, min, p, 'yellow')
@@ -58,8 +59,9 @@ export function giveRed(state: GameState, ctx: LiveCtx, side: SideCtx, p: Player
   if (!side.onPitch.has(p.id)) return false
   side.sent += 1
   side.onPitch.delete(p.id)
-  p.stats.rc += 1
+  if (cardOnRecord(state, ctx, side)) p.stats.rc += 1
   p.bans += 2 + Math.floor(ctx.rng() * 2)
+  markBan(state, p)
   side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 2)
   pushLine(state, ctx, min, 'RC', side, key, { player: p.name, team: teamShort(state, side.teamId), ...(v ?? {}) }, p.id)
   checkFrontRow(state, ctx, side, min, p, 'red')

@@ -14,10 +14,16 @@
 export function installDialogA11y(): void {
   if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return
   let before: Element | null = null
+  // the sheets, and the boxes that are dialogs under names of their own
+  const BOXES = '.modal, .tut-box, .more-sheet, .celebrate-box, .sack-box'
+  const VEILS = '.modal-veil, .tut-veil, .submenu-veil, .celebrate-veil, .sack-veil'
   const dress = (m: Element) => {
     if (m.getAttribute('role')) return
     m.setAttribute('role', 'dialog')
     m.setAttribute('aria-modal', 'true')
+    // named by its own heading where the call site gave no label
+    const head = m.getAttribute('aria-label') ? null : m.querySelector('h1, h2, h3')?.textContent
+    if (head) m.setAttribute('aria-label', head)
     before = document.activeElement
     const first = m.querySelector<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
     if (first) first.focus({ preventScroll: true })
@@ -27,11 +33,11 @@ export function installDialogA11y(): void {
     for (const r of records) {
       for (const n of r.addedNodes) {
         if (!(n instanceof Element)) continue
-        if (n.matches('.modal')) dress(n)
-        n.querySelectorAll?.('.modal').forEach(dress)
+        if (n.matches(BOXES)) dress(n)
+        n.querySelectorAll?.(BOXES).forEach(dress)
       }
       for (const n of r.removedNodes) {
-        if (n instanceof Element && (n.matches('.modal-veil') || n.querySelector?.('.modal-veil'))) {
+        if (n instanceof Element && (n.matches(VEILS) || n.querySelector?.(VEILS))) {
           if (before instanceof HTMLElement && document.contains(before)) before.focus({ preventScroll: true })
           before = null
         }

@@ -3,7 +3,7 @@
 import { ensureAcademyLeague } from '../academy'
 import { genderOf } from '../gender'
 import { tIn, type Vars } from '../i18n'
-import { CLOSED_SECOND, RELEGATES, tieWinner, worldCupSeasonFor, type Competition, type GameState } from '../model'
+import { isMyClub, CLOSED_SECOND, RELEGATES, tieWinner, worldCupSeasonFor, type Competition, type GameState } from '../model'
 import { LEAGUE_DEFS } from '../newgame'
 import type { Rng } from '../rng'
 import { buildChampionsCup, buildInternationals, buildLeague, buildMrcCup, buildWomensContinentalCup, buildWomensInternationals, schedulePreseason, sortTable } from '../schedule'
@@ -56,7 +56,7 @@ export function swapDivisions(state: GameState) {
             hi: Math.max(bar.homeScore, bar.awayScore), lo: Math.min(bar.homeScore, bar.awayScore),
           }
           const line = tIn('en', lineV.k, lineV)
-          if (down === state.userClubId || up === state.userClubId) {
+          if (isMyClub(state, down) || isMyClub(state, up)) {
             state.news.push({
               id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
               subject: down === state.userClubId
@@ -75,7 +75,7 @@ export function swapDivisions(state: GameState) {
       }
     }
     swapClubs(state, topComp, topId, lowId, down, up)
-    if (up === state.userClubId) {
+    if (isMyClub(state, up)) {
       state.celebration = {
         headline: tIn('en', 'cel.promoted', { short: state.clubs[up].short.toUpperCase() }),
         sub: tIn('en', 'cel.promotedSub', { comp_k: topName, manager: state.managerName }),
@@ -84,7 +84,7 @@ export function swapDivisions(state: GameState) {
         sk: 'cel.promotedSub', sv: { comp_k: topName, manager: state.managerName },
       }
     }
-    const userInvolved = down === state.userClubId || up === state.userClubId
+    const userInvolved = isMyClub(state, down) || isMyClub(state, up)
     if (!userInvolved) {
       swaps.push(`${tIn('en', topName)}: ${state.clubs[up].name} up, ${state.clubs[down].name} down`)
       swapRows.push({ k: 'news.swapRow', comp_k: topName, up: state.clubs[up].name, down: state.clubs[down].name })
@@ -165,7 +165,7 @@ function accessMatch(state: GameState, swaps: string[], swapRows: Vars[]) {
   if (state.clubs[host].leagueId !== 'top14' || state.clubs[visitor].leagueId !== 'prod2') return
   const winner = tieWinner(fx)
   const hi = Math.max(fx.homeScore, fx.awayScore), lo = Math.min(fx.homeScore, fx.awayScore)
-  const mine = host === state.userClubId || visitor === state.userClubId
+  const mine = isMyClub(state, host) || isMyClub(state, visitor)
   if (winner === host) {
     const lineV = { k: 'news.accKept', kept: state.clubs[host].name, stay: state.clubs[visitor].name, hi, lo }
     if (!mine) { swaps.push(tIn('en', lineV.k, lineV)); swapRows.push(lineV); return }
@@ -182,7 +182,7 @@ function accessMatch(state: GameState, swaps: string[], swapRows: Vars[]) {
   swapClubs(state, top, 'top14', 'prod2', host, visitor)
   const how = { k: 'news.accUp', up: state.clubs[visitor].name, down: state.clubs[host].name, hi, lo }
   if (!mine) { swaps.push(tIn('en', how.k, how)); swapRows.push(how); return }
-  if (visitor === state.userClubId) {
+  if (isMyClub(state, visitor)) {
     state.celebration = {
       headline: tIn('en', 'cel.promoted', { short: state.clubs[visitor].short.toUpperCase() }),
       sub: tIn('en', 'cel.promotedSub', { comp_k: 'news.pyrTop14', manager: state.managerName }),

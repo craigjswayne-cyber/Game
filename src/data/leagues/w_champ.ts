@@ -601,7 +601,7 @@ export const W_CHAMP: RawClub[] = [
       { name: 'Janette Shaw', pos: 'LP', age: 26, nat: 'ENG', q: 61, gen: true },
       { name: 'Caitlyn McGarel', pos: 'HK', age: 23, nat: 'ENG', q: 53, gen: true },
       { name: 'Sarah Bush', pos: 'LK', age: 34, nat: 'ENG', q: 52, gen: true },
-      { name: 'Lisa Neumann', pos: 'WG', age: 25, nat: 'ENG', q: 56, gen: true },
+      { name: 'Lisa Newland', pos: 'WG', age: 25, nat: 'ENG', q: 56, gen: true },
       { name: 'Ruth Scott', pos: 'FH', age: 27, nat: 'ENG', q: 61, gen: true },
       { name: 'Wilhelmina Turnbull', pos: 'CE', age: 20, nat: 'ENG', q: 51, gen: true },
       { name: 'Alice Armstrong', pos: 'WG', age: 30, nat: 'ENG', q: 51, gen: true },

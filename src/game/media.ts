@@ -158,8 +158,28 @@ export function pressSubjectGone(state: GameState, item: PressItem): boolean {
     !pressPlayerHere(state, item.playerId)
 }
 
+/** THE ROOMS ASKED ONCE A SEASON (per player, where they name one). */
+const ONCE_A_SEASON = ['referee', 'standoff', 'weather', 'oldboy', 'kidstart', 'seats', 'leak', 'century', 'bench', 'comeback', 'home', 'weight']
+  .map(n => `press.${n}Q`)
+
+/** An answered question leaves the room after PRESS_KEEP_WEEKS, so "already
+ *  asked this season" cannot be read off the room alone (QA W1: one bench
+ *  question about one man four times in a season). This season's are copied
+ *  into the save every week, long before the sweep takes them; an older save
+ *  starts from whatever is still in its room. */
+function rememberOnce(state: GameState) {
+  const kept = new Set((state.pressAsked ?? []).filter(k => k.startsWith(`${state.season}|`)))
+  for (const q of state.press) {
+    if (q.season !== state.season) continue
+    const stem = ONCE_A_SEASON.find(s => q.qk?.startsWith(s))
+    if (stem) kept.add(`${q.season}|${stem}|${q.playerId ?? ''}`)
+  }
+  if (kept.size || state.pressAsked) state.pressAsked = [...kept]
+}
+
 /** Weekly press generation for the user's club. */
 export function generatePress(state: GameState, rng: Rng) {
+  rememberOnce(state)
   // the barometer reads the week's results first, so whatever is asked below
   // is asked by the press the manager is actually facing (pressmood.ts)
   const mood = settlePressMood(state)
@@ -414,7 +434,9 @@ export function generatePress(state: GameState, rng: Rng) {
   // one-question-per-week draw still apply to them.
   // ================================================================
   const askedThisSeason = (stem: string, pid?: number) =>
-    state.press.some(q => q.season === state.season && (q.qk ?? '').startsWith(stem) && (pid == null || q.playerId === pid))
+    state.press.some(q => q.season === state.season && (q.qk ?? '').startsWith(stem) && (pid == null || q.playerId === pid)) ||
+    (R2.writingFix203 && (state.pressAsked ?? []).some(k =>
+      pid == null ? k.startsWith(`${state.season}|${stem}|`) : k === `${state.season}|${stem}|${pid}`))
   const lastUser = state.fixtures
     .filter(f => f.played && f.week === state.week - 1 && (f.homeId === club.id || f.awayId === club.id) && f.compId !== 'fr')
     .sort((a, b) => b.week - a.week)[0]
@@ -440,7 +462,7 @@ export function generatePress(state: GameState, rng: Rng) {
 
   // 2. THE CONTRACT STAND-OFF - a starter in his last season, past the winter
   if (state.week >= 20) {
-    const p = squad.find(q => q.contractEnds === state.season && xvIds.includes(q.id) && !q.onLoan && !askedThisSeason('press.standoffQ', q.id))
+    const p = squad.find(q => q.contractEnds === state.season && xvIds.includes(q.id) && !q.onLoan && !q.loanFrom && !askedThisSeason('press.standoffQ', q.id))
     if (p) {
       candidates.push(mk(state,
         { k: voice(32 + p.id, ['press.standoffQ1', 'press.standoffQ2']), v: { player: p.name } },
@@ -964,7 +986,7 @@ export function generatePress(state: GameState, rng: Rng) {
       const run = trailingRun(userResults(state)).n
       const pool: (() => PressItem | null)[] = []
       // a starter whose deal is up this season or next
-      const deal = squad.find(q => xvIds.includes(q.id) && !q.onLoan && q.contractEnds <= state.season + 1)
+      const deal = squad.find(q => xvIds.includes(q.id) && !q.onLoan && !q.loanFrom && q.contractEnds <= state.season + 1)
       if (deal) pool.push(() => mk(state,
         { k: voice(51 + deal.id, ['press.baroDealQ1', 'press.baroDealQ2']), v: { player: deal.name } },
         deal.id, [
@@ -1089,7 +1111,7 @@ export function generatePress(state: GameState, rng: Rng) {
 
   // a veteran on an expiring deal wants to know what happens next
   const fading = squad.filter(p => p.age >= 32 && p.contractEnds <= state.season &&
-    p.stats.apps >= 4 && !p.onLoan && !committed.has(p.id) &&
+    p.stats.apps >= 4 && !p.onLoan && !p.loanFrom && !committed.has(p.id) &&
     !askedRecently(state, p.id, 'deal') && state.week >= 20 && state.week <= 38)
   if (fading.length && rng() < 0.35) {
     const p = pick(rng, fading)

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
-import { MIDWEEK_OFF, fixtureDate, fixtureDayOff, fxDate, tieWinner, weekDate, type Fixture, type MatchEvent } from '../../game/model'
-import { ClubLink, CrestT, Jersey, SectionTitle } from '../components'
+import { MIDWEEK_OFF, fixtureDate, fixtureDayOff, fxDate, tieWinner, weekDate, type Fixture, type MatchEvent, eventText } from '../../game/model'
+import { ClubLink, CrestT, Jersey, SectionTitle, TwoStep } from '../components'
 import LeagueTable from '../LeagueTable'
 import { stageShort } from './Home'
 import { t, compLabel } from '../../game/i18n'
@@ -171,10 +171,9 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
                         {/* a real tap target: geosweep holds every button to 44px
                             and this one shipped at 28, which on a phone is a
                             button you miss rather than a button you press */}
-                        <button className="btn ghost" style={{ fontSize: '0.75rem', padding: '12px 14px', minHeight: 44 }}
-                          onClick={() => { setFrMsg(arrangeMidweekFriendly(game, id, wk)); touch() }}>
-                          {t('fixtures.friendlyPlay')}
-                        </button>
+                        <TwoStep className="btn ghost" style={{ fontSize: '0.75rem', padding: '12px 14px', minHeight: 44 }}
+                          label={t('fixtures.friendlyPlay')} confirm={t('fixtures.friendlyConfirm')}
+                          onConfirm={() => { setFrMsg(arrangeMidweekFriendly(game, id, wk)); touch() }} />
                       </td>
                     </tr>
                   ))}
@@ -213,7 +212,7 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
             {(replay.events ?? []).filter(e => e.type !== 'SUB' || /replaces/.test(e.text)).map((e: MatchEvent, i: number) => (
               <div key={i} className={`tick-event ${e.type === 'TRY' || e.type === 'FT' || e.type === 'DG' ? 'big' : e.type === 'YC' ? 'card-y' : e.type === 'RC' ? 'card-r' : e.type === 'INJ' ? 'inj' : ''}`}>
                 <span className="min">{e.min}'</span>
-                <span className="txt">{e.text}</span>
+                <span className="txt">{eventText(e)}</span>
               </div>
             ))}
           </div>

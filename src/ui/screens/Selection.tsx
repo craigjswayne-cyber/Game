@@ -8,7 +8,7 @@ import { formTrend } from '../../game/formtraits'
 import SeasonPlanCard from '../SeasonPlanCard'
 import { effAt } from '../../game/attributes'
 import { DataTable, type Col } from '../DataTable'
-import { AvailTag, CondPct, FormPill, LoanKey, LoanName, PosBadge, SectionTitle, Stars } from '../components'
+import { AvailTag, CondPct, FormPill, LoanKey, LoanName, PosBadge, PosKey, SectionTitle, Stars } from '../components'
 import { benchSeats } from '../../game/bench'
 import { t } from '../../game/i18n'
 import { condBand } from '../../game/condition'
@@ -374,6 +374,7 @@ export default function SelectionPane() {
         {slotTable(XV_SLOTS.slice(0, 8).map((_, i) => i))}
         {slotTable(XV_SLOTS.slice(8).map((_, i) => 8 + i))}
       </div>
+      <PosKey />
       {/* WHY THEY ARE TIRED, SAID ONCE (1.9.18). A player: "I feel the players
           tire too much, or maybe I didnt get the training setup right." The
           numbers are meant: a full eighty empties a man and a week gives part

@@ -44,8 +44,9 @@ const fingerprint = (g: GameState) => JSON.stringify({
   balance: Object.values(g.clubs).map(c => `${c.id}:${c.balance}`),
   unemployed: g.unemployed,
   news: g.news.length, offers: g.offers.length, vacancies: g.vacancies.length,
-  players: Object.values(g.clubs).flatMap(c => c.players.map(p => `${p.id}:${p.morale}:${p.ability}`)),
-  board: g.boardConfidence, fans: g.fanMood, week: g.week, season: g.season,
+  // a squad is a list of ids, and the board's trust sits on the club
+  players: Object.values(g.clubs).flatMap(c => c.players.map(id => `${id}:${g.players[id]?.morale}:${g.players[id]?.ca}`)),
+  board: Object.values(g.clubs).map(c => `${c.id}:${c.boardConfidence}`), fans: g.fanMood, week: g.week, season: g.season,
 })
 
 // ---- 1. both dismissal letters raise the bulletin --------------------------

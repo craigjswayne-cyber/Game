@@ -88,7 +88,7 @@ function sweep(clubId: string): ClubSweep {
       const pool = club.players.map(id => s.players[id])
         .filter((p): p is Player => !!p && !p.injury && p.bans === 0 && !p.onLoan && !p.natSquad)
       if (pool.length >= 23) {
-        t.lineup = autoSelect(s, pool, t.split)
+        t.lineup = autoSelect(s, pool, t.bench)
         t.userPicked = true
       }
     }

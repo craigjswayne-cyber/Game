@@ -141,6 +141,9 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean; overh
   }
 
   const render = () => { if (g) renderer.render(scene, camera) }
+  // THE ESTATE DRAWS ONLY ON A CHANGE, so a context the phone took and gave
+  // back stayed blank (2.0.2, D-01). three.js restores its own state first.
+  renderer.domElement.addEventListener('webglcontextrestored', render)
 
   let held: number | null = null
   const tick = (now: number) => {

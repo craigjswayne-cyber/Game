@@ -67,6 +67,7 @@ import { FOCUS_MAX_AGE, focusIds } from './development'
 import { weekGrowth } from './devproject'
 import { devNewsWeek, previewRead, trimDevFirst } from './devnews'
 import { refreshVacancies, sackManager } from './jobs'
+import { finalWarningWeek, warnedInTime } from './finalwarn'
 import { historyPreview } from './history'
 import { arcWeek } from './arc'
 import { playAcademyWeek } from './academy'
@@ -469,7 +470,9 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       // who signed a pre-contract elsewhere made his own choice: no promise
       // survives his signature on someone else's paper
       if (pl.season !== state.season || !p || p.clubId !== state.userClubId || state.unemployed ||
-        (state.preContracts ?? []).some(pc => pc.playerId === p.id)) continue
+        (state.preContracts ?? []).some(pc => pc.playerId === p.id) ||
+        // a new deal is not yours to give a borrowed man (an older save's promise)
+        (pl.kind === 'deal' && p.loanFrom)) continue
       // a start is owed at the next match played (handshake.ts)
       if (pl.kind === 'start') { if (settleStartPledge(state, pl, p)) remain.push(pl); continue }
       // due past the last playing week: rollover carries it into the new season
@@ -660,7 +663,10 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
         const apps = careerRows(p).reduce((s, c) => s + c.apps, 0) + p.stats.apps
         const tries = careerRows(p).reduce((s, c) => s + c.tries, 0) + p.stats.tries
         return {
-          k: tries ? 'news.cvTries' : 'news.cv',
+          // the figures are only what was played since the save began, so a
+          // great of the game read "1 appearance" (QA W6): left out until
+          // there are enough of them to say something
+          k: apps < 50 ? 'news.cvBare' : tries ? 'news.cvTries' : 'news.cv',
           name: p.name, age: p.age, club: state.clubs[p.clubId!]?.name ?? '', apps, tries,
           // A young man's CV can read "1 appearance", so the nouns come from
           // the shared count fragments rather than the sentence.
@@ -1532,7 +1538,8 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
   // board pressure: warnings, then the sack
   if (!state.unemployed) {
     const club = state.clubs[state.userClubId]
-    if (club.boardConfidence <= 10 && club.boardConfidence > 3 && state.week % 3 === 0) {
+    if (R2.finalWarn203) finalWarningWeek(state)
+    else if (club.boardConfidence <= 10 && club.boardConfidence > 3 && state.week % 3 === 0) {
       state.news.push({
         id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
         subject: 'FINAL WARNING from the board',
@@ -1584,7 +1591,8 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
     const paidIn = R2.boardReview && (state.injectedThisSeason ?? 0) > 0
     const topFour = R2.boardReview && (state.mgr?.finishes ?? []).some(f =>
       f.season === state.season - 1 && f.clubId === club.id && f.pos <= 4 && f.leagueId === club.leagueId)
-    if (club.boardConfidence <= 3 && state.week > 8 && !reprieved && !honeymoon && !paidIn && !topFour && state.boardFloorWeeks >= 3 + 3 * silver) {
+    if (club.boardConfidence <= 3 && state.week > 8 && !reprieved && !honeymoon && !paidIn && !topFour && state.boardFloorWeeks >= 3 + 3 * silver &&
+        (!R2.finalWarn203 || warnedInTime(state))) {
       // the mechanics live in sackManager (jobs.ts) - shared with the
       // pushed-once-too-often dismissal of the board-request escalation
       sackManager(state, 'news.sacked')
@@ -1942,8 +1950,10 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
   for (const fx of state.fixtures.filter(f => f.week === state.week && f.played)) {
     playedTeams.add(fx.homeId); playedTeams.add(fx.awayId)
   }
+  // not the week it was given: he was carded in that week's match
+  const banNow = state.season * 100 + state.week
   for (const p of Object.values(state.players)) {
-    if (p.bans > 0 && p.clubId && playedTeams.has(p.clubId)) p.bans--
+    if (p.bans > 0 && p.banWk !== banNow && p.clubId && playedTeams.has(p.clubId)) p.bans--
   }
 
   // the recruitment meeting (audit 20B): at the top of each window the

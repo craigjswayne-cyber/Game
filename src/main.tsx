@@ -13,6 +13,7 @@ import { attachPlayBilling } from './game/playbilling'
 import { attachStoreKit } from './game/storekit'
 import { bridge, restore } from './game/monetise'
 import { settleInSlices, useStore } from './store'
+import { recoverSpends } from './ui/purchase'
 import { ensureLang, getLang, t } from './game/i18n'
 import './ui/tokens.css'
 import './ui/theme.css'
@@ -69,11 +70,16 @@ try {
  * rather than law. StoreKit is tried after the Play handshake has settled,
  * which also gives Capacitor's own runtime a tick to register its plugins.
  */
+// the advert bridge (packaging/shell) waits on this before asking anything, so a
+// reinstalled Pro is known first (2.0.2, HSMS-03)
+const shellFlags = globalThis as { __phaseRestore?: 'pending' | 'done' }
+shellFlags.__phaseRestore = 'pending'
 void attachPlayBilling()
   .then(attached => attached || attachStoreKit())
   .then(() => { watchPurchases(); return restore() })
   .then(changed => { if (changed) useStore.getState().claimSupporter() })
   .catch(() => { /* no store, no bridge, nothing to restore */ })
+  .finally(() => { shellFlags.__phaseRestore = 'done' })
 
 /**
  * PURCHASES THAT LAND WHILE THE GAME IS OPEN (1.8.18).
@@ -126,6 +132,8 @@ void ensureLang(getLang()).finally(() => {
   // dictionary, as it always was, so a migration that writes a line writes it
   // in the manager's language.
   void useStore.getState().resume()
+  // a paid credit spent as the app was killed is given back (2.0.2, HSMS-09)
+  void recoverSpends()
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <ErrorBoundary>

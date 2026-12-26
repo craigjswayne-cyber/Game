@@ -8,7 +8,7 @@ import { MIDWEEK_OFF, BENCH_SLOTS, XV_SLOTS, fixtureDate } from '../../../game/m
 import { assistantFixtureThisWeek } from '../../../game/season'
 import { effAt } from '../../../game/attributes'
 import { posName, t, compLabel } from '../../../game/i18n'
-import { CrestT, PosBadge, SectionTitle, Stars, InjuryMark } from '../../components'
+import { CrestT, PosBadge, PosKey, SectionTitle, Stars, InjuryMark } from '../../components'
 import { stageName } from '../Home'
 import { nationName, nationVars } from '../../../game/nations'
 import { Glyph } from '../../glyphs'
@@ -184,6 +184,7 @@ export function NationPreview({ fxId }: { fxId: number }) {
             )
           })}
         </tbody></table></div>
+        <PosKey />
         {/* the armband and the plan (1.9.14): a Test is not the club's
             match with flags, it has decisions of its own */}
         <NatCaptain lineup={myLineup} />

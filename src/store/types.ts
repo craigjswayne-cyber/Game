@@ -114,6 +114,10 @@ export interface Store {
   openFeedback: () => void
   closeFeedback: () => void
   closeTut: () => void
+  /** the Handbook tab a shortcut asked for; the Handbook reads it once */
+  handbookAsk: 'words' | null
+  openRugbyWords: () => void
+  takeHandbookAsk: () => void
   /** Consecutive failed writes to IndexedDB, and why the last one failed.
    *
    *  Every persist() call site is fire-and-forget, so a rejected write used to
@@ -121,6 +125,9 @@ export interface Store {
    *  been saved. Counted here and shown on screen (blocker A4). */
   saveFail: number
   saveFailMsg: string | null
+  /** When the earlier copy now open was saved, if a damaged save was opened
+   *  from its spare (2.0.2, HSMS-04); null otherwise. */
+  spareFrom: number | null
   /** For the one save that does not go through persist(): the manual
    *  save-to-slot on the Saves screen. */
   noteSaveFail: (msg: string) => void

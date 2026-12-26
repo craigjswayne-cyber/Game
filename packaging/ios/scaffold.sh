@@ -36,6 +36,13 @@ for f in PhaseBilling.swift PhaseBilling.m App-Bridging-Header.h Products.storek
   echo "    $f"
 done
 
+# Apple's privacy manifest (2.0.2, HSMS-07). Never over one already there: a
+# file added by hand on the Mac may say more than ours.
+if [ ! -f "$APP/PrivacyInfo.xcprivacy" ]; then
+  cp PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"
+  echo "    PrivacyInfo.xcprivacy"
+fi
+
 # COCOAPODS: NOT NEEDED HERE, AND THE CHECK THAT SAID OTHERWISE WAS WRONG.
 #
 # A previous version of this script refused to run on macOS without `pod`, on

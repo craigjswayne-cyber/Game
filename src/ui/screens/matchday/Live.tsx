@@ -164,7 +164,8 @@ export function Live() {
   // and the notice covers it; Play carries on once the phone is upright again
   const turned = usePhoneTurned(R2.match3d)
   const [slowNote, setSlowNote] = useState(() => {
-    try { return R2.match3d && sessionStorage.getItem(SLOW_NOTE) === '1' } catch { return false }
+    // '1': the phone could not keep up; '2': the ground could not be drawn
+    try { return R2.match3d ? sessionStorage.getItem(SLOW_NOTE) : null } catch { return null }
   })
   // said once: cleared as it is shown (an effect, so a strict-mode double render keeps it)
   useEffect(() => { if (slowNote) try { sessionStorage.removeItem(SLOW_NOTE) } catch { /* private mode */ } }, [slowNote])
@@ -457,6 +458,10 @@ export function Live() {
     if (thenSkip) skipToBreak()
   }
   const paused = !playing && !done && !atHalfTime && !atBreak
+  // when the interval opened: an impatient second tap on Skip lands on the same
+  // button a moment later, and would skip half time and the half after it
+  const intervalAt = useRef(0)
+  useEffect(() => { if (atInterval) intervalAt.current = performance.now() }, [atInterval])
 
   // ---- REPLACEMENTS AT A STOPPAGE (Craig, 15 Dec 22:35: "Substitutions should wait
   // for a stoppage in play. You shouldn't be able to make a sub while the pitch is
@@ -534,9 +539,9 @@ export function Live() {
       {/* the first match's tip: where Key, Extended and Full commentary are (2.0.0) */}
       {!done && <HlTip where="classic" onShow={() => { setDrawer(false); setSettings(true) }} />}
       {slowNote && (
-        <button type="button" className="card" data-slow-note onClick={() => setSlowNote(false)}
+        <button type="button" className="card" data-slow-note onClick={() => setSlowNote(null)}
           style={{ display: 'block', width: 'calc(100% - 24px)', textAlign: 'left', fontSize: '0.8125rem', ...acc('var(--gold)') }}>
-          {t('world.mSlowFallback')}
+          {t(slowNote === '2' ? 'world.mDrawFallback' : 'world.mSlowFallback')}
         </button>
       )}
       <div className="scoreboard" style={{ '--home-c': kits.home[0], '--away-c': kits.away[0] } as React.CSSProperties}>
@@ -764,8 +769,8 @@ export function Live() {
               setSettings(false)
               // out of the interval first, or there is nothing to skip through
               setClip(null)
-              if (atInterval) leaveInterval(true)
-              else skipToBreak()
+              if (!atInterval) skipToBreak()
+              else if (performance.now() - intervalAt.current > 600) leaveInterval(true)
             }}><IcoFastForward /></button>
         )}
         {/* Squad, not "Touchline" (user: "rather than touchline ... have it as

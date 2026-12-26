@@ -79,6 +79,8 @@
   border-top: 1px solid var(--border);
 }
 .tut-box h3 { font-family: var(--sans); font-size: 1.125rem; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+/* the accent ghost read 4.39:1 on this box in the heritage night skin */
+.tut-box .tut-words { color: var(--text-primary); }
 .tut-box .muted { color: var(--text-secondary); margin-top: 0; }
 
 /* ---- PRO MANAGER CARD (1.8.6, ui/ProPrompt.tsx) ----

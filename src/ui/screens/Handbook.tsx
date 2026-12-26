@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { HANDBOOK, HANDBOOK_CATS, type HandbookCat } from '../handbook'
 import { SectionTitle } from '../components'
 import { t } from '../../game/i18n'
+import { useStore } from '../../store'
 
 /**
  * The Manager's Handbook. Every system in the game, in plain language.
@@ -12,9 +13,15 @@ import { t } from '../../game/i18n'
  * a dozen topics inside a screenful on a phone in landscape.
  */
 export default function Handbook() {
-  const [cat, setCat] = useState<HandbookCat>('match')
+  const ask = useStore(s => s.handbookAsk)
+  const takeAsk = useStore(s => s.takeHandbookAsk)
+  const [cat, setCat] = useState<HandbookCat>(ask ?? 'match')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<string | null>(null)
+  useEffect(() => {
+    if (!ask) return
+    setCat(ask); setQuery(''); setOpen(null); takeAsk()
+  }, [ask, takeAsk])
 
   const q = query.trim().toLowerCase()
   const searching = q.length >= 2
@@ -27,7 +34,7 @@ export default function Handbook() {
 
   return (
     <>
-      <div className="tab-bar">
+      <div className="tab-bar hb-tabs">
         {HANDBOOK_CATS.map(c => (
           <button key={c.id} className={!searching && cat === c.id ? 'active' : ''}
             onClick={() => { setCat(c.id); setQuery(''); setOpen(null) }}>

@@ -147,9 +147,12 @@ export function TouchlinePanel({ title, showTalk, onResume, resumeLabel }: {
             {...rowNav(() => setExplain(`${t(s.label)}: ${sliderReadout(s.key, club.tactic[s.key])}`))}>
             {t(s.label)}
           </span>
-          <input type="range" min={0} max={100} value={club.tactic[s.key]} style={{ flex: 1, accentColor: 'var(--primary)' }}
-            aria-label={t(s.label)} aria-valuetext={`${club.tactic[s.key]}: ${sliderReadout(s.key, club.tactic[s.key])}`}
-            onChange={e => { club.tactic[s.key] = Number(e.target.value); liveTactics(); touch() }} />
+          <div className="dial-track">
+            <input type="range" min={0} max={100} value={club.tactic[s.key]} style={{ width: '100%', accentColor: 'var(--primary)' }}
+              aria-label={t(s.label)} aria-valuetext={`${club.tactic[s.key]}: ${sliderReadout(s.key, club.tactic[s.key])}`}
+              onChange={e => { club.tactic[s.key] = Number(e.target.value); liveTactics(); touch() }} />
+            <div className="dial-ends"><span>{t(s.lo)}</span><span>{t(s.hi)}</span></div>
+          </div>
         </div>
       ))}
       {explain && <div className="meta" style={{ margin: '6px 0' }}>{explain}</div>}

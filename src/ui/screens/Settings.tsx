@@ -2,7 +2,7 @@ import { SKINS, skinLocked, useStore, type Skin } from '../../store'
 import { useState } from 'react'
 import { SectionTitle, Toggle } from '../components'
 import { introOn, setIntroOn } from '../Intro'
-import { hapticsOn, setHapticsOn } from '../audio'
+import { hapticsOn, setHapticsOn, soundOn, toggleSound } from '../audio'
 import { LANGS, getLang, t } from '../../game/i18n'
 import { Glyph } from '../glyphs'
 import { adPrivacyAvailable, showAdPrivacy } from '../../game/monetise'
@@ -75,6 +75,7 @@ export default function Settings() {
   const setTextScale = useStore(s => s.setTextScale)
   const [intro, setIntro] = useState(introOn)
   const [haptics, setHaptics] = useState(hapticsOn)
+  const [sound, setSound] = useState(soundOn)
   const [still, setStill] = useState(reduceMotionOn)
   const [lite, setLite] = useState<LitePref>(litePref)
 
@@ -140,6 +141,13 @@ export default function Settings() {
         <button className="btn ghost block" style={{ marginTop: 8 }} onClick={toggleNight}>
           {t(night ? 'settings.goDay' : 'settings.goNight')}
         </button>
+      </div>
+
+      {/* ---- sound: the same stored value as the match screen's Sound and buzz,
+          here so the opening titles can be silenced without playing a match ---- */}
+      <div className="card" data-set="sound">
+        <Toggle on={sound} onChange={() => setSound(toggleSound())}
+          label={t('settings.sound')} sub={t('settings.soundLine')} />
       </div>
 
       {/* ---- haptics (1.9.13): the buzz on its own switch, audio.ts ---- */}

@@ -10,7 +10,7 @@ import { beginInternational, hostClub } from '../../game/intlstart'
 import { applyForJob, resignJob, answerJobOffer } from '../../game/jobs'
 import { answerPress } from '../../game/media'
 import { nationNameIn } from '../../game/nations'
-import { loadGame, putResume } from '../../game/save'
+import { loadGame, openSave, putResume } from '../../game/save'
 import { noteUse } from '../../game/usage'
 import type { GetState, NavEntry, SetState, Store } from '../types'
 
@@ -24,6 +24,7 @@ export const careerSlice = (set: SetState, get: GetState) => ({
   saveSlot: 'slot1',
 
   saveFail: 0,
+  spareFrom: null,
   saveFailMsg: null,
   noteSaveFail: (msg) => set(s => ({ saveFail: s.saveFail + 1, saveFailMsg: msg, tick: s.tick + 1 })),
   dismissSaveFail: () => set({ saveFail: 0, saveFailMsg: null }),
@@ -129,7 +130,7 @@ export const careerSlice = (set: SetState, get: GetState) => ({
     // it again. Opening a career now looks for the match first, in this slot,
     // in any other slot the career was copied to, and inside the save itself.
     // another career is not the one a failed settle held (weekFailed)
-    set({ game: g, saveSlot: slot, nav, tick: get().tick + 1, matchRec: null, liveMatch: null, resuming: true, weekFailed: 0, playedOut: null })
+    set({ game: g, saveSlot: slot, nav, spareFrom: null, tick: get().tick + 1, matchRec: null, liveMatch: null, resuming: true, weekFailed: 0, playedOut: null })
     void get().resumeLiveMatch().catch(() => false).finally(() => {
       if (get().game === g || get().liveMatch) set({ resuming: false })
     })
@@ -169,7 +170,8 @@ export const careerSlice = (set: SetState, get: GetState) => ({
     set({ restoring: true })
     let late = false
     const timer = setTimeout(() => { late = true; set({ restoring: false }) }, RESTORE_WAIT_MS)
-    const g = await loadGame(where.slot).catch(() => null)
+    const opened = await openSave(where.slot).catch(() => null)
+    const g = opened?.game
     clearTimeout(timer)
     if (late || !g || get().game) {
       if (!late) set({ restoring: false })
@@ -179,6 +181,7 @@ export const careerSlice = (set: SetState, get: GetState) => ({
     // which career, not which screen
     const nav: NavEntry[] = [{ screen: 'home' }]
     noteWhere(where.slot, nav)
+    set({ spareFrom: opened?.from === 'spare' ? opened.spareAt : null })
     set({ game: g, saveSlot: where.slot, nav, tick: get().tick + 1, resuming: true, restoring: false })
     // AND THE MATCH HE WAS WATCHING. A refresh mid-match used to drop the manager
     // back into the week with the game gone; the record written at kick-off lets it

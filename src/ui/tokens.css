@@ -123,6 +123,8 @@
      theme, like the fills */
   --danger-band: #c0362c;
   --on-danger-band: #ffffff;
+  /* light words on the dark touchline glass over the 3D ground, in every theme */
+  --on-glass: #ffffff;
   --on-info: #0d1b26;
   /* THE PRESS BAROMETER (1.8.0, Press.tsx): the five moods of the press
      pack and the colour of a pack trying to unsettle a winning squad. Role

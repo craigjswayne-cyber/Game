@@ -87,6 +87,8 @@ try {
     ok(await page.locator('button', { hasText: 'Send a copy' }).count() === 1, 'Send a copy is offered in the shell')
     // the career on screen offers no Delete: the next autosave wrote it back (1.9.5)
     const active = page.locator('.card', { hasText: 'ACTIVE' }).first()
+    // the slots are drawn only once the save list has been read (2.0.2)
+    await active.waitFor()
     ok(await active.count() === 1 && await active.locator('button', { hasText: 'Delete' }).count() === 0, 'the active save has no Delete button')
     await page.click('button:has-text("Export career")')  // sentence case since 2.0.0
     await page.waitForTimeout(800)

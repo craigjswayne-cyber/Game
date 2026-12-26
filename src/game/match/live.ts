@@ -234,6 +234,8 @@ export interface LiveCtx {
    *  (1.9.21, snapMomo): pictures only */
   moShown?: number
   moSnap?: boolean
+  /** the last random phase-count line, so a siege can take it back (commentary.ts) */
+  phaseLine?: { tick: number; teamId: string; e?: MatchEvent }
 }
 
 /** The manager's four touchline dials, in LEVER_DIALS order: his club's

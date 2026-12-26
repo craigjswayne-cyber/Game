@@ -88,9 +88,12 @@ for (let season = 0; season < SEASONS; season++) {
     processWeekAndAdvance(g)
     // knockout-theft guard: no user fixture for the processed week may have
     // been simmed by the AI weekly loop (user-path matches carry events)
-    const stolen = g.fixtures.filter(f =>
-      f.week === wk && f.played && !f.events &&
+    const mine = g.fixtures.filter(f => f.week === wk && f.played &&
       (f.homeId === g.userClubId || f.awayId === g.userClubId))
+    // but a rearranged midweek game beside a weekend one he played is the
+    // assistant's by design (season/whose.ts): only that one is excused
+    const stolen = mine.filter(f => !f.events &&
+      !(f.midweek && f.postponedFrom != null && mine.some(o => !o.midweek && o.events)))
     if (stolen.length) fail(`${stolen.length} user fixture(s) in week ${wk} simmed by the AI path`)
   }
   console.log(`season rolled to ${g.season}, week ${g.week}; champions so far: ${g.history.map(h => `${h.compId}:${h.champion}`).join(' ')}`)

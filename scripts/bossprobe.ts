@@ -123,7 +123,7 @@ ok(verdicts.length >= 2, 'and the season closes with an accounting of who finish
     ok(rivalBoss(g)?.club.id !== r.club.id || rivalBoss(g) === null,
       'a club with no coach in post is not chosen as the rival')
     const quiet = rivalBeat(g)
-    ok(quiet === null || !quiet.body.includes('undefined'), 'and nothing quotes a vacancy')
+    ok(quiet === null || Object.values(quiet.v).every(x => !String(x).includes('undefined')), 'and nothing quotes a vacancy')
   }
   // every club vacant at once: the whole feature has to fall silent, not throw
   for (const c of Object.values(g.clubs)) if (c.id !== g.userClubId) c.coach = undefined

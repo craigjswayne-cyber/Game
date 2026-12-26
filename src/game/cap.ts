@@ -91,14 +91,22 @@ function median(ns: number[]): number {
   return s.length % 2 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2)
 }
 
+/** the divisions where somebody is over the line as it stands (world creation:
+ *  newgame.ts measures those again once every man is paid and placed) */
+export function breachedLeagues(state: GameState): Set<string> {
+  return new Set(Object.values(state.clubs)
+    .filter(c => c.leagueId && state.caps?.[c.leagueId] != null && capBill(state, c) > state.caps[c.leagueId]!)
+    .map(c => c.leagueId!))
+}
+
 /**
  * Work out this season's cap for every division and store it.
  *
  * Called at world creation and again each summer. Leagues with fewer than four
  * clubs get no cap: there is no meaningful median to take, and a cap nobody can
- * be measured against is worse than none.
+ * be measured against is worse than none. `only` limits it to those divisions.
  */
-export function refreshCaps(state: GameState, includeUser = false) {
+export function refreshCaps(state: GameState, includeUser = false, only?: Set<string>) {
   state.caps ??= {}
   // Every AI club names its two marquee men before the cap is measured, because
   // that is what a club does: the allowance exists to keep the star you could not
@@ -112,6 +120,7 @@ export function refreshCaps(state: GameState, includeUser = false) {
     // him in breach of a rule nobody had explained yet would be a trap rather
     // than a decision. From then on his two slots are his to move.
     if (c.id === state.userClubId && !includeUser) continue
+    if (only && !only.has(c.leagueId ?? '')) continue
     const seniors = c.players
       .map(id => state.players[id])
       .filter(p => p && (!p.acad || p.demoted))  // a hand-demoted senior still counts - demotion is not a cap dodge
@@ -120,7 +129,7 @@ export function refreshCaps(state: GameState, includeUser = false) {
   }
   const byLeague = new Map<string, number[]>()
   for (const c of Object.values(state.clubs)) {
-    if (!c.leagueId) continue
+    if (!c.leagueId || (only && !only.has(c.leagueId))) continue
     const bill = capBill(state, c)
     if (!Number.isFinite(bill)) continue
     const list = byLeague.get(c.leagueId) ?? []

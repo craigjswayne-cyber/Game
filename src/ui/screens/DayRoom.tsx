@@ -38,14 +38,16 @@ export default function DayRoom() {
   const turning = useStore(s => s.turning)
   const day = today(game)
   const stories = storiesForDay(game, day)
+  // a country and no club is a job, not a gap between two (owner, 25 Dec)
+  const natOnly = !!game.unemployed && !!game.natTeam
 
   return (
     <>
       <div className="day-head">
         <div className="dh-day">{dayName(day)}</div>
-        <div className="dh-theme">{dayTheme(day)}</div>
+        <div className="dh-theme">{natOnly ? t('dayroom.natOnlyTheme') : dayTheme(day)}</div>
         <div className="dh-date">{t('dayroom.headDate', { date: dayDate(game.season, game.week, day), week: game.week })}</div>
-        <div className="dh-sub">{daySub(day)}</div>
+        <div className="dh-sub">{natOnly ? t('dayroom.natOnlySub') : daySub(day)}</div>
       </div>
 
       {/* A draw waiting to be watched comes before anything else in the week:
@@ -61,8 +63,8 @@ export default function DayRoom() {
           they are about the world. */}
       {game.unemployed ? (
         <div className="card">
-          <div className="fact-label">{t('dayroom.betweenJobs')}</div>
-          <div className="meta">{t('dayroom.betweenJobsBody')}</div>
+          <div className="fact-label">{t(natOnly ? 'dayroom.natOnly' : 'dayroom.betweenJobs')}</div>
+          <div className="meta">{t(natOnly ? 'dayroom.natOnlyBody' : 'dayroom.betweenJobsBody')}</div>
         </div>
       ) : (
         <>

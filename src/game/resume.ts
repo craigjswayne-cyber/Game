@@ -69,6 +69,7 @@ import {
 } from './matchEngine'
 import { matchRng, weekRng } from './season'
 import { tIn } from './i18n'
+import { natPlanOf } from './natcamp'
 
 /**
  * Everything the manager can do to a match in progress.
@@ -89,6 +90,8 @@ export type MatchCmdBody =
   /** the tactic dials AS THEY WERE when he changed them: the pre-match save holds
    *  the old values, so replaying "he opened the tactics board" is not enough */
   | { kind: 'dials'; style: number; tempo: number; kicking: number; aggression: number }
+  /** the same for a Test, whose dials are the national plan's */
+  | { kind: 'natplan'; style: number; tempo: number; kicking: number; aggression: number }
 
 /** A command with the tick it was issued on. */
 export type MatchCmd = MatchCmdBody & { at: number }
@@ -194,6 +197,17 @@ export function replayMatch(state: GameState, rec: MatchResume): Resumed | null 
             club.tactic.tempo = c.tempo
             club.tactic.kicking = c.kicking
             club.tactic.aggression = c.aggression
+            applyTacticsChange(state, ctx)
+          }
+          break
+        }
+        case 'natplan': {
+          const plan = natPlanOf(state)
+          if (plan) {
+            plan.style = c.style
+            plan.tempo = c.tempo
+            plan.kicking = c.kicking
+            plan.aggression = c.aggression
             applyTacticsChange(state, ctx)
           }
           break

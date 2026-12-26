@@ -138,6 +138,8 @@ try {
   await hire.scrollIntoViewIfNeeded()
   const tapAt = await hire.boundingBox()
   await hire.click()
+  // over a sitting coach Appoint takes a second tap (2.0.2, C1-09)
+  if (await hire.evaluate(b => b.isConnected && b.classList.contains('armed'))) await hire.click()
 
   const reply = await findSaid(['is your new', 'stayed where he is', 'cannot cover', 'no longer available'])
   say(`  reply: found=${reply.found} visible=${reply.visible} top=${reply.top}px\n    "${reply.text}"`)

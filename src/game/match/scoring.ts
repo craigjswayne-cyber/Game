@@ -17,7 +17,7 @@ import { describeOffence, describeWarning, manFor } from './discipline'
 import { blowFullTime, blowHalfTime } from './finalize'
 import { fieldChanged, goalKicker } from './field'
 import { incRng } from './day'
-import { type SideCtx, evPts, onRecord } from './side'
+import { type SideCtx, evPts, cardOnRecord, onRecord } from './side'
 import { tryScorer } from './setup'
 import { CON_LINES, CON_WIDE, TOUCHLINE_CON, TRY_LINES, TRY_LINES_DERBY, TRY_LINES_WET, UNDER_POSTS, fitReview, fitTryLine } from './lines'
 import { DEPICTS, type LiveCtx, binUntil, pushLine } from './live'
@@ -897,7 +897,7 @@ export function concedePenalty(state: GameState, ctx: LiveCtx, opp: SideCtx, min
       opp.yellowUntil.set(p.id, binUntil(ctx, min))
       opp.onPitch.delete(p.id)
       opp.binned.add(p.id)
-      p.stats.yc += 1
+      if (cardOnRecord(state, ctx, opp)) p.stats.yc += 1
       opp.ratings.set(p.id, (opp.ratings.get(p.id) ?? 6) - 0.7)
       pushLine(state, ctx, min, 'YC', opp, 'comm.ycRepeated',
         { n: opp.consPens, team: teamShort(state, opp.teamId), player: p.name }, p.id)

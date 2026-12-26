@@ -67,7 +67,7 @@ describe('1.9.14 QA: a pre-contract is binding', () => {
     club.players = club.players.filter(id => id !== p.id)
     p.clubId = null
     // first, that the same offer signs a man with no pre-contract
-    const free = Object.values(g.players).find(x => x.clubId == null && !x.retired && x.id !== p.id && freeAgentDemand(x, 3) < 3000)
+    const free = Object.values(g.players).find(x => x.clubId == null && x.id !== p.id && freeAgentDemand(x, 3) < 3000)
     if (free) expect(offerFreeAgent(g, free.id, freeAgentDemand(free, 3), 3).ok).toBe(true)
     const r = offerFreeAgent(g, p.id, freeAgentDemand(p, 3), 3)
     expect(r.ok).toBe(false)

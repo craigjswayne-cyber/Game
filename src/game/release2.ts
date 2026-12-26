@@ -240,6 +240,37 @@
  *                  manager's club only; every roll is a hash, not the season
  *                  rng. Off: 1.9.22's three reaches and one roll at the end.
  *
+ *  THE 2.0.2 MATCH FIXES (QA, 25 Dec). One switch for the three of them that
+ *  move a seeded career, on in step3 and full:
+ *   matchFix202    A-01 a ban is not served in the week it is given (and a
+ *                  second yellow that carries one is news), A-06 friendly and
+ *                  Test cards stay off the club season tally and totting up,
+ *                  A-08 somebody on the pitch always takes a conversion or
+ *                  penalty, however poor his boot. Off: 2.0.1's, to the bit
+ *                  (release2probe and textblindgolden).
+ *
+ *  THE 2.0.3 BALANCE FIX (QA D-02, 25 Dec), on in step3 and full:
+ *   finalWarn203   no manager is sacked on results without a final warning at
+ *                  least three weeks before (finalwarn.ts). Off: 2.0.2's.
+ *
+ *  THE 2.0.3 WRITING FIXES (25 Dec). One switch, on in step3 and full:
+ *   writingFix203  W1 a "once a season" press question is remembered for the
+ *                  whole season (state.pressAsked), not only while it is still
+ *                  in the room (a different question moves morale and the
+ *                  board); W3 a siege try after four phases or fewer has its
+ *                  own words and the random phase count is not left in front
+ *                  of a siege; W4 "run the clock down" only from the hour and
+ *                  in front. Off: 2.0.2's.
+ *
+ *  THE CAMP'S TRAINING LOAD (Craig, 25 Dec, 2.0.2), on in step3 and full:
+ *   campLoad202    a light, normal or hard week for each week of a national
+ *                  camp (natcamp.ts): hard is sharper but tires sooner, light
+ *                  is fresher but a touch rusty (sharp again after a hard
+ *                  week), and too many hard weeks, or a hard one for a squad
+ *                  that arrived tired, leave the side flat and likelier to be
+ *                  hurt. Normal, the default, is exactly the game without it.
+ *                  Off: no choice on screen and a saved one is not read.
+ *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
  * a chosen philosophy is kept and simply not charged). The migrations in
@@ -299,6 +330,10 @@ export interface Release2 {
   moodBite: boolean
   openTries: boolean
   retrainMix: boolean
+  matchFix202: boolean
+  finalWarn203: boolean
+  writingFix203: boolean
+  campLoad202: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -352,6 +387,9 @@ export const RELEASE2_PRESETS = {
     moodBite: true,
     openTries: true,
     retrainMix: true,
+    matchFix202: true,
+    finalWarn203: true,
+    writingFix203: true, campLoad202: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -390,6 +428,9 @@ export const RELEASE2_PRESETS = {
     moodBite: false,
     openTries: false,
     retrainMix: false,
+    matchFix202: false,
+    finalWarn203: false,
+    writingFix203: false, campLoad202: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -428,6 +469,9 @@ export const RELEASE2_PRESETS = {
     moodBite: false,
     openTries: false,
     retrainMix: false,
+    matchFix202: false,
+    finalWarn203: false,
+    writingFix203: false, campLoad202: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -466,6 +510,9 @@ export const RELEASE2_PRESETS = {
     moodBite: true,
     openTries: true,
     retrainMix: true,
+    matchFix202: true,
+    finalWarn203: true,
+    writingFix203: true, campLoad202: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -504,6 +551,9 @@ export const RELEASE2_PRESETS = {
     moodBite: false,
     openTries: false,
     retrainMix: false,
+    matchFix202: false,
+    finalWarn203: false,
+    writingFix203: false, campLoad202: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

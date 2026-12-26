@@ -15,6 +15,7 @@ import { Veil } from './Veil'
 export default function Tutorial() {
   const tut = useStore(s => s.tut)
   const close = useStore(s => s.closeTut)
+  const words = useStore(s => s.openRugbyWords)
   if (!tut) return null
 
   return (
@@ -34,6 +35,9 @@ export default function Tutorial() {
           to be able to move "Continue" to wherever French puts it, and it has
           to read the same as the button it points at. */}
       <h3>{t('report.tutTitle')}</h3>
+      {/* the way into the glossary, first, for somebody who has watched two
+          matches: the card explains buttons and nothing about the sport */}
+      <button className="btn ghost block tut-words" onClick={words}>{t('report.tutNewToRugby')}</button>
       <p><b>{t('report.tut1b')}</b>{t('report.tut1', { continue: t('report.tutContinue'), matchday: t('report.tutMatchday') })}</p>
       <p><b>{t('report.tut2b')}</b>{t('report.tut2', { team: t('report.tutTeam'), bestXV: t('report.tutBestXV') })}</p>
       <p><b>{t('report.tut3b')}</b>{t('report.tut3', { kickOff: t('report.tutKickOff') })}</p>

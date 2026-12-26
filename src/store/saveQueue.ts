@@ -145,7 +145,7 @@ export const saveQueue = (() => {
 
   return {
     hold(g: GameState) { heldFor = g; if (timer) { clearTimeout(timer); timer = null } },
-    release() { heldFor = null; dirty = false },
+    release() { heldFor = null; dirty = false; lastOk = true },
     /** End the hold this settle took on this career, keeping what is marked:
      *  the week has turned whole and the next write should carry it. A hold
      *  on any other career, or one a failure took, is not this settle's to
@@ -199,6 +199,7 @@ export const saveQueue = (() => {
     discard() {
       if (timer) { clearTimeout(timer); timer = null }
       dirty = false
+      lastOk = true
     },
     /** soft: restart the idle timer rather than keep the first one, so a
      *  stream of marks (a slider dragged through twenty steps) is one write
@@ -248,7 +249,9 @@ export const saveQueue = (() => {
      *  lets the platform finish it. */
     flushSync() {
       if (timer) { clearTimeout(timer); timer = null }
-      if (!dirty) return
+      // a write that failed is tried again on the way out (2.0.2, HSMS-10),
+      // once: not by re-marking it dirty, which would loop on a full disk
+      if (!dirty && lastOk) return
       if (!inFlight) { void run(); return }
       // A WRITE ALREADY GOING (2.0.0, reload fix). run() would wait for it in
       // JavaScript and only then start the write carrying the last change, a

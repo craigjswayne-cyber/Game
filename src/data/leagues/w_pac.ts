@@ -290,7 +290,7 @@ export const W_PAC: RawClub[] = [
     stadium: 'Moore Park Stadium', capacity: 6000,
     colors: ['#0085ca', '#0e1d3d'],
     rep: 72, budget: 235000,
-    // 30 players; 8 carry a stated position and union
+    // 29 players; 8 carry a stated position and union
     players: [
       { name: 'Ruby Anderson', pos: 'FL', age: 19, nat: 'AUS', q: 54 },
       { name: 'Emily Chancellor', pos: 'FL', age: 27, nat: 'AUS', q: 78, intl: true },
@@ -305,7 +305,6 @@ export const W_PAC: RawClub[] = [
       { name: 'Tahlia Morgan', pos: 'LK', age: 24, nat: 'AUS', q: 69 },
       { name: 'Leilani Nathan', pos: 'LK', age: 33, nat: 'AUS', q: 52 },
       { name: 'Nicole Nathan', pos: 'N8', age: 19, nat: 'AUS', q: 52 },
-      { name: 'Bridie O’Gorman', pos: 'TP', age: 28, nat: 'AUS', q: 73, intl: true },
       { name: 'Faliki Pohiva', pos: 'TP', age: 23, nat: 'AUS', q: 62 },
       { name: 'Adiana Talakai', pos: 'HK', age: 25, nat: 'AUS', q: 75, intl: true },
       { name: 'Nancy Volkman', pos: 'FL', age: 30, nat: 'AUS', q: 69 },

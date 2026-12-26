@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { R2 } from '../../game/release2'
 import { useStore } from '../../store'
-import { deleteSave, listSaves, loadGame, readImport, saveGame, type SaveMeta } from '../../game/save'
+import { deleteSave, listSaves, openSave, readImport, saveGame, type SaveMeta } from '../../game/save'
 import { seasonLabel, weekDate } from '../../game/model'
 import { dayDate, type DayIndex } from '../../game/days'
 import { SectionTitle } from '../components'
@@ -94,23 +94,62 @@ export function DeleteConfirm({ slot, meta, onYes, onNo }: {
 }
 const DELETE_SETTLE_MS = 400
 
+/**
+ * THE SAVE LIST, AND WHETHER IT COULD BE READ (2.0.2, HSMS-02). A failed read
+ * used to be taken for "no saves", and a new career then went over the old one
+ * with no warning. `saves` stays null until the disk has answered.
+ */
+export function useSaveList() {
+  const [saves, setSaves] = useState<SaveMeta[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const refresh = useCallback(() => {
+    setFailed(false)
+    return listSaves().then(setSaves, e => { console.error('save list could not be read', e); setSaves(null); setFailed(true) })
+  }, [])
+  useEffect(() => { void refresh() }, [refresh])
+  return { saves, failed, refresh }
+}
+
+export function SavesUnread({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="card" role="alert" data-sv-unread>
+      <div className="meta" style={{ fontWeight: 600 }}>{t('world.svListFail')}</div>
+      <button type="button" className="btn gold block" style={{ marginTop: 8 }} onClick={onRetry}>{t('common.tryAgain')}</button>
+    </div>
+  )
+}
+
+/** Open a slot from a Load button. Answers with the line to show when there is
+ *  nothing to open (2.0.2, HSMS-04: it used to be a dead tap). */
+export async function openSlot(slot: string, keepPlace = false): Promise<string | null> {
+  try {
+    const o = await openSave(slot)
+    if (!o.game) return t(o.from === 'damaged' ? 'world.svDamaged' : 'world.svListFail')
+    useStore.getState().setGame(o.game, slot, keepPlace)
+    if (o.from === 'spare') useStore.setState({ spareFrom: o.spareAt })
+    return null
+  } catch (e) {
+    console.error('save could not be read', e)
+    return t('world.svListFail')
+  }
+}
+
 /** Game Status: multi-slot save & load, FM style. */
 export default function Saves() {
   const game = useStore(s => s.game)!
   const saveSlot = useStore(s => s.saveSlot)
-  const { setGame, setSlot } = useStore.getState()
-  const [saves, setSaves] = useState<SaveMeta[]>([])
+  const { setGame } = useStore.getState()
+  const { saves: listed, failed, refresh } = useSaveList()
+  const saves = listed ?? []
   const [msg, setMsg] = useState<string | null>(null)
   const [confirmDel, setConfirmDel] = useState<string | null>(null)
   /** a save over another career, waiting on the warning's answer (M3) */
   const [askOver, setAskOver] = useState<string | null>(null)
 
-  const refresh = () => { void listSaves().then(setSaves) }
   // the free game keeps one career (monetise.saveSlotLimit): an empty slot
   // takes a copy only while there is room, and so does an import
   const slotLimit = saveSlotLimit()
   const atLimit = saves.length >= slotLimit
-  useEffect(refresh, [])
 
   // the one save in the game that does not go through the store's persist(), so
   // it needs the same treatment: an await with no catch showed neither a
@@ -133,17 +172,14 @@ export default function Saves() {
       setMsg(t('world.svCouldNotSave', { slot: slotName(slot), why }))
       return
     }
-    setSlot(slot)
+    // A COPY STAYS A COPY (2.0.2, P-10): autosave keeps writing the slot it
+    // was on. It used to follow the copy, and the next match wrote over it.
     setMsg(t('world.svSavedTo', { slot: slotName(slot) }))
     refresh()
   }
 
   const doLoad = async (slot: string) => {
-    const g = await loadGame(slot)
-    if (g) {
-      setGame(g, slot)
-      setMsg(null)
-    }
+    setMsg(await openSlot(slot))
   }
 
   const doDelete = async (slot: string) => {
@@ -293,7 +329,9 @@ export default function Saves() {
       {slotLimit < SLOTS.length && (
         <div className="meta" style={{ margin: '0 0 8px' }}>{t('world.svFreeLimit')}</div>
       )}
-      {SLOTS.map(slot => {
+      {failed && <SavesUnread onRetry={() => void refresh()} />}
+      {/* nothing is offered over a slot until the list has been read */}
+      {listed && SLOTS.map(slot => {
         const meta = saves.find(s => s.slot === slot)
         const isCurrent = slot === saveSlot
         return (

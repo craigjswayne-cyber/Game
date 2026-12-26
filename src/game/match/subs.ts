@@ -1,5 +1,6 @@
 // The bench: replacements, front-row law, finishers, briefs and injury
 // cover. Split out of matchEngine.ts, which re-exports the public parts.
+import { R2 } from '../release2'
 import type { GameState, Player, Pos } from '../model'
 import { XV_SLOTS } from '../model'
 import { effAt } from '../attributes'
@@ -213,6 +214,14 @@ export function frontRowCoverEnds(state: GameState, ctx: LiveCtx, s: SideCtx, id
   list.splice(i, 1)
   const p = state.players[id]
   const nom = state.players[r.off]
+  // the manager moved the cover to another shirt (swapShirts): put the two men
+  // back first, so it is the cover who leaves and not whoever took his shirt
+  if (r.home != null && r.home !== r.shirt) {
+    const a = s.lineup[r.home]
+    s.lineup[r.home] = s.lineup[r.shirt]
+    s.lineup[r.shirt] = a
+    r.shirt = r.home
+  }
   // THE COVER IS IN THE BIN HIMSELF: the replacement hooker took a card of
   // his own while he wore the shirt (frontrowcardprobe, after 1.8.16 gave the
   // TMO and the professional foul cards of their own). The man who made way
@@ -220,6 +229,9 @@ export function frontRowCoverEnds(state: GameState, ctx: LiveCtx, s: SideCtx, id
   // or the side would have one more on the pitch than its cards allow.
   const cover = s.lineup[r.shirt]
   const coverSitting = r.swap && cover != null && cover !== id && s.binned.has(cover)
+  // THE COVER HAS BEEN SENT OFF: the carded man takes the shirt, and the man
+  // who made way stays off, or the side would have one more than its cards allow
+  const coverGone = r.swap && cover != null && cover !== id && !!s.sentOff?.has(cover)
   if (r.swap && p && !p.injury) {
     const cur = s.lineup[r.shirt]
     const seat = s.lineup.indexOf(id)
@@ -237,11 +249,12 @@ export function frontRowCoverEnds(state: GameState, ctx: LiveCtx, s: SideCtx, id
     // a later card on the same shirt is settled by this return: its man
     // off is still owed his place, but the shirt is spoken for
     for (const o of list) if (o.shirt === r.shirt) o.swap = false
-    pushLine(state, ctx, min, 'SUB', s, 'comm.frontRowBinBack',
+    if (coverGone) pushLine(state, ctx, min, 'SUB', s, 'comm.binBack', { player: p.name, team: teamShort(state, s.teamId) }, id)
+    else pushLine(state, ctx, min, 'SUB', s, 'comm.frontRowBinBack',
       { team: teamShort(state, s.teamId), lost: p.name, on: cur != null ? state.players[cur]?.name ?? '' : '', player: nom?.name ?? '' }, id)
   }
   if (coverSitting) list.push({ binned: cover!, on: cover!, off: r.off, shirt: r.shirt, swap: false })
-  else if (nom && !nom.injury && s.lineup.slice(0, 15).includes(nom.id) && !s.binned.has(nom.id)) s.onPitch.add(nom.id)
+  else if (!coverGone && nom && !nom.injury && s.lineup.slice(0, 15).includes(nom.id) && !s.binned.has(nom.id)) s.onPitch.add(nom.id)
   return true
 }
 
@@ -275,7 +288,10 @@ export function frontRowCoverEnds(state: GameState, ctx: LiveCtx, s: SideCtx, id
  * foul play, so no injury qualifies for it.
  */
 export function checkFrontRow(state: GameState, ctx: LiveCtx, side: SideCtx, min: number, lost: Player, cause: 'red' | 'yellow' | 'injury' | 'hia', replaced = true) {
-  if (ctx.uncontested || !isFrontRower(lost)) return
+  if (!isFrontRower(lost)) return
+  // a sent-off front-rower never comes back, whoever stands in the shirt
+  if (cause === 'red') (side.sentOff ??= new Set()).add(lost.id)
+  if (ctx.uncontested) return
   // a card with the cover on the bench: the cover comes on and another man
   // makes way (frontRowCardCover); a front row still whole on the pitch
   // needs nothing; and only when neither holds is it uncontested
@@ -512,6 +528,15 @@ export function applyBrief(state: GameState, side: SideCtx, inId: number): strin
   }
 }
 
+/** What is read out for a brief. "Run the clock down" is for a side in front
+ *  with the hour gone; before that, or level or behind, he is on to control the
+ *  territory (W4, writingFix203). Words only: the brief itself is the same. */
+export function briefSaid(ctx: LiveCtx, side: SideCtx, brief: string | null, min: number): string | null {
+  if (!R2.writingFix203 || brief !== 'comm.briefManage') return brief
+  const opp = side === ctx.home ? ctx.away : ctx.home
+  return min < 60 || side.score <= opp.score ? 'comm.briefControl' : brief
+}
+
 /** The bill for a man in the wrong half of the team, and it has to be paid on
  *  both sides of the ledger.
  *
@@ -582,7 +607,7 @@ export function sendOnForInjury(state: GameState, ctx: LiveCtx, side: SideCtx, p
     if (back) {
       pushLine(state, ctx, min, 'SUB', side, 'comm.frontRowReturns', { player: sub.name }, sub.id)
     } else {
-      const brief = applyBrief(state, side, sub.id)
+      const brief = briefSaid(ctx, side, applyBrief(state, side, sub.id), min)
       pushLine(state, ctx, min, 'SUB', side, 'comm.subComesOn',
         { player: sub.name, brief_k: brief ?? 'common.nothing' }, sub.id)
     }

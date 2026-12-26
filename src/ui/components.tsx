@@ -4,7 +4,7 @@ import { clubCode, type GameState, type Player } from '../game/model'
 import { Flag } from './flags'
 import { kitCycle, kitHoops, kitPattern, kitQuarters, kitSleeves, kitTrim, type KitPattern } from '../game/kits'
 import { hasHoopRow } from '../game/kits'
-import { t } from '../game/i18n'
+import { posName, t } from '../game/i18n'
 import { condBand } from '../game/condition'
 import { Glyph } from './glyphs'
 import { rewardedCapped, showRewarded, type RewardedPlace } from '../game/monetise'
@@ -227,8 +227,20 @@ export function StickyControls({ children }: { children: ReactNode }) {
 const FORWARD = new Set(['LP', 'HK', 'TP', 'LK', 'FL', 'N8'])
 
 export function PosBadge({ pos }: { pos: string }) {
-  return <span className={`pos-badge${FORWARD.has(pos) ? '' : ' back'}`}>{pos}</span>
+  const name = posName(pos)
+  return <span className={`pos-badge${FORWARD.has(pos) ? '' : ' back'}`} role="img" aria-label={name} title={name}>{pos}</span>
 }
+
+/** The codes on a team sheet, spelled out under it. A list that wraps, so the
+ *  long names (French, Afrikaans, Japanese) never widen a phone. */
+export function PosKey() {
+  return (
+    <div className="pos-key" data-pos-key>
+      {POS_CODES.map(p => <span key={p}><b>{p}</b> {posName(p)}</span>)}
+    </div>
+  )
+}
+const POS_CODES = ['LP', 'HK', 'TP', 'LK', 'FL', 'N8', 'SH', 'FH', 'CE', 'WG', 'FB']
 
 /** THE FORM TREND (1.8.2, game/formtraits.ts formTrend): rising, steady or
  *  falling over his last ten marks. Owner: "put a green up arrow / red arrow
@@ -261,7 +273,7 @@ export function FormPill({ v, trend }: { v: number; trend?: 'up' | 'flat' | 'dow
   const mid = v < 6 && v >= 4.5
   const label = trend ? t(trend === 'up' ? 'common.formRising' : trend === 'down' ? 'common.formFalling' : 'common.formSteady') : undefined
   const pill = (
-    <span className={`form-pill${mid ? ' mid' : ''}`} style={{ background: bg, color: ink }} title={label} aria-label={label ? `${v.toFixed(1)}, ${label}` : undefined}>
+    <span className={`form-pill${mid ? ' mid' : ''}`} style={{ background: bg, color: ink }} title={label} role={label ? 'img' : undefined} aria-label={label ? `${v.toFixed(1)}, ${label}` : undefined}>
       {v.toFixed(1)}
     </span>
   )
@@ -329,7 +341,7 @@ export function ClubStars({ rep, size = 12 }: { rep: number; size?: number }) {
   // the same fixed-width cells as Stars above, and for the same reason: a
   // half glyph is narrower than a star and a column of them wanders
   return (
-    <span title={`${n} / 5`} style={{ color: 'var(--gold)', fontSize: size }}>
+    <span role="img" aria-label={`${n} / 5`} title={`${n} / 5`} style={{ color: 'var(--gold)', fontSize: size }}>
       {Array.from({ length: 5 }, (_, i) => {
         const lit = i < full
         const isHalf = i === full && half
@@ -352,7 +364,7 @@ export function InjuryMark({ p, week, weeks = true }: { p: Player; week: number;
   if (!p.injury) return null
   const n = Math.max(1, p.injury.until - week)
   return (
-    <span data-injury-mark title={t('common.injTag', { n })} aria-label={t('common.injTag', { n })}
+    <span data-injury-mark role="img" title={t('common.injTag', { n })} aria-label={t('common.injTag', { n })}
       style={{ display: 'inline-flex', alignItems: 'center', gap: 3, marginLeft: 6, color: 'var(--text-negative)', fontWeight: 800, fontSize: '0.6875rem', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>
       <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden focusable="false">
         <rect x="0" y="0" width="12" height="12" rx="3" fill="var(--danger)" />
@@ -409,7 +421,7 @@ export function LoanKey({ show }: { show: boolean }) {
  *  text's own size in a token colour (owner, 27 Sep 2026: "icons instead of
  *  emojis"). The title is the word for a reader who cannot see the icon. */
 export function Mark({ name, color, title }: { name: string; color?: string; title?: string }) {
-  return <span className="mark" style={color ? { color } : undefined} title={title} aria-label={title}><Glyph name={name} /></span>
+  return <span className="mark" style={color ? { color } : undefined} title={title} role={title ? 'img' : undefined} aria-label={title}><Glyph name={name} /></span>
 }
 
 export function AvailTag({ p, g }: { p: Player; g: GameState }) {

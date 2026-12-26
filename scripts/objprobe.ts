@@ -44,7 +44,7 @@ for (const clubId of CLUBS) {
   // the actual assertion: nothing may read as DONE before a ball is kicked
   for (const o of mine) {
     if (o!.met(g) && o!.banked) {
-      bad(`${clubId}: "${o!.text(g)}" reads as complete in week 1, with ${played} matches played`)
+      bad(`${clubId}: "${o!.textKey(g)}" reads as complete in week 1, with ${played} matches played`)
     }
   }
 }

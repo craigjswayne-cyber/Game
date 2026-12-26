@@ -226,7 +226,7 @@ function lookup(dict: Dict | undefined, key: string): unknown {
  * So which rule to use is itself a property of the language and lives in the
  * dictionary: _meta.ordByDigit is set for English and empty for French.
  */
-function ordSuffix(n: number, lang: Lang = current): string {
+function ordSuffix(n: number, lang: Lang = current, fem = false): string {
   const d = DICTS[lang] ?? DICTS.en!
   const byDigit = !!lookup(d, '_meta.ordByDigit')
   const abs = Math.abs(n)
@@ -244,7 +244,10 @@ function ordSuffix(n: number, lang: Lang = current): string {
   } else if (abs === 1) {
     key = 'common.ord1'
   }
-  const s = lookup(DICTS[lang], key) ?? lookup(DICTS.en, key)
+  // A FEMININE NOUN takes its own ending where the language has one (ord1F,
+  // ordNF: 5.ª temporada, 5ª stagione, 1re place); ord2 and ord3 are English
+  // only and fall through to the plain key
+  const s = (fem ? lookup(DICTS[lang], `${key}F`) : undefined) ?? lookup(DICTS[lang], key) ?? lookup(DICTS.en, key)
   return typeof s === 'string' ? s : ''
 }
 
@@ -283,9 +286,17 @@ function render(entry: unknown, vars: Vars | undefined, lang: Lang): string | nu
   return null
 }
 
+/** FRENCH ELIDES before a vowel: "de Antoine" is d'Antoine, "que Élodie" is
+ *  qu'Élodie. The sentence cannot know the name, so it is settled here, once
+ *  the value is in. H and Y are left alone: aspirate or not is per name. The
+ *  letter before is captured, not looked behind for: older iOS has no
+ *  lookbehind and would refuse the whole script. */
+const ELIDE = /(^|[^\p{L}])([Dd]|[Qq]u)e \{(\w+)\}/gu
+const VOWEL_FIRST = /^[aàâeéèêëiîïoôuûùœ]/i
+
 function fill(text: string, vars?: Vars, lang: Lang = current): string {
   if (!vars) return text
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) => {
+  const value = (whole: string, name: string): string => {
     // AN ENGLISH POSSESSIVE STAYS IN ENGLISH (1.7.4). The gossip column stores
     // shortPoss as "Bath's" (model.poss), and every other language was
     // printing it as it came: "le nouveau maillot Bath's", "Bath'sの". Each
@@ -295,7 +306,7 @@ function fill(text: string, vars?: Vars, lang: Lang = current): string {
     // ("di {shortPoss}", "{shortPoss}の").
     if (name === 'shortPoss' && lang !== 'en' && vars.short != null) {
       const club = String(vars.short)
-      return lang === 'fr' ? `de ${club}` : lang === 'af' ? `${club} se` : club
+      return lang === 'fr' ? (VOWEL_FIRST.test(club) ? `d'${club}` : `de ${club}`) : lang === 'af' ? `${club} se` : club
     }
     // A LIST OF COMPETITIONS, marked by _cl: a JSON array of English names,
     // each put into the reader's language and joined the way that language
@@ -345,7 +356,11 @@ function fill(text: string, vars?: Vars, lang: Lang = current): string {
         }
       } catch { /* a mangled fragment falls through to the stored English */ }
     }
-    const v = vars[name] ?? (name.endsWith('_ll')
+    // {x_of} is {x_o} beside a feminine noun and {x_on} is the same number
+    // with no ending at all (a Japanese count is not a rank, 位). Both read the
+    // value the story filed as x_o, so saves from before need nothing new.
+    const form = /_o[fn]$/.test(name) ? name.slice(-1) : ''
+    const v = vars[name] ?? (form ? vars[name.slice(0, -1)] : undefined) ?? (name.endsWith('_ll')
       ? (vars[name.slice(0, -1)] != null ? vars[name.slice(0, -1)] : vars[name.slice(0, -3)])
       : undefined)
     if (v == null) return whole
@@ -387,9 +402,10 @@ function fill(text: string, vars?: Vars, lang: Lang = current): string {
     // formatted before the story is filed - the reader's language decides it.
     // Dropping the suffix entirely was the first attempt and it made the
     // English worse ("League: 4"), which is not a trade this change may make.
-    if (name.endsWith('_o')) {
+    if (form === 'n') return String(v)
+    if (name.endsWith('_o') || form === 'f') {
       const num = Number(v)
-      if (Number.isFinite(num)) return `${num}${ordSuffix(num, lang)}`
+      if (Number.isFinite(num)) return `${num}${ordSuffix(num, lang, form === 'f')}`
     }
     // _ll joins one to a line instead - a power-rankings table, a squad list,
     // anything that is a column rather than a sentence. Checked FIRST, because
@@ -415,7 +431,12 @@ function fill(text: string, vars?: Vars, lang: Lang = current): string {
     // release QA after 1.8.16).
     if ((name === 'year' || name === 'until') && typeof v === 'number') return String(v)
     return typeof v === 'number' ? v.toLocaleString(NUMBER_LOCALE[lang]) : String(v)
+  }
+  const elided = lang !== 'fr' ? text : text.replace(ELIDE, (_m, before: string, stem: string, name: string) => {
+    const v = value(`{${name}}`, name)
+    return `${before}${stem}${VOWEL_FIRST.test(v) ? "'" : 'e '}${v}`
   })
+  return elided.replace(/\{(\w+)\}/g, value)
 }
 
 /**

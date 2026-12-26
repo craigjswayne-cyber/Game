@@ -194,6 +194,10 @@
   color: var(--primary);
   background: color-mix(in srgb, var(--text-primary) 10%, transparent);
 }
+/* the label only: the accent, part way to the page's own ink, because bare it
+   was 3.7 to 4.4 to one on the lit pill in two of the skins. The icon keeps the
+   accent itself (a graphic needs 3 to one) */
+.bottom-nav button.active .nlbl { color: color-mix(in srgb, var(--primary) 75%, var(--text-primary)); }
 .bottom-nav .nlbl {
   display: block; max-width: 100%; line-height: 1.15;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -614,3 +618,8 @@ a.submenu-item { text-decoration: none; box-sizing: border-box; }
   .section-title { font-size: 1rem; }
 }
 .section-title > span:first-child { align-items: center; }
+
+/* THE HANDBOOK'S TABS ALL SHOW. Rugby words is the sixth and scrolled off the
+   right edge of a phone, where the player who needs it would not find it. */
+.tab-bar.hb-tabs { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.tab-bar.hb-tabs button { flex: 1 0 auto; justify-content: center; }

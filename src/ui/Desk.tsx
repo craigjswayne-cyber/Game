@@ -15,6 +15,7 @@ import { newsSubject, pressLabel, pressQuestion } from '../game/model'
 import { prose } from '../game/quotes'
 import { OptionLabel } from './OptionLabel'
 import { IcoChevron } from './icons'
+import AcadCapNote from './AcadCapNote'
 
 function useGo() {
   const go = useStore(s => s.go)
@@ -40,6 +41,7 @@ function Decision({ d, open, row }: { d: DeskDecision; open: boolean; row?: bool
           <b>{deskText(d.line)}</b><Chev />
         </button>
         <div className="desk-qtext">{prose(pressQuestion(q))}</div>
+        <AcadCapNote item={q} />
         <div className="desk-opts">
           {q.options.map((o, i) => (
             <button key={i} className="chip" onClick={() => answer(q.id, i)}><OptionLabel text={pressLabel(o)} say /></button>

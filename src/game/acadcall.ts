@@ -36,6 +36,7 @@ import { firstProWage, playerWage } from './attributes'
 import { tIn, type Vars } from './i18n'
 import { OFFICE_OUTLET } from './office'
 import { planAcademyLoan } from './room'
+import { capPosition, capWage } from './cap'
 import { remember, rememberDeparture } from './memory'
 
 /** Asked in the settle of the last ledger week: on the desk from week 46. */
@@ -129,6 +130,25 @@ export function academyCalls(state: GameState): number {
     n++
   }
   return n
+}
+
+/** What a yes to this decision does to the salary cap (QA D-01): the bill as
+ *  it stands, and with him on it. Null when a yes cannot move the bill (a
+ *  first-year stays an academy man, off the cap) or there is no cap. Read at
+ *  the moment of asking, so earlier answers are already counted; nothing is
+ *  stored and nothing is refused. */
+export function acadCapView(state: GameState, item: PressItem) {
+  if (item.answered || !acadCallLive(state, item)) return null
+  const p = state.players[item.playerId!]
+  const wage = item.options.find(o => o.acad === 'promote')?.acadWage
+  if (wage == null || acadCall(state, p) !== 'gate') return null
+  const club = state.clubs[state.userClubId]
+  const { cap, bill } = capPosition(state, club.id)
+  if (cap == null) return null
+  const after = bill + capWage(state, club, { ...p, acad: false, demoted: false, wage })
+  const over = Math.max(0, after - cap)
+  // the audit's own sum and its own repeat test (cap.ts auditCaps)
+  return { cap, bill, after, over, fine: Math.round(over * 3), embargo: over > 0 && (club.capBreaches ?? 0) > 0 }
 }
 
 /** Is the decision still about somebody it can act on? */

@@ -175,6 +175,9 @@ export interface Player {
   sharp: number     // 0-100 match sharpness
   injury: Injury | null
   bans: number      // matches suspended
+  /** the week the last ban was given (season * 100 + week): that week's own
+   *  match is the one he was carded in, so it serves none of it */
+  banWk?: number
   natSquad: boolean // currently called up
   /** Generated for a thin nation's Test pool, with no club: kept in that
    *  nation's pool for the next window rather than generated afresh (1.9.15). */
@@ -1289,6 +1292,9 @@ export interface PendingDeal {
 }
 
 export interface GameState {
+  /** Stamps of the last few paid credits spent in this career, so a spend the
+   *  app was killed during can be checked (2.0.2, HSMS-09; ui/purchase.ts). */
+  spends?: number[]
   seed: number
   /** Which game this career is in: the men's world or the women's.
    *
@@ -1889,6 +1895,9 @@ export interface GameState {
    *  press room has already asked about, so a won trophy is toasted exactly
    *  once and a double weekend is toasted as a double. */
   silverwareAsk?: number
+  /** the once-a-season press questions already asked, as "season|question|player"
+   *  (media.ts). Kept apart from `press`, which is swept after two weeks */
+  pressAsked?: string[]
   /** absolute week the test-window exodus question last ran. It has no
    *  playerId, so the office memo never cooled it and a long window could
    *  ask twice in a fortnight with the same three buttons. */
@@ -2087,6 +2096,8 @@ export interface GameState {
   /** weeks in a row the board has sat at its floor (confidence 3 or under);
    *  a sacking on results needs three (season.ts) */
   boardFloorWeeks?: number
+  /** the board's final warning still standing (finalwarn.ts) */
+  finalWarn?: { club: string; season: number; week: number }
   /** club ids where the user has earned legend status - once, forever */
   legendOf?: string[]
   /** The manager's own age. A career has a length (career.ts): the clock is
@@ -2153,6 +2164,10 @@ export interface GameState {
   /** THE CAMP'S FOCUS (1.9.14, natcamp.ts): what the national side works on
    *  in the window it was chosen for, which the window's own weeks bound. */
   natCamp?: { nat: string; season: number; start: number; end: number; focus: 'fitness' | 'setpiece' | 'attack' | 'defence' } | null
+  /** THE CAMP'S TRAINING LOAD (2.0.2, natcamp.ts): the light and hard weeks
+   *  of this window (a week not listed was normal); tired: the squad had
+   *  arrived tired when a hard week was asked of it. */
+  natLoad?: { nat: string; season: number; start: number; end: number; weeks: Record<number, { load: 'light' | 'hard'; tired?: boolean }> } | null
   /** THE TEST GAME PLAN (1.9.14, natcamp.ts): the national side's four dials
    *  and its captain, set on the Test preview and from the touchline. Every
    *  dial at 50 and no captain is exactly the engine before it existed. */

@@ -62,7 +62,7 @@ function bestSheet(g: GameState): void {
   const pool = club.players.map(id => g.players[id])
     .filter((p): p is Player => !!p && !p.injury && p.bans === 0 && !p.onLoan && !p.natSquad)
   if (pool.length < 23) return
-  club.tactic.lineup = autoSelect(g, pool, club.tactic?.split)
+  club.tactic.lineup = autoSelect(g, pool, club.tactic.bench)
   // userPicked is what the Selection screen sets the moment a human touches it.
   // Without it lineupFor judges the sheet stale and the auto-picker silently
   // replaces it - the harness bug autopilotprobe documents, and the reason all

@@ -8,7 +8,8 @@ import type { Units } from './selection'
 import type { MoveInPlay } from './commentary'
 import type { DayUnit } from './day'
 import type { LiveCtx } from './live'
-import type { GameState, Weather } from '../model'
+import type { GameState, Player, Weather } from '../model'
+import { R2 } from '../release2'
 
 /** In-match multipliers that must outlive a unit recompute. */
 export interface SideMods {
@@ -268,6 +269,8 @@ export interface SideCtx {
   tempoF: number
   /** energy-drain multiplier from match preparation (fitness week) */
   drainF: number
+  /** injury-roll multiplier for a national side overtrained in camp (natcamp.ts) */
+  campInjF?: number
   /** the AI coach's one in-match tactical shift has been made */
   shifted?: boolean
   /** repetition-fatigue petrol multiplier, set once at mkSide - survives the
@@ -422,8 +425,9 @@ export interface SideCtx {
    *  `off` makes way for him. When the binned man's ten minutes end he takes
    *  his shirt back, the replacement goes to the bench and `off` returns.
    *  `swap` false once another man's return has settled the shirt: only
-   *  `off` is owed his place back. */
-  frCover?: { binned: number; on: number; off: number; shirt: number; swap: boolean }[]
+   *  `off` is owed his place back. `home` is the front-row shirt, once the
+   *  manager has moved the cover out of it (swapShirts). */
+  frCover?: { binned: number; on: number; off: number; shirt: number; swap: boolean; home?: number }[]
   /** the men sent off who sit in a replacement's seat, because the
    *  replacement took the front-row shirt (frontRowCardCover): never cover */
   sentOff?: Set<number>
@@ -512,6 +516,18 @@ export function evPts(ctx: LiveCtx, side: SideCtx, n: number, cause?: EvCause) {
  */
 export function onRecord(state: GameState, ctx: LiveCtx, side: SideCtx): boolean {
   return ctx.fx.compId !== 'fr' && !!state.clubs[side.teamId]
+}
+
+/** the week a ban was given, so that week's match serves none of it (A-01,
+ *  release2 matchFix202) */
+export function markBan(state: GameState, p: Player) {
+  if (R2.matchFix202) p.banWk = state.season * 100 + state.week
+}
+
+/** whether a card goes on a man's season tally (A-06, release2 matchFix202):
+ *  off, every card does, as before */
+export function cardOnRecord(state: GameState, ctx: LiveCtx, side: SideCtx): boolean {
+  return !R2.matchFix202 || onRecord(state, ctx, side)
 }
 
 /** One tick's worth of evidence for the side with the ball, read off what

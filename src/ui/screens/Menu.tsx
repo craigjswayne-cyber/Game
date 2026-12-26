@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
 import { PINNACLE_SKU, hasEntitlement, tillOpen } from '../../game/monetise'
-import { listSaves, loadGame, deleteSave, peekResumes, type SaveMeta } from '../../game/save'
+import { deleteSave, peekResumes, type SaveMeta } from '../../game/save'
 import type { LiveStamp } from '../../game/resume'
 import { seasonLabel } from '../../game/model'
 import { LANGS, t } from '../../game/i18n'
-import { DeleteConfirm } from './Saves'
+import { DeleteConfirm, SavesUnread, openSlot, useSaveList } from './Saves'
 import { BrandMark, StudioMark } from '../components'
 import logoArt from '../phase-logo.webp'
 import { R2 } from '../../game/release2'
@@ -13,15 +13,16 @@ import { dismiss, dismissed, isAndroidShell } from '../../game/shell'
 
 export default function Menu() {
   const go = useStore(s => s.go)
-  const setGame = useStore(s => s.setGame)
   const lang = useStore(s => s.lang)
   const supporter = useStore(s => s.supporter)
   const setLang = useStore(s => s.setLang)
-  const [saves, setSaves] = useState<SaveMeta[]>([])
+  const { saves: listed, failed, refresh } = useSaveList()
+  const saves = listed ?? []
   const [showLoad, setShowLoad] = useState(false)
+  const [, redraw] = useState(0)
+  const [loadMsg, setLoadMsg] = useState<string | null>(null)
   const [confirmDel, setConfirmDel] = useState<string | null>(null)
 
-  useEffect(() => { void listSaves().then(setSaves) }, [])
   // THE MATCH STILL GOING (1.8.2). A career left mid-match has that match
   // played out as it opens (round 5: store.resumeLiveMatch), so the tile says
   // so before it is pressed rather than surprising anybody. Read from the
@@ -32,8 +33,7 @@ export default function Menu() {
     && l.rec.season === m.season && l.rec.week === m.week && !!l.rec.opp)?.rec.opp
 
   const load = async (slot: string, keepPlace = false) => {
-    const g = await loadGame(slot)
-    if (g) setGame(g, slot, keepPlace)
+    setLoadMsg(await openSlot(slot, keepPlace))
   }
 
   return (
@@ -63,6 +63,8 @@ export default function Menu() {
       <div className="muted" style={{ marginTop: 10, letterSpacing: 1 }}>{__BUILD_TAG__.split(' ')[0]}</div>
       <hr className="rules" />
       <div className="menu-btns">
+        {failed && <SavesUnread onRetry={() => void refresh()} />}
+        {loadMsg && <div className="card" role="alert" data-sv-loadmsg><div className="meta" style={{ fontWeight: 600 }}>{loadMsg}</div></div>}
         {(() => {
           // One tap back into the most recent save, landing on the screen it was
           // left on. Opening the game asks this question rather than answering it:
@@ -124,7 +126,7 @@ export default function Menu() {
             the old one needs to find Import before they start a fresh career
             and lose heart. Only in the Android shell, only with nothing saved,
             and only until it is put away. */}
-        {isAndroidShell() && saves.length === 0 && !dismissed('rm-import-hint') && (
+        {isAndroidShell() && listed?.length === 0 && !dismissed('rm-import-hint') && (
           // 1.8.3 (owner: "make it more premium looking"): one quiet panel
           // instead of a card with a gold stripe and two equal buttons. The
           // import is the one action, full width; starting fresh is the way
@@ -133,7 +135,7 @@ export default function Menu() {
             <div className="import-hint-title">{t('menu.importHintTitle')}</div>
             <div className="import-hint-body">{t('menu.importHintBody')}</div>
             <button className="btn gold import-hint-go" onClick={() => go('saves')}>{t('menu.importHintGo')}</button>
-            <button className="import-hint-no" onClick={() => { dismiss('rm-import-hint'); setSaves([...saves]) }}>{t('menu.importHintNo')}</button>
+            <button className="import-hint-no" onClick={() => { dismiss('rm-import-hint'); redraw(n => n + 1) }}>{t('menu.importHintNo')}</button>
           </div>
         )}
         {showLoad && saves.map(s => (
@@ -153,7 +155,7 @@ export default function Menu() {
       {confirmDel && (() => {
         const meta = saves.find(s => s.slot === confirmDel)
         return meta ? <DeleteConfirm slot={confirmDel} meta={meta} onNo={() => setConfirmDel(null)}
-          onYes={() => { setConfirmDel(null); void deleteSave(meta.slot).then(() => listSaves().then(setSaves)) }} /> : null
+          onYes={() => { setConfirmDel(null); void deleteSave(meta.slot).then(refresh) }} /> : null
       })()}
       {/* Language stays on the title screen so it can be answered BEFORE a
           career exists - a French speaker should never have to start one in

@@ -35,7 +35,7 @@ vi.stubGlobal('localStorage', {
 })
 
 const M = await import('../src/game/monetise')
-const { spendCredit } = await import('../src/ui/purchase')
+const { recoverSpends, spendCredit } = await import('../src/ui/purchase')
 const { useStore } = await import('../src/store')
 const { newGame } = await import('../src/game/newgame')
 const { loadGame, saveGame } = await import('../src/game/save')
@@ -109,5 +109,27 @@ describe('spendCredit', () => {
     expect(r).toBe('done')
     expect(M.creditCount(SKU)).toBe(0)
     expect((await loadGame(SLOT))?.managerName).toBe('Spent')
+  })
+
+  // the app killed between the draw and the career write (2.0.2, HSMS-09)
+  it('gives a credit back at launch when the save never got the effect', async () => {
+    M.creditAdd(SKU, 1)
+    expect(M.creditTake(SKU, M.spendMark(SKU, SLOT, 111))).toBe(true)
+    await recoverSpends()
+    expect(M.creditCount(SKU)).toBe(1)
+    await recoverSpends()
+    expect(M.creditCount(SKU)).toBe(1)
+  })
+
+  it('gives nothing back when the save did get it', async () => {
+    expect(await spendCredit(SKU, () => true)).toBe('done')
+    expect(M.spendMarks()).toEqual([])
+    const stamp = (await loadGame(SLOT))!.spends!.at(-1)!
+    // killed after the write, before the mark was dropped
+    M.creditAdd(SKU, 1)
+    M.creditTake(SKU, M.spendMark(SKU, SLOT, stamp))
+    await recoverSpends()
+    expect(M.creditCount(SKU)).toBe(0)
+    expect(M.spendMarks()).toEqual([])
   })
 })

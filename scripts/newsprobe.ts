@@ -226,7 +226,9 @@ const holes = (s: unknown): string => {
     : s && typeof s === 'object' ? Object.values(s as Dict).filter(x => typeof x === 'string').join(' ')
     : ''
   // a nation's three forms are one hole: each language picks the one its grammar needs (1.9.15)
-  return [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(m => (/^nation(The|Cap)?_k$/.test(m[1]) ? 'nation_k' : m[1])))].sort().join(',')
+  // {x_of} and {x_on} are the same hole as {x_o}: the feminine ending and the
+  // bare number, both filled from the stored x_o (i18n.ts fill, 2.0.2 E1-02)
+  return [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(m => (/^nation(The|Cap)?_k$/.test(m[1]) ? 'nation_k' : m[1].replace(/_o[fn]$/, '_o'))))].sort().join(',')
 }
 const enNews = (LANGS.en.news ?? {}) as Dict
 const bad: string[] = []

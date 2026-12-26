@@ -15,7 +15,7 @@
 // list - and arithmetic inside JSX cannot be tested.
 import { GAME_MARKS, WIN_MARKS } from './season'
 import type { GameState } from './model'
-import { ord, t } from './i18n'
+import { t } from './i18n'
 
 export interface Horizon {
   label: string
@@ -56,7 +56,7 @@ export function horizon(state: GameState): Horizon[] {
   // A title is always ahead of you: there is always another season. Not for a
   // national coach with no club (owner, 1.9.17): he has no league to win.
   if (!(state.unemployed && state.natTeam)) rows.push({
-    label: titles === 0 ? t('legacy.hzFirstTitle') : t('legacy.hzNthTitle', { n: ord(titles + 1) }),
+    label: titles === 0 ? t('legacy.hzFirstTitle') : t('legacy.hzNthTitle', { n_o: titles + 1 }),
     at: titles,
     goal: titles + 1,
     note: titles === 0 ? t('legacy.hzNothingYet') : t('legacy.hzSoFar', { n: titles }),

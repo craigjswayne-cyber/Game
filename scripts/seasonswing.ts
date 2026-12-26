@@ -56,7 +56,7 @@ function career(club: string, seed: number): Row[] {
     const me = g.clubs[g.userClubId]
     const seniors = me.players.map(id => g.players[id]).filter((p): p is Player => !!p && !p.acad)
     const pool = seniors.filter(p => !p.injury && p.bans === 0 && !p.natSquad && !p.onLoan)
-    if (pool.length >= 23) { me.tactic.lineup = autoSelect(g, pool, me.tactic.split); me.tactic.userPicked = true }
+    if (pool.length >= 23) { me.tactic.lineup = autoSelect(g, pool, me.tactic.bench); me.tactic.userPicked = true }
     if (!CASUAL) { applyAtkStyle(me.tactic, 'width'); applyDefStyle(me.tactic, 'drift') }
     if (g.week === 30) for (const p of seniors) if (p.contractEnds <= g.season) offerRenewal(g, p.id)
     board = me.boardConfidence; fans = g.fanMood ?? 0

@@ -2,7 +2,7 @@ import { freeAgentPoolWeek } from './fapool'
 import { softCeilings } from './ageing'
 import type { RawClub, RawPlayer } from '../data/types'
 import { migrateStyles } from './styles'
-import { refreshCaps } from './cap'
+import { breachedLeagues, refreshCaps } from './cap'
 import { DECEASED, GONE, verifiedClub } from '../data/verified'
 import { extraPlayers } from '../data/additions'
 import { prospectsFor } from '../data/prospects'
@@ -1221,6 +1221,11 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
       p.wage = Math.max(p.wage, starWage(p, state.season))
     }
   }
+  // the stars' wages and the men placed above landed after the first pass, and
+  // Toulouse opened over the cap: a division with a club over its line is
+  // measured again (marquee men named on the final wages; a line only rises).
+  // A division where nobody is over keeps its first measure.
+  refreshCaps(state, true, breachedLeagues(state))
   // back from the summer: condition and sharpness by age, position and
   // fitness, seeded per man (formtraits.ts, Craig 12 Dec M8). Last, once
   // every man is where he starts, so a free agent is known to be one.

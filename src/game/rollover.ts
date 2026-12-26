@@ -295,6 +295,9 @@ export function rebuildSeason(state: GameState) {
       returnLoanIn(state, p, rng, 1)
     }
   }
+  // and the surplus again: a borrowed man coming home can put his own club
+  // past the 46 the trim above had just met
+  trimAiSquads(state)
   state.objectives = pickObjectives(state)
   // the achievement ledger belongs to the objectives it tracked
   state.objDone = []
@@ -331,7 +334,7 @@ export function rebuildSeason(state: GameState) {
   // one button starts the campaign. Engine careers never read it.
   if (!state.unemployed) state.annual = { season: state.season - 1 }
 
-  state.news.push({
+  if (!state.unemployed) state.news.push({
     id: state.nextId++, week: 1, season: state.season, type: 'board', read: false,
     subject: `The ${seasonLabel(state.season)} season begins`,
     body: `Pre-season is over. Your transfer budget has been set at ${fmtMoney(state.clubs[state.userClubId].budget)}. Bring us silverware.`,
@@ -347,8 +350,8 @@ export function rebuildSeason(state: GameState) {
   state.news.push({
     id: state.nextId++, week: 1, season: state.season, type: 'general', read: false,
     subject: `${seasonLabel(state.season - 1)} is in the books: back it up`,
-    body: `A whole season done, and it lives in this browser and nowhere else. `
-      + `An exported career file survives whatever the browser does. Worth one every rollover.`,
+    body: `A whole season done, and it lives on this device and nowhere else. `
+      + `An exported career file survives whatever happens to it. Worth one every rollover.`,
     k: 'news.backItUp', v: { season: seasonLabel(state.season - 1) },
   })
 

@@ -13,7 +13,7 @@ import { MATCH_K, styleTerr, styleTick, TURN_BASE, TURN_M } from '../styles'
 import { injuryF, styleWx } from '../conditions'
 import { teamShort } from './selection'
 import { refFor } from './referee'
-import { backTowards, describeDefence, describeMoveCall, describeMoveOutcome, describePlay, describeState, describeStyle, describeTurnover, moveInPlay, moveTryOf, styleSalt, upOf } from './commentary'
+import { backTowards, describeDefence, describeMoveCall, describeMoveOutcome, describePlay, describeState, dropPhaseLine, describeStyle, describeTurnover, moveInPlay, moveTryOf, styleSalt, upOf } from './commentary'
 import { dropChance, dropGoalAttempt, kicksFromHand } from './kickplay'
 import { aiPenaltyCall, concedePenalty, kickToCorner, resolveDecision, scoreTry, tapAndGo } from './scoring'
 import { aiAutoSubs, applyFinishers, benchTank, checkFrontRow, frontRowCoverEnds, injuryCoverFor, liveFrontRowCover, pickBenchSub, sendOnForInjury } from './subs'
@@ -22,7 +22,7 @@ import { CARD_SHARE, MAN_DOWN, cardCause } from './discipline'
 import { SP_PEN_W, breakawayTick, cynicalIncident, heldUpTick, interceptTick, reversedPenalty, scuffleTick, setPieceContest, setPieceTick, tmoFoulTick, waterBreak } from './incidents'
 import { pickInjury } from './injuries'
 import { TACKLE_LINES, cameOn, countTackles, fieldChanged } from './field'
-import { BREAK_P, type SideCtx, evOf, evTick, layer, zoneIdx } from './side'
+import { BREAK_P, type SideCtx, evOf, evTick, layer, cardOnRecord, markBan, zoneIdx } from './side'
 import { lastTenCall, tenseLine } from './tension'
 import { FLAVOR, FLAVOR_DERBY, FLAVOR_FUN, FLAVOR_GRASSROOTS, FLAVOR_PACIFIC, FLAVOR_WET, FLAVOR_WIND, SCRUM_CONTEST_FLAV, TIRED_LINES } from './lines'
 import { type LiveCtx, binUntil, pushLine, snapMomo, styledKick } from './live'
@@ -616,7 +616,9 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // siege gives the attack come out of the penalty window. Off, or not
     // close enough: the roll reads exactly as it always did.
     const sp = up >= SIEGE.up && siegeOn() ? siegePlan(ctx, side, opp, min, pTry, 'open', 1 - penWindow - dropChance(ctx, side, opp, up, tick)) : null
-    const sg = sp && r >= sp.d && r < sp.d + sp.s ? runSiege(state, ctx, side, opp, min, 'open') : null
+    const besieged = !!sp && r >= sp.d && r < sp.d + sp.s
+    if (besieged) dropPhaseLine(ctx, side)
+    const sg = besieged ? runSiege(state, ctx, side, opp, min, 'open') : null
     let kind: 'try' | 'pen' | 'drop' | 'none' | 'siege'
     if (sg) kind = sg.out === 'try' ? 'try' : sg.out === 'pen' ? 'pen' : 'siege'
     else {
@@ -883,8 +885,9 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
         if (rng() < 0.06) {
           side.sent += 1
           side.onPitch.delete(p.id)
-          p.stats.rc += 1
+          if (cardOnRecord(state, ctx, side)) p.stats.rc += 1
           p.bans += 2 + Math.floor(rng() * 2)
+          markBan(state, p)
           side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 2)
           // what he did, then the card (1.9.21, discipline.ts cardCause)
           const rk = cardCause(state, ctx, side, opp, p, min, true)
@@ -902,7 +905,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           // sits (audit 16D). numF still charges the missing man's strength.
           side.onPitch.delete(p.id)
           side.binned.add(p.id)
-          p.stats.yc += 1
+          if (cardOnRecord(state, ctx, side)) p.stats.yc += 1
           side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 0.7)
           // and it says what he did, then what it was for (item 26; 1.9.21,
           // discipline.ts cardCause: never a card without a reason), words only
@@ -931,7 +934,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // shrugged off a crisis. A fifth more knocks makes depth a decision.
     // Same draw, a different threshold.)
     // (2.0: a visitor raised on grass, away on an artificial pitch, a tenth more)
-    if (rng() < 0.043 * injuryF(side.sty, opp.sty, ctx.surface ?? 'hybrid') * skyInjury(ctx) * (ctx.awayArt && side === ctx.away ? 1.1 : 1)) {
+    if (rng() < 0.043 * injuryF(side.sty, opp.sty, ctx.surface ?? 'hybrid') * skyInjury(ctx) * (ctx.awayArt && side === ctx.away ? 1.1 : 1) * (side.campInjF ?? 1)) {
       const ids = [...side.onPitch]
       const ps = ids.map(id => state.players[id]).filter(p => p && !p.injury)
       if (ps.length) {

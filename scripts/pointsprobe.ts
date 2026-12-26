@@ -110,7 +110,7 @@ console.log('\n--- 4. an empty ground is a board matter')
 const pickXV = (g: ReturnType<typeof newGame>) => {
   const c = g.clubs[g.userClubId]
   const pool = c.players.map(id => g.players[id]).filter(p => p && !p.injury && p.bans === 0 && !p.onLoan && !p.natSquad && !p.acad)
-  if (pool.length >= 23) { c.tactic.lineup = autoSelect(g, pool as any, c.tactic?.split); c.tactic.userPicked = true }
+  if (pool.length >= 23) { c.tactic.lineup = autoSelect(g, pool as any, c.tactic.bench); c.tactic.userPicked = true }
 }
 const run = (capacity: number, seed: number) => {
   const s2 = newGame('bath', 'Test', seed)

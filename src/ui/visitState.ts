@@ -26,6 +26,21 @@ function bagFor(entry: NavEntry | null): Map<string, unknown> | null {
   return bag
 }
 
+/** the keys a visit holds at something other than their starting value */
+const changed = new WeakMap<NavEntry, Set<string>>()
+
+/** record one value of a visit against the one it opens with */
+export function noteVisit(entry: NavEntry, key: string, differs: boolean) {
+  let keys = changed.get(entry)
+  if (!keys) { keys = new Set(); changed.set(entry, keys) }
+  if (differs) keys.add(key)
+  else keys.delete(key)
+}
+
+/** has the reader changed this visit (a tab, a filter, a sort)? Then opening the
+ *  screen afresh is a new visit and Back has this one to return to (nav.go) */
+export const visitChanged = (entry: NavEntry): boolean => !!changed.get(entry)?.size
+
 /** useState that survives a trip to another screen and Back. `key` is unique
  *  within the screen.
  *
@@ -47,7 +62,11 @@ export function useVisitState<T>(key: string, initial: T): [T, Dispatch<SetState
   const set = useCallback<Dispatch<SetStateAction<T>>>(a => setHeld(h => ({
     entry: h.entry, v: typeof a === 'function' ? (a as (x: T) => T)(h.v) : a,
   })), [])
-  useEffect(() => { if (held.entry === entry) bag?.set(key, held.v) }, [bag, key, held, entry])
+  useEffect(() => {
+    if (!entry || held.entry !== entry) return
+    bag?.set(key, held.v)
+    noteVisit(entry, key, held.v !== initial)
+  }, [bag, key, held, entry, initial])
   return [v, set]
 }
 
@@ -55,3 +74,13 @@ export function useVisitState<T>(key: string, initial: T): [T, Dispatch<SetState
 const scrolls = new WeakMap<NavEntry, number>()
 export function noteScroll(entry: NavEntry, top: number) { scrolls.set(entry, top) }
 export function scrollFor(entry: NavEntry): number | undefined { return scrolls.get(entry) }
+
+/** A TAB OPENS AT ITS TOP: a click on a tab bar's button, or a segmented
+ *  control's, takes the column it sits in back to its first line. A React
+ *  onClick on the column, because a listener added in an effect never met a
+ *  column that was not there yet (the boot splash and the title draw none). */
+export function topOnTab(e: { target: unknown; currentTarget: { scrollTop: number; contains(n: never): boolean } }): void {
+  const box = e.currentTarget
+  const b = (e.target as { closest?: (s: string) => unknown } | null)?.closest?.('.tab-bar button, [role="tab"]')
+  if (b && box.contains(b as never)) requestAnimationFrame(() => { box.scrollTop = 0 })
+}

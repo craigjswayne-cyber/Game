@@ -14,7 +14,7 @@ import { OBJECTIVE_DEFS } from '../../game/objectives'
 import { dreamNote, dreamPct, dreamState, dreamTitle } from '../../game/dream'
 import { matchStakes, seasonTentpoles } from '../../game/stakes'
 import { huntLine } from '../../game/living'
-import { SectionTitle } from '../components'
+import { SectionTitle, TwoStep } from '../components'
 import { InboxList } from './Inbox'
 import { fixtureDayOff, fmtMoney, fmtWage, formGuide, grudgeBetween, grudgeReason, fxDate, type Fixture, type GameState } from '../../game/model'
 import { natRankOrder } from '../../game/natrank'
@@ -666,9 +666,9 @@ function BlankWeek({ hook }: { hook: ReturnType<typeof weekHook> }) {
           </div>
           <div className="chips" style={{ padding: 0 }}>
             {idle.map(c => (
-              <button key={c.id} className="chip" onClick={() => { arrangeFriendly(game, c.id); touch() }}>
-                {t('home.friendlyChip', { club: c.short, rep: c.rep })}
-              </button>
+              // two taps: a friendly cannot be cancelled once it is booked
+              <TwoStep key={c.id} className="chip" label={t('home.friendlyChip', { club: c.short, rep: c.rep })}
+                confirm={t('home.friendlyConfirm', { club: c.short })} onConfirm={() => { arrangeFriendly(game, c.id); touch() }} />
             ))}
           </div>
         </>

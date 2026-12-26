@@ -82,7 +82,7 @@ function pick(state: GameState, mode: Mode): (number | null)[] | null {
   const pool = club.players.map(id => state.players[id])
     .filter((p): p is Player => !!p && !p.injury && p.bans === 0 && !p.onLoan && !p.natSquad)
   if (pool.length < 23) return null
-  if (mode === 'optimise') return autoSelect(state, pool, club.tactic?.split)
+  if (mode === 'optimise') return autoSelect(state, pool, club.tactic.bench)
   const used = new Set<number>()
   const lineup: (number | null)[] = new Array(23).fill(null)
   for (let i = 0; i < 15; i++) {
