@@ -1,11 +1,12 @@
 import { healBackToAcademy } from './acadcall'
+import { SUMMER_SHUT } from './window'
 import { COACHING_STYLES } from './tactics'
 import { healWageRoom } from './grants'
 import { healRetrains } from './retrain'
 import type { CareerRow, Club, FacilityId, GameState, Player } from './model'
 import { LEGEND_APPS, service } from './legends'
 import { migrateRivalBids } from './rivalbids'
-import { ATTR_KEYS, FACILITY_INFO, MAX_FACILITY, POS_ORDER, SEASON_WEEKS, WEEK_BASIS, emptyStats, finalVenue, foldCareer, careerTable, initFacilities, logInjury } from './model'
+import { absWeek, ATTR_KEYS, FACILITY_INFO, MAX_FACILITY, POS_ORDER, SEASON_WEEKS, WEEK_BASIS, emptyStats, finalVenue, foldCareer, careerTable, initFacilities, logInjury } from './model'
 import { ensureCaptains } from './analysis'
 import { ACADEMY_MAX, ACADEMY_MIN, buildPlayer, deriveCaps, deriveHist, deriveTrait, peekPid, resetIds, playerWage } from './attributes'
 import { LEAGUE_DEFS, seedExClubs } from './newgame'
@@ -1394,7 +1395,10 @@ function fillPerson(s: GameState, p: Player, reprice: boolean): void {
   // and would have gone "home" at the rollover. The manager's own loan-ins
   // carry loanCa or loanOpt; a loan between AI clubs carries neither. joinedAt
   // (the purchase stamp) keeps very old loan-ins, older than loanCa, as loans.
-  if (p.loanFrom && p.clubId === s.userClubId && p.loanShare === 0.5 && p.loanUntil == null && p.loanCa == null && p.loanOpt == null && p.joinedAt != null) {
+  // AI loans are made as the summer window shuts, so a purchase of a man on one
+  // is stamped that week or later: an older stamp is an honest loan (2.0.2).
+  if (p.loanFrom && p.clubId === s.userClubId && p.loanShare === 0.5 && p.loanUntil == null && p.loanCa == null && p.loanOpt == null && p.joinedAt != null &&
+    p.joinedAt >= absWeek(s.season, SUMMER_SHUT)) {
     p.loanFrom = null
     p.loanShare = p.loanAcad = p.loanYouth = undefined
   }
