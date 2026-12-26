@@ -197,7 +197,7 @@ try {
   })
   const s = await read()
   ok(s.n === 23, `23 rows (${s.n})`)
-  ok(s.rowH.every(h => h >= 23 && h <= 25.5), `every row is 24px (${Math.min(...s.rowH).toFixed(1)} to ${Math.max(...s.rowH).toFixed(1)})`)
+  ok(s.rowH.every(h => h >= 23 && h <= 25.5), `every row is 23px (${Math.min(...s.rowH).toFixed(1)} to ${Math.max(...s.rowH).toFixed(1)})`)
   ok(!s.scrolls && s.lastBottom <= s.vh && s.firstTop >= 0, `all 23 on screen with no scrolling (rows ${Math.round(s.firstTop)} to ${Math.round(s.lastBottom)} of ${s.vh})`)
   ok(s.sbTop >= 0 && s.sbBottom <= s.modalTop, `the scoreboard is still in view above the panel (scoreboard ends ${Math.round(s.sbBottom)}px, panel starts ${Math.round(s.modalTop)}px)`)
   ok(s.bars.every(e => Number.isFinite(e) && e >= 0 && e <= 100), `an energy figure from 0 to 100 on every row (${Math.min(...s.bars)} to ${Math.max(...s.bars)})`)
