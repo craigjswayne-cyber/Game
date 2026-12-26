@@ -41,7 +41,7 @@ export const CAMP_FOCI: CampFocus[] = ['fitness', 'setpiece', 'attack', 'defence
  */
 export function coachedSide(state: GameState): string | null {
   const i = state.isles
-  if (i && i.season === state.season && i.answer === 'yes' && (state.natSquads?.['LIO']?.length ?? 0) > 0) return 'LIO'
+  if (i && i.season === state.season && i.answer === 'yes' && state.natSquads?.['LIO'] != null) return 'LIO'
   return state.natTeam ?? null
 }
 
