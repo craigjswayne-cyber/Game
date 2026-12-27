@@ -190,18 +190,35 @@ node ../shell/install-ads.mjs android
 # banner was then lifted twice and lay over the foot of the page. Listening on
 # the banner's own layout instead, it gets the insets as they stand after
 # SystemBars: the bar's height where the page runs under it, 0 where not.
+# The plugin's getSystemWindowInsetBottom() also carries the keyboard's height
+# (adjustResize), and SystemBars has already padded the window by the keyboard,
+# so the second edit reads the bars alone and nothing while the keyboard is up.
 echo "==> keeping the advert banner clear of the navigation bar"
 node -e '
   const fs = require("fs")
   const f = "node_modules/@capacitor-community/admob/android/src/main/java/com/getcapacitor/community/admob/banner/BannerExecutor.java"
   if (!fs.existsSync(f)) { console.log("!! " + f + " is missing - adverts will not work"); process.exit(1) }
   let s = fs.readFileSync(f, "utf8")
-  if (s.includes("PHASE: insets on the banner")) { console.log("    already patched"); process.exit(0) }
-  const was = "View rootView = activitySupplier.get().getWindow().getDecorView();"
-  if (!s.includes(was)) { console.log("!! the plugin no longer looks like 8.1.0 - check where the banner reads its insets"); process.exit(1) }
-  s = s.replace(was, "// PHASE: insets on the banner, not the decor view (scaffold.sh)\n                View rootView = mAdViewLayout;\n                rootView.post(rootView::requestApplyInsets);")
+  // each edit carries its own mark, so a half-patched file gets the other one;
+  // nothing is written unless every edit still finds exactly one line to change
+  const edits = [
+    ["PHASE: insets on the banner",
+      "View rootView = activitySupplier.get().getWindow().getDecorView();",
+      "// PHASE: insets on the banner, not the decor view (scaffold.sh)\n                View rootView = mAdViewLayout;\n                rootView.post(rootView::requestApplyInsets);"],
+    ["PHASE: the bars only",
+      "int bottomInset = insets.getSystemWindowInsetBottom();",
+      "// PHASE: the bars only, never the keyboard, which the window is already padded by (scaffold.sh)\n                    int bottomInset = insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout()).bottom;\n                    if (insets.isVisible(android.view.WindowInsets.Type.ime())) bottomInset = 0;"],
+  ]
+  let done = 0
+  for (const [mark, was, now] of edits) {
+    if (s.includes(mark)) continue
+    if (s.split(was).length !== 2) { console.log("!! the plugin no longer looks like 8.1.0 - check where the banner reads its insets: " + was); process.exit(1) }
+    s = s.replace(was, now)
+    done++
+  }
+  if (!done) { console.log("    already patched"); process.exit(0) }
   fs.writeFileSync(f, s)
-  console.log("    banner reads its insets after Capacitor SystemBars")
+  console.log("    banner reads the bar insets after Capacitor SystemBars")
 '
 
 # ---- THE ADVERTS SDK, PINNED (1.8.18) ----
