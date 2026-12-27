@@ -45,7 +45,13 @@ try {
     }
     for (let tries = 0; tries < 30 && !queued; tries++) {
       await answer()
-      await squad.click()
+      // on a slow runner a sheet of the match's own (injury, half time) can be
+      // over the button: answer it and try again
+      if (!(await squad.click({ timeout: 3000 }).then(() => true, () => false))) {
+        const gold = page.locator('.modal-veil .btn.gold:enabled').first()
+        if (await gold.isVisible().catch(() => false)) await gold.click({ timeout: 1000 }).catch(() => {})
+        continue
+      }
       await sheet.first().waitFor({ timeout: 2500 }).catch(() => {})
       if (!tries) ok(await sheet.count() > 0, 'the bench opens at the first tap, in play')
       if (!(await sheet.count())) break
