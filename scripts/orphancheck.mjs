@@ -61,6 +61,7 @@ const TOOLS = new Set([
 const LIBRARIES = new Set([
   'scripts/worldcheck.ts',
   'scripts/lib/preview.mjs',
+  'scripts/lib/kickoff.mjs',        // a new career walked to kick off (2.0.3)
   'scripts/lib/sheet.mjs',        // answer the injury-wait sheet, then tap a match button (1.9.1)
   'scripts/lib/probe.ts',
   'scripts/lib/golden.ts',         // the seeded matches and careers resultsgolden and release2probe hash (2.0.0)
