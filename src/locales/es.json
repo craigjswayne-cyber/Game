@@ -2227,6 +2227,13 @@
   "change": "Cambiar"
  },
  "tacticsScreen": {
+  "badgeC": "C",
+  "badgeVC": "VC",
+  "badgeK": "P",
+  "chipFigures": "valoración {ca}, estado físico {fit}%",
+  "chipCaptain": "capitán",
+  "chipVice": "vicecapitán",
+  "chipKicker": "pateador",
   "goalKickers": "Pateadores a palos",
   "tabRoles": "Roles",
   "tabSetPiece": "Estáticas",

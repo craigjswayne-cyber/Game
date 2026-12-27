@@ -2239,6 +2239,13 @@
     "change": "Modifier"
   },
   "tacticsScreen": {
+    "badgeC": "C",
+    "badgeVC": "VC",
+    "badgeK": "B",
+    "chipFigures": "note {ca}, forme physique {fit} %",
+    "chipCaptain": "capitaine",
+    "chipVice": "vice-capitaine",
+    "chipKicker": "buteur",
     "goalKickers": "Buteurs",
     "tabRoles": "Rôles",
     "tabSetPiece": "Conquête",

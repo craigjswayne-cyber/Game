@@ -2186,6 +2186,13 @@
   "change": "Verander"
  },
  "tacticsScreen": {
+  "badgeC": "K",
+  "badgeVC": "OK",
+  "badgeK": "S",
+  "chipFigures": "gradering {ca}, fiksheid {fit}%",
+  "chipCaptain": "kaptein",
+  "chipVice": "onderkaptein",
+  "chipKicker": "stellerskopper",
   "goalKickers": "Doelskoppers",
   "tabRoles": "Rolle",
   "tabSetPiece": "Vaste spel",

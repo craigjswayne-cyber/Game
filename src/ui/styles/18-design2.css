@@ -38,11 +38,26 @@
   width: auto; min-width: 48px; min-height: 48px; padding: 0 2px; gap: 2px;
   background: none; border: 0; box-shadow: none;
 }
-.flat-pitch .fc-disc {
-  display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--disc-fill); border: 2px solid var(--disc-edge); color: var(--disc-ink);
-  font-family: var(--cond); font-weight: 800; font-size: 0.8125rem;
+/* the club's shirt with his number; rating to its right, badges to its left.
+   Nothing behind the name. */
+.flat-pitch .fc-top { position: relative; display: block; line-height: 0; }
+.flat-pitch .fc-disc { position: relative; display: block; }
+.flat-pitch .fc-disc svg { width: 42px; height: 30px; }
+.flat-pitch .fc-disc > span {
+  position: absolute; left: 0; right: 0; top: 9px; text-align: center; line-height: 16px;
+  font-family: var(--cond); font-weight: 800; font-size: 0.8125rem; color: var(--on-hero);
+  text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000;
 }
+.flat-pitch .fc-ca, .flat-pitch .fc-badge { position: absolute; top: 2px; line-height: 14px; font-family: var(--cond); font-weight: 800; font-size: 0.75rem; }
+.flat-pitch .fc-ca { left: calc(100% + 1px); color: var(--on-hero); text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
+.flat-pitch .fc-badge {
+  right: calc(100% - 3px); min-width: 14px; padding: 0 2px; border-radius: 7px; text-align: center; font-size: 0.6875rem;
+}
+.flat-pitch .fc-badge.lead { background: var(--gold-fill); color: var(--on-gold); }
+.flat-pitch .fc-badge.kick { background: var(--disc-fill); color: var(--disc-ink); border: 1px solid var(--disc-edge); line-height: 12px; }
+.flat-pitch .fc-badge.second { top: 18px; }
+.flat-pitch .fc-fit { display: block; width: 34px; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, .55); overflow: hidden; }
+.flat-pitch .fc-fit > i { display: block; height: 100%; }
 .app .flat-pitch .form-chip .fc-name {
   max-width: none; overflow: visible; white-space: nowrap; background: none; box-shadow: none; padding: 0;
   font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0; color: var(--on-hero);

@@ -2148,6 +2148,13 @@
   "change": "変更"
  },
  "tacticsScreen": {
+  "badgeC": "C",
+  "badgeVC": "VC",
+  "badgeK": "K",
+  "chipFigures": "能力{ca}、コンディション{fit}%",
+  "chipCaptain": "キャプテン",
+  "chipVice": "副キャプテン",
+  "chipKicker": "プレースキッカー",
   "goalKickers": "プレースキッカー",
   "tabRoles": "役割",
   "tabSetPiece": "セットプレー",

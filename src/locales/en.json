@@ -2188,6 +2188,13 @@
   "change": "Change"
  },
  "tacticsScreen": {
+  "badgeC": "C",
+  "badgeVC": "VC",
+  "badgeK": "K",
+  "chipFigures": "rating {ca}, fitness {fit}%",
+  "chipCaptain": "captain",
+  "chipVice": "vice-captain",
+  "chipKicker": "goal kicker",
   "goalKickers": "Goal kickers",
   "tabRoles": "Roles",
   "tabSetPiece": "Set piece",

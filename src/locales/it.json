@@ -2229,6 +2229,13 @@
   "change": "Cambia"
  },
  "tacticsScreen": {
+  "badgeC": "C",
+  "badgeVC": "VC",
+  "badgeK": "P",
+  "chipFigures": "valore {ca}, forma fisica {fit}%",
+  "chipCaptain": "capitano",
+  "chipVice": "vicecapitano",
+  "chipKicker": "piazzatore",
   "goalKickers": "Calciatori",
   "tabRoles": "Ruoli",
   "tabSetPiece": "Fasi statiche",
