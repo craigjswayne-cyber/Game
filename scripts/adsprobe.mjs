@@ -212,7 +212,7 @@ try {
     ok(l.filter(x => x.startsWith('showBanner')).length === 1, 'exactly one banner request on Home')
     ok(l.some(x => x === `showBanner:${ADS.android.banner['home-foot']}:BOTTOM_CENTER`), `with the Home unit id, at the bottom (${l.find(x => x.startsWith('showBanner'))})`)
     ok(await page.evaluate(() => document.querySelectorAll('.ad-slot').length === 1), 'the game rendered one slot, on Home')
-    ok((await inset(page)) === '50px', `the page was told the banner is 50px tall (--ad-inset ${await inset(page)})`)
+    ok((await inset(page)) === '58px', `the page was told to keep a 50px banner and its 8px gap (--ad-inset ${await inset(page)})`)
     ok((await navPad(page)) >= 50, `so the bottom nav made room under itself (${await navPad(page)}px)`)
 
     // a sheet over the page: the banner steps aside
@@ -221,21 +221,21 @@ try {
     // 1.8.9: the room is HELD while the slot still wants its banner, so the
     // layout under a finger does not move when the banner steps aside (owner,
     // 1.8.8 on an iPhone: taps landing on the row below). It was '0px' here.
-    ok((await lastBanner(page)) === 'hideBanner' && (await inset(page)) === '50px', 'a sheet over the page hides the banner and the room is held, so nothing moves')
+    ok((await lastBanner(page)) === 'hideBanner' && (await inset(page)) === '58px', 'a sheet over the page hides the banner and the room is held, so nothing moves')
     await page.evaluate(() => document.getElementById('probe-veil').remove())
     await settle(page, 400)
-    ok((await lastBanner(page)) === 'resumeBanner' && (await inset(page)) === '50px', 'closing the sheet brings it back without a new request')
+    ok((await lastBanner(page)) === 'resumeBanner' && (await inset(page)) === '58px', 'closing the sheet brings it back without a new request')
 
     // the real slide-out club menu, opened the way a player opens it. On
     // 5 Sep this one was missed and the advert sat over its bottom rows.
     await page.locator('.bottom-nav button[data-group="more"]').click()
     await page.waitForSelector('.submenu-veil')
     await settle(page, 400)
-    ok((await lastBanner(page)) === 'hideBanner' && (await inset(page)) === '50px', 'the slide-out club menu is not sat on by the advert (and the room is held)')
+    ok((await lastBanner(page)) === 'hideBanner' && (await inset(page)) === '58px', 'the slide-out club menu is not sat on by the advert (and the room is held)')
     await page.locator('.submenu-veil').click({ position: { x: 400, y: 60 } })  // the panel is on the left; tap the bare strip beside it
     await page.waitForSelector('.submenu-veil', { state: 'detached' })
     await settle(page, 400)
-    ok((await lastBanner(page)) === 'resumeBanner' && (await inset(page)) === '50px', 'and it comes back when the menu closes')
+    ok((await lastBanner(page)) === 'resumeBanner' && (await inset(page)) === '58px', 'and it comes back when the menu closes')
 
     // leave the screen: hidden; come back: resumed, not re-requested
     const before = (await log(page)).length
@@ -249,7 +249,7 @@ try {
     await page.waitForTimeout(500)
     const after = (await log(page)).slice(before)
     ok(after.includes('resumeBanner') && !after.some(x => x.startsWith('showBanner')), 'coming back resumes the same banner rather than requesting another')
-    ok((await inset(page)) === '50px', 'and the room is made again')
+    ok((await inset(page)) === '58px', 'and the room is made again')
 
     // a different slot wants a different unit
     await page.evaluate(() => globalThis.rmAds.mount(document.createElement('div'), 'results-foot'))
@@ -273,7 +273,7 @@ try {
     const { page, errs } = await openPage({ plugin: 'slow' })
     await startCareer(page)
     await settle(page, 1200)
-    ok((await inset(page)) === '50px', `a banner is up on Home (--ad-inset ${await inset(page)})`)
+    ok((await inset(page)) === '58px', `a banner is up on Home (--ad-inset ${await inset(page)})`)
     const boxes = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].map(e => {
       const r = e.getBoundingClientRect(); return `${e.className}|${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`
     }), sel)
@@ -308,7 +308,7 @@ try {
     await still('a bottom sheet')
     await page.evaluate(() => document.getElementById('probe-sheet').remove())
     await still('closing the sheet')
-    ok((await lastBanner(page)) === 'resumeBanner' && (await inset(page)) === '50px', 'and the banner came back into the room it left')
+    ok((await lastBanner(page)) === 'resumeBanner' && (await inset(page)) === '58px', 'and the banner came back into the room it left')
     // room is still released where no slot wants a banner (the 1.8.4 band)
     await noSlot(page)
     await page.waitForTimeout(900)

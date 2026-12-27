@@ -24,7 +24,9 @@
 .more-sheet .mlbl { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
 
 /* ================= Roles: the pitch ================= */
-.flat-pitch { margin: 8px 16px 12px; }
+/* the grass is dark in day mode too, so the fitness bar takes the fills that
+   read on it, not the daylight text colours (brown and deep green on green) */
+.flat-pitch { margin: 8px 16px 12px; --text-positive: var(--positive-fill); --gold: var(--gold-fill); --danger: var(--danger-fill); }
 .app .flat-pitch .form-pitch {
   position: relative; height: 550px; margin: 0; padding: 0; overflow: hidden;
   border: 0; border-radius: 14px; box-shadow: none;
@@ -38,11 +40,26 @@
   width: auto; min-width: 48px; min-height: 48px; padding: 0 2px; gap: 2px;
   background: none; border: 0; box-shadow: none;
 }
-.flat-pitch .fc-disc {
-  display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--disc-fill); border: 2px solid var(--disc-edge); color: var(--disc-ink);
-  font-family: var(--cond); font-weight: 800; font-size: 0.8125rem;
+/* the club's shirt with his number; rating to its right, badges to its left.
+   Nothing behind the name. */
+.flat-pitch .fc-top { position: relative; display: block; line-height: 0; }
+.flat-pitch .fc-disc { position: relative; display: block; }
+.flat-pitch .fc-disc svg { width: 42px; height: 30px; }
+.flat-pitch .fc-disc > span {
+  position: absolute; left: 0; right: 0; top: 9px; text-align: center; line-height: 16px;
+  font-family: var(--cond); font-weight: 800; font-size: 0.8125rem; color: var(--on-hero);
+  text-shadow: 0 0 2px rgba(0, 0, 0, 1), 0 0 2px rgba(0, 0, 0, 1), 0 0 3px rgba(0, 0, 0, 1);
 }
+.flat-pitch .fc-ca, .flat-pitch .fc-badge { position: absolute; top: 2px; line-height: 14px; font-family: var(--cond); font-weight: 800; font-size: 0.75rem; }
+.flat-pitch .fc-ca { left: calc(100% + 1px); color: var(--on-hero); text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
+.flat-pitch .fc-badge {
+  right: calc(100% - 3px); min-width: 14px; padding: 0 2px; border-radius: 7px; text-align: center; font-size: 0.6875rem;
+}
+.flat-pitch .fc-badge.lead { background: var(--gold-fill); color: var(--on-gold); }
+.flat-pitch .fc-badge.kick { background: var(--disc-fill); color: var(--disc-ink); border: 1px solid var(--disc-edge); line-height: 12px; }
+.flat-pitch .fc-badge.second { top: 18px; }
+.flat-pitch .fc-fit { display: block; width: 34px; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, .55); overflow: hidden; }
+.flat-pitch .fc-fit > i { display: block; height: 100%; }
 .app .flat-pitch .form-chip .fc-name {
   max-width: none; overflow: visible; white-space: nowrap; background: none; box-shadow: none; padding: 0;
   font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0; color: var(--on-hero);
@@ -251,3 +268,65 @@ html.slim .wknd-row .side.right { flex-direction: column-reverse; }
   main.content > .card > .btn.block, main.content > .card > .btn-row { margin-left: 0; margin-right: 0; width: 100%; }
   main.content > .card.fb-row > :is(h3, h4, b, .section-title) { padding-left: 0; margin-left: 0; }
 }
+
+/* ---- 2.0.3: the Store in gold, Become a Pro Manager, locked save slots ----
+   Gold is the Store's colour everywhere else (.store-card); the Pro row is the
+   action colour, filled, so the two are never mistaken for each other. */
+.more-sheet .submenu-item.is-store, .side-nav .side-item.is-store {
+  color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); border-radius: 10px;
+}
+.more-sheet .submenu-item.is-store { padding-left: 10px; padding-right: 10px; margin-top: 4px; }
+.more-sheet .submenu-item.is-store .mico, .side-nav .side-item.is-store .mico { color: var(--gold); }
+.more-sheet .submenu-item.more-pro, .side-nav .side-item.more-pro {
+  position: sticky; top: 0; z-index: 3; flex: none;
+  background: var(--primary); color: var(--on-primary); border: 0; border-radius: 10px; font-weight: 700;
+  /* covers the strip above it, where rows would otherwise show as they scroll by */
+  box-shadow: 0 -8px 0 var(--surface-1), 0 4px 0 var(--surface-1);
+}
+.more-sheet .submenu-item.more-pro { padding-left: 12px; padding-right: 12px; margin-top: 2px; }
+.more-sheet .submenu-item.more-pro .mico, .side-nav .side-item.more-pro .mico { color: var(--on-primary); }
+.speech-tile.slot-pro, .card.slot-pro {
+  background: color-mix(in srgb, var(--gold) 14%, var(--surface-1)); border: 1.5px solid var(--gold);
+}
+.speech-tile.slot-pro b, .speech-tile.slot-pro .d, .card.slot-pro h3, .card.slot-pro .meta { color: var(--gold); }
+.card.slot-pro-card { display: block; width: calc(100% - 28px); text-align: left; font: inherit; min-height: 56px; cursor: pointer; }
+.card.slot-pro-card h3 { font-size: 0.875rem; }
+.pro-slots { padding: 0 4px 4px; }
+.pro-slots h3 { font-size: 1.125rem; margin: 2px 14px 8px; color: var(--gold); }
+
+/* the development target (2.0.3, devtarget.ts) */
+.dev-target .dt-bar { display: flex; align-items: center; gap: 10px; margin: 4px 0 6px; }
+.dev-target .dt-bar > i { flex: 1; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.dev-target .dt-bar > i > i { display: block; height: 100%; background: var(--gold); }
+.dev-target .dt-bar > b { font-size: 0.8125rem; white-space: nowrap; }
+.dev-target .meta + .meta { margin-top: 3px; }
+.dev-target .meta.dt-good { color: var(--text-positive); }
+.dev-target .meta.dt-warn { color: var(--text-negative); }
+
+/* renewing several at once (2.0.3, screens/BulkRenew.tsx): the list scrolls,
+   the wage room and the button stay in sight */
+.modal.bulk-sheet { display: flex; flex-direction: column; overflow: hidden; }
+.bulk-sheet .bulk-all { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 14px 8px; font-size: 0.8125rem; }
+.bulk-sheet .bulk-all > span { flex: 1 0 100%; min-width: 0; color: var(--text-muted); }
+.bulk-sheet .bulk-all .btn { flex: none; width: auto; min-height: 36px; padding: 0 10px; }
+.bulk-sheet .bulk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid var(--border); }
+.bulk-row { padding: 6px 14px; border-bottom: 1px solid var(--border); }
+.bulk-who { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.bulk-who input { width: 20px; height: 20px; flex: none; }
+.bulk-who > span:last-child { min-width: 0; display: flex; flex-direction: column; }
+.bulk-who small { color: var(--text-muted); font-size: 0.75rem; }
+.bulk-terms { display: flex; gap: 8px; padding: 4px 0 2px 30px; }
+.bulk-terms label { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; font-size: 0.75rem; color: var(--text-muted); }
+.bulk-terms .inline-input { width: 100%; min-width: 0; margin: 0; }
+.bulk-sub { padding: 0 14px 4px; font-size: 0.8125rem; color: var(--text-muted); }
+.bulk-said { color: var(--text-negative); padding-left: 30px; white-space: normal; }
+.bulk-said.ok { color: var(--text-positive); }
+.bulk-foot { flex: none; padding: 8px 14px 4px; border-top: 1px solid var(--border-strong); }
+.bulk-room { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.bulk-room > span { font-size: 0.8125rem; color: var(--text-muted); }
+.bulk-room > b { font-size: 1.125rem; color: var(--text-positive); }
+.bulk-room.bad > b, .bulk-warn { color: var(--text-negative); }
+.bulk-room > small { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); }
+.bulk-foot .btn-row { margin: 8px 0 0; }
+.bulk-open { margin: 8px 14px 0; width: calc(100% - 28px); }

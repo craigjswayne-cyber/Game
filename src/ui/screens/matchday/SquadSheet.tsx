@@ -5,6 +5,7 @@ import { usedUp } from '../../../game/match/side'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../../../store'
 import { MAX_SUBS, isFrontRower, needsFrontRower, type SideCtx, shirtNumber, uncontestedNote } from '../../../game/matchEngine'
+import { benchTank } from '../../../game/match/subs'
 import { fieldLineup } from '../../../game/match/side'
 import { XV_SLOTS, type Player, type Pos } from '../../../game/model'
 import { BRIEF_BY_ID, briefForSeat } from '../../../game/bench'
@@ -59,7 +60,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
 }) {
   const game = useStore(s => s.game)!
   const live = useStore(s => s.liveMatch)!
-  const { halfTimeSub, injuryCover, injuryPick, undoSub, swapPositions, commitSubs } = useStore.getState()
+  const { halfTimeSub, injuryCover, injuryPick, undoSub, swapPositions, commitSubs, cancelSub } = useStore.getState()
   // back to the game is the commitment (owner, 1.9.17): nothing is undone after
   const close = () => { commitSubs(); onClose() }
   const waiting = () => waitId != null && !!live.ctx.injWait?.some(w => w.hurtId === waitId)
@@ -89,7 +90,10 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
   const ctx = live.ctx
   const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away
   // the law allows MAX_SUBS; the bench may hold fewer fit men than that
-  const lawLeft = MAX_SUBS - ctx.subsUsed
+  // (changes waiting for their set piece count against it already, 2.0.3)
+  const queued = ctx.subQueue ?? []
+  const qOff = new Set(queued.map(q => q.outId)), qOn = new Set(queued.map(q => q.inId))
+  const lawLeft = MAX_SUBS - ctx.subsUsed - queued.length
 
   // The XV in shirt order, because that is how a team sheet reads and how the
   // man you are looking for is found.
@@ -125,7 +129,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
   // CHANGES YOU CAN ACTUALLY MAKE (owner, round 2): the header said "6 changes
   // left" with four fit men on the bench after injuries. The number shown and the
   // number allowed are both the smaller of the law's count and the usable bench.
-  const left = Math.min(lawLeft, bench.length)
+  const left = Math.min(lawLeft, bench.filter(p => !qOn.has(p.id)).length)
 
   const off = offId != null ? game.players[offId] : null
   // THE SHIRT, NOT THE MAN WEARING IT. With the assistant's cover armed, the
@@ -166,7 +170,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
     }
     const msg = isFreeSwap ? injuryCover(offId, inP.id) : halfTimeSub(offId, inP.id)
     // the engine has the last word: a refused change changes nothing here either
-    if (!mine.onPitch.has(inP.id)) { setLog(l => [msg, ...l].slice(0, MAX_SUBS)); return }
+    if (!mine.onPitch.has(inP.id) && !ctx.subQueue?.some(q => q.inId === inP.id)) { setLog(l => [msg, ...l].slice(0, MAX_SUBS)); return }
     if (isFreeSwap) setFreeLeft(false)
     // the display list holds the whole bench now rather than four of it, because a
     // log that quietly drops entries is what made the count wrong in the first place
@@ -244,6 +248,18 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
           floating inside it, so nothing can sit on shirt 1 and the scroller's
           first row is always the loosehead. */}
       <div className="sheet-body">
+      {queued.length > 0 && (
+        <div className="sheet-queued" data-queued>
+          <div className="fact-label">{t('matchday.queuedHead')}</div>
+          {queued.map(q => (
+            <div key={q.inId}>
+              <span>{t('matchday.queuedRow', { on: game.players[q.inId]?.name ?? '', off: game.players[q.outId]?.name ?? '' })}</span>
+              <button className="btn ghost" data-unq={q.inId}
+                onClick={() => { cancelSub(q.inId); setLog([]); setMade(n => Math.max(0, n - 1)) }}>{t('matchday.queuedCancel')}</button>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="sheet-cols">
         <div className="sheet-col">
           <div className="fact-label">{t('matchday.onThePitch')}</div>
@@ -259,7 +275,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
                 // while a shirt waits for its man, that shirt is the only one
                 // to fill: a tactical change now would leave it empty and the
                 // match still waiting (hlliveprobe made eight of them)
-                disabled={p.id === waitP?.id ? false : !!waitP || !on || (lawLeft <= 0 && !canFree)}
+                disabled={p.id === waitP?.id ? false : !!waitP || !on || qOff.has(p.id) || (lawLeft <= 0 && !canFree)}
                 onClick={() => {
                   // the man the match is waiting on can always be armed again
                   if (p.id === waitP?.id) { setOffId(p.id); return }
@@ -294,6 +310,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
                     numbering by heart to work out who you were taking off. */}
                 <span className="sh-pos">{p.pos}</span>
                 <span className="sh-name">{p.name}</span>
+                {qOff.has(p.id) && <span className="sh-flag sh-q">⇄</span>}
                 {binned && <span className="sh-flag" title={t('matchday.inTheBin')} style={{ color: 'var(--gold)' }}><Glyph name="card" /></span>}
                 {p.injury && <span className="sh-flag" title={t('matchday.injuredFlag')}><Glyph name="medical" /></span>}
                 {/* A man off the pitch who is neither binned nor hurt was sent
@@ -330,17 +347,21 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
             // what he was told before kick-off, so the choice is informed (F4)
             const seat = mine.seatOf.get(p.id)
             const brief = seat != null ? briefForSeat(game.clubs[mine.teamId], seat) : 'orders'
+            const tank = Math.round(mine.energy.get(p.id) ?? benchTank(p))
             return (
-              <button key={p.id} className={`sheet-row ${off && covers(p) ? 'cover' : ''}`}
-                disabled={!off || (left <= 0 && !isFreeSwap && !isWait) || blocked(p)}
+              <button key={p.id} className={`sheet-row bench ${off && covers(p) ? 'cover' : ''}`} data-bench={p.id}
+                disabled={!off || (left <= 0 && !isFreeSwap && !isWait) || blocked(p) || (qOn.has(p.id) && !isWait)}
                 onClick={() => doSub(p)}>
-                <span className="sh-num">{p.pos}</span>
+                <span className="sh-num">{shirtNumber(mine, p.id)}</span>
+                <span className="sh-pos">{p.pos}</span>
                 <span className="sh-name">{p.name}</span>
                 {brief !== 'orders' && (
                   <span className="sh-flag" title={t(BRIEF_BY_ID[brief].name)}><BriefIcon brief={brief} /></span>
                 )}
                 {off && covers(p) && <span className="sh-flag" title={t('matchday.naturalCover')}>✓</span>}
+                {qOn.has(p.id) && <span className="sh-flag sh-q">⇄</span>}
                 <span className="sh-rate">{p.ca}</span>
+                <span className={`sh-nrg ${energyTone(tank)}`} title={condWord(tank)}>{tank}%</span>
               </button>
             )
           })}
@@ -375,7 +396,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
           <button className="btn ghost" onClick={onTactics}>{t('matchday.tacticsBtn')}</button>
         )}
         <button className="btn gold" style={{ flex: 1.6 }} disabled={!settled} onClick={close}>
-          {made ? t('matchday.doneChanges', { n: made })
+          {made > queued.length ? t('matchday.doneChanges', { n: made - queued.length })
             : t(settled ? 'matchday.backToMatch' : 'matchday.nameFirst')}
         </button>
       </div>

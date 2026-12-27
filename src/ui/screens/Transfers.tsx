@@ -13,6 +13,7 @@ import { today } from '../../game/days'
 import { ShortlistRows } from './Scouting'
 import { LOAN_LENGTHS, LOAN_SHARES, loanHasOption, loanIn, loanMarket, loanTargets, type LoanLength } from '../../game/loans'
 import { noteUse } from '../../game/usage'
+import { seenPotential, POT_MAX_AGE } from '../../game/scoutknow'
 import { attrRange, knowledge, persKnown, reportStage, searchKey as scoutKey, seenValue, shownCa } from '../../game/scout'
 import { Mark, Nat, PosBadge, SectionTitle, Stars, TwoStep } from '../components'
 import { attrName, persName, posName, traitName, t, compLabel } from '../../game/i18n'
@@ -134,7 +135,9 @@ export default function Transfers() {
   const [withInjured, setWithInjured] = useVisitState('withInjured', true)
   const [expiringOnly, setExpiringOnly] = useVisitState('expiringOnly', false)
   const [filtersOpen, setFiltersOpen] = useVisitState('filtersOpen', false)
-  const [msort, setMsort] = useVisitState<'ca' | 'value' | 'age' | 'name' | 'form'>('msort', 'ca')
+  const [msort, setMsort] = useVisitState<'ca' | 'pot' | 'value' | 'age' | 'name' | 'form'>('msort', 'ca')
+  /** 0 is any; above it, the middle of the scouts' band must reach it */
+  const [minPot, setMinPot] = useVisitState('minPot', 0)
   const [mdesc, setMdesc] = useVisitState('mdesc', false)
   // KEYED TO THE ROW, not to the page. Same class of bug as the coach market:
   // a banner above the tab bar answers a Sign on loan tapped eleven rows down,
@@ -214,6 +217,14 @@ export default function Transfers() {
     { id: 'club', head: t('player.colClub'), cell: p => <span className="xf-club"><Nat code={p.nat} /> {p.clubId ? clubCode(game.clubs[p.clubId]?.short ?? '') : '-'}</span> },
     { id: 'age', head: t('squad.colAge'), align: 'right', sort: 'age', ascFirst: true, cell: p => p.age },
     { id: 'ca', head: t('transfers.colAbility'), align: 'right', sort: 'ca', cell: p => { const ca = shownCa(game, p); return <><Stars ca={ca} />{ca != null && knowledge(game, p) < 95 && !hasSupporter() && <span className="muted">?</span>}</> } },
+    // POTENTIAL, AS THE SCOUTS READ IT (2.0.3): 23 and under only, a band and
+    // never the number behind it; "?" is a young man nobody has read, "-" one
+    // too old for the question
+    { id: 'pot', head: t('transfers.colPot'), align: 'right', sort: 'pot', td: () => ({ className: 'attr-cell' }), cell: p => {
+      if (p.age > POT_MAX_AGE) return <span className="muted">-</span>
+      const r = seenPotential(game, p)
+      return r ? (r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`) : <span className="muted">?</span>
+    } },
     // NO WAGE ASK ON THE LIST (2.0.0, Craig, 21 Dec 2026). A free agent has no
     // fee, so his value cell is a dash; what he asks is a filter.
     ...(league === 'FA' && R2.fixFreeAgent ? [] : [{
@@ -223,7 +234,7 @@ export default function Transfers() {
   ]
 
   const results = useMemo(() => keptAcross(KEPT.results, [game, game.players, game.clubs, pos, search, maxVal, maxAsk, maxAge, league, listedOnly, keenOnly,
-    withInjured, expiringOnly, affordOnly, attrKeys.join(','), attrMin, persF, traitF, msort, mdesc, game.week, game.day, game.nextId, tick, deal, loanIds], () => {
+    withInjured, expiringOnly, affordOnly, attrKeys.join(','), attrMin, persF, traitF, minPot, msort, mdesc, game.week, game.day, game.nextId, tick, deal, loanIds], () => {
     const q = search.trim().toLowerCase()
     let list = Object.values(game.players).filter(p => p.clubId !== game.userClubId)
     // the engine's market (loans.loanMarket), not a second opinion of it
@@ -250,6 +261,13 @@ export default function Transfers() {
     }))
     if (persF !== 'ALL') list = list.filter(p => p.pers === persF && persKnown(game, p))
     if (traitF !== 'ALL') list = list.filter(p => p.trait === traitF && reportStage(game, p) >= 2)
+    const potMemo = new Map<number, number | null>()
+    const potMid = (p: Player) => {
+      let v = potMemo.get(p.id)
+      if (v === undefined) { const r = seenPotential(game, p); v = r ? (r[0] + r[1]) / 2 : null; potMemo.set(p.id, v) }
+      return v
+    }
+    if (minPot > 0) list = list.filter(p => (potMid(p) ?? -1) >= minPot)
     const dir = mdesc ? -1 : 1
     // A FREE AGENT THE SCOUTS HAVE NOT SEEN IS NO BARGAIN ON PAGE 1 (Craig, 17 Dec:
     // "it should be hard to find good free players"). His wage ask is drawn from
@@ -276,6 +294,14 @@ export default function Transfers() {
         if (ha || hb) return ha ? 1 : -1
       }
       switch (msort) {
+        // no reading sorts after every reading, either way up, and by name:
+        // unscouted young men first of those, then men too old for it
+        case 'pot': {
+          const x = potMid(a), y = potMid(b)
+          if (x != null && y != null) return (y - x) * dir || a.name.localeCompare(b.name)
+          if (x != null || y != null) return x != null ? -1 : 1
+          return Number(a.age > POT_MAX_AGE) - Number(b.age > POT_MAX_AGE) || a.name.localeCompare(b.name)
+        }
         // free agents (all £0) among themselves by the wage they ask; below
         // anyone who costs a fee, as £0 always sorted
         case 'value': return (faPriced(a) && faPriced(b) ? faAsk(b) - faAsk(a) : searchKey(game, b, 'value') - searchKey(game, a, 'value')) * dir
@@ -295,9 +321,9 @@ export default function Transfers() {
       }
     })
     return list.slice(0, 120)
-  }), [game, game.players, game.clubs, pos, search, maxVal, maxAsk, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, affordOnly, attrKeys, attrMin, persF, traitF, msort, mdesc, game.week, tick, deal, loanIds])
+  }), [game, game.players, game.clubs, pos, search, maxVal, maxAsk, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, affordOnly, attrKeys, attrMin, persF, traitF, minPot, msort, mdesc, game.week, tick, deal, loanIds])
   const activeFilters = [deal === 'loan', pos !== 'ALL', league !== 'ALL', league === 'FA' && R2.fixFreeAgent ? maxAsk > 0 : maxVal > 0, maxAge > 0, attrKeys.length > 0,
-    persF !== 'ALL', traitF !== 'ALL', listedOnly, keenOnly, expiringOnly, affordOnly && deal === 'transfer', !withInjured].filter(Boolean).length
+    persF !== 'ALL', traitF !== 'ALL', minPot > 0, listedOnly, keenOnly, expiringOnly, affordOnly && deal === 'transfer', !withInjured].filter(Boolean).length
   const pages = Math.max(1, Math.ceil(results.length / PER_PAGE))
   const pageSafe = Math.min(page, pages - 1)
   const pageRows = results.slice(pageSafe * PER_PAGE, (pageSafe + 1) * PER_PAGE)
@@ -541,6 +567,11 @@ export default function Transfers() {
               <option value={0}>{t('search.any')}</option>
               {[21, 24, 28, 32].map(n => <option key={n} value={n}>{t('transfers.ageOrUnder', { n })}</option>)}
             </select>
+            <label htmlFor="fs-pot">{t('search.potLabel')}</label>
+            <select id="fs-pot" className="inline-input" value={minPot} onChange={e => { setMinPot(Number(e.target.value)); setPage(0) }}>
+              <option value={0}>{t('search.any')}</option>
+              {[60, 70, 75, 80, 85, 90].map(n => <option key={n} value={n}>{t('search.atLeast', { n })}</option>)}
+            </select>
             <label htmlFor="fs-pers">{t('search.persLabel')}</label>
             <select id="fs-pers" className="inline-input" value={persF} onChange={e => { setPersF(e.target.value); if (e.target.value !== 'ALL') noteUse('charFilter', true); setPage(0) }}>
               <option value="ALL">{t('search.any')}</option>
@@ -558,6 +589,7 @@ export default function Transfers() {
             </select>
           </div>
           <div className="fs-attrs">
+            {(minPot > 0 || msort === 'pot') && <div className="meta muted">{t('search.potHint')}</div>}
             {(persF !== 'ALL' || traitF !== 'ALL') && <div className="meta muted">{t('search.charHint')}</div>}
             <div className="meta muted">{t('search.attrsHint')}</div>
             {ATTR_GROUPS.map(([title, keys]) => (
@@ -592,7 +624,7 @@ export default function Transfers() {
           </div>
           <div className="btn-row" style={{ marginTop: 10 }}>
             <button className="btn ghost" onClick={() => {
-              setDeal('transfer'); setPos('ALL'); setLeague('ALL'); setMaxVal(0); setMaxAsk(0); setMaxAge(0); setAttrKeys([]); setPersF('ALL'); setTraitF('ALL')
+              setDeal('transfer'); setPos('ALL'); setLeague('ALL'); setMaxVal(0); setMaxAsk(0); setMaxAge(0); setAttrKeys([]); setPersF('ALL'); setTraitF('ALL'); setMinPot(0)
               setListedOnly(false); setKeenOnly(false); setAffordOnly(false); setExpiringOnly(false); setWithInjured(true); setPage(0)
             }}>{t('search.reset')}</button>
             <button className="btn gold" style={{ flex: 2 }} onClick={() => setFiltersOpen(false)}>

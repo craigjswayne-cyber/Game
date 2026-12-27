@@ -1,4 +1,5 @@
 import { saveQueue } from '../saveQueue'
+import { R2 } from '../../game/release2'
 import { isSettling, landOnNextWeek, settleWeek, settleWeekAsync, slicedSettles } from '../week'
 import { countForPro, nextHighlight, settleKnockout } from '../live'
 import { onMatchDay } from '../nav'
@@ -6,7 +7,7 @@ import { t } from '../../game/i18n'
 import { matchRng, userMatchThisWeek } from '../../game/season'
 import { resultsParam } from '../../game/schedule'
 import {
-  openDressingRoom, applyTacticsChange, applyTeamTalk, beginMatch, makeSubstitution, swapInjuryCover, coverInjury, swapShirts, undoSubstitution,
+  openDressingRoom, applyTacticsChange, applyTeamTalk, beginMatch, makeSubstitution, requestSubstitution, cancelQueuedSub, subsGoNow, swapInjuryCover, coverInjury, swapShirts, undoSubstitution,
   playHalf, resolveDecision, stepTick, teamName, forfeitSide, settleForfeit,
 } from '../../game/matchEngine'
 import { clearResume, getResume, migrate, peekResumes, putResume } from '../../game/save'
@@ -558,6 +559,15 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     // sub doesn't work well" - it was never the dropdowns, it was that a second
     // change was impossible because the room closed after the first.
     const wasCaughtUp = liveMatch.cursor >= liveMatch.ctx.events.length
+    // in play, the change waits for the next scrum, penalty or lineout (2.0.3)
+    if (R2.subsQueued && !subsGoNow(liveMatch.ctx)) {
+      const msg = requestSubstitution(game, liveMatch.ctx, outId, inId)
+      // only a change that was taken is a command
+      if (liveMatch.ctx.subQueue?.some(x => x.inId === inId)) { get().noteCmd({ kind: 'qsub', outId, inId }); noteUse('sub') }
+      set(s => ({ tick: s.tick + 1 }))
+      get().noteProgress()
+      return msg
+    }
     get().noteCmd({ kind: 'sub', outId, inId })
     noteUse('sub')
     const msg = makeSubstitution(game, liveMatch.ctx, outId, inId)
@@ -568,6 +578,15 @@ export const matchSlice = (set: SetState, get: GetState) => ({
       tick: s.tick + 1,
     }))
     return msg
+  },
+
+  cancelSub: inId => {
+    const { liveMatch } = get()
+    if (!liveMatch?.ctx.subQueue?.some(x => x.inId === inId)) return
+    get().noteCmd({ kind: 'unqsub', inId })
+    cancelQueuedSub(liveMatch.ctx, inId)
+    set(s => ({ tick: s.tick + 1 }))
+    get().noteProgress()
   },
 
   injuryCover: (onId, inId) => {

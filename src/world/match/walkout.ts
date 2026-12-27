@@ -543,6 +543,11 @@ export function createWalkout(d: WalkoutDeps): Walkout {
         <div class="ft-team away"><span>${d.names.away}</span><i></i></div>
       </div>
       <div class="ft-tries"><ul class="home">${tries(true)}</ul><span class="ft-ball" aria-hidden="true"></span><ul class="away">${tries(false)}</ul></div>`
+    // a name takes two lines, and a long single word a smaller size, never "..."
+    for (const el of card.querySelectorAll<HTMLElement>('.ft-team span')) {
+      for (let rem = 0.98; el.scrollWidth > el.clientWidth && rem > 0.68; rem -= 0.04) el.style.fontSize = `${rem.toFixed(2)}rem`
+      if (el.scrollWidth > el.clientWidth) el.style.overflowWrap = 'anywhere'
+    }
   }
 
   function setScorebug(word: string) {

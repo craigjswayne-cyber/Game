@@ -148,7 +148,8 @@ export function Live3D({ onFail }: { onFail: () => void }) {
           keyMoments: () => useStore.getState().liveMatch?.mode === 'highlights',
           preTalkMsg: lm.preTalkMsg,
           ownFeed: c1921,
-          subsAtStoppage: R2.subsAtStoppage,
+          // with queued changes the bench opens at once (2.0.3): nothing to ask for
+          subsAtStoppage: R2.subsAtStoppage && !R2.subsQueued,
           // a match already under way (switched to from the classic screen) carries on from where he was
           from: lm.cursor > 0 ? lm.cursor : undefined,
           probe: typeof navigator !== 'undefined' && navigator.webdriver,
@@ -240,7 +241,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
       {/* the first match's tip: where Key, Extended and Full commentary are (2.0.0) */}
       {!fullTime && <HlTip where="3d" onShow={() => { screen.current?.pause(true); setSettings(true) }} />}
 
-      {menu && <MatchPanels onClose={() => { setMenu(false); resume() }} />}
+      {menu && <MatchPanels told={screen.current?.told() ?? null} onClose={() => { setMenu(false); resume() }} />}
 
       {settings && (
         // MATCH SETTINGS IN THE GROUND'S OWN LOOK (Craig, 15 Dec 22:35: "The in-game

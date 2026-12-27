@@ -123,7 +123,21 @@ export function matchStats(ctx: LiveCtx) {
   const tackles = (s: SideCtx) => s.tackles
     ? [...s.tackles.values()].reduce((a, b) => a + b, 0)
     : Math.round(mins * (1 - share(s)) * 3.6 * (0.9 + s.units.defence / 900))
+  // TURNOVERS WON (2.0.3): the ball taken in open play (the evidence's count:
+  // picked off, spilt, stolen on the line), their throws stolen and their
+  // scrums taken against the head. A penalty won at the breakdown is in the
+  // penalty count instead.
+  const turnovers = (s: SideCtx, other: SideCtx) =>
+    (s.ev?.turnWon.reduce((a, b) => a + b, 0) ?? 0) + (other.sp?.ll ?? 0) + (s.sp?.st ?? 0)
+  // METRES GAINED (2.0.3): an estimate, like the old set piece figures, but
+  // from counted things - the average ground made at this side's contests,
+  // over the carries the other side had to tackle, plus its long runs
+  const metres = (s: SideCtx, other: SideCtx) =>
+    Math.max(0, Math.round((s.carryN ? (s.carryM ?? 0) / s.carryN * tackles(other) : 0) + (s.runM ?? 0)))
   return {
+    penaltiesConceded: [ctx.home.consPens, ctx.away.consPens] as [number, number],
+    turnoversWon: [turnovers(ctx.home, ctx.away), turnovers(ctx.away, ctx.home)] as [number, number],
+    metres: [metres(ctx.home, ctx.away), metres(ctx.away, ctx.home)] as [number, number],
     possession: [Math.round(possShare(ctx, ctx.home) * 100), Math.round(possShare(ctx, ctx.away) * 100)] as [number, number],
     tries: [ctx.home.tries, ctx.away.tries] as [number, number],
     pens: [ctx.home.pens, ctx.away.pens] as [number, number],

@@ -179,6 +179,16 @@ export interface Player {
    *  match is the one he was carded in, so it serves none of it */
   banWk?: number
   natSquad: boolean // currently called up
+  /** confidence.ts: the selection run, -1..1 */
+  cfSel?: number
+  /** confidence.ts: the lift or knock from the national squad, -1..1 */
+  cfNat?: number
+  /** the absolute week cfNat was last set */
+  cfNatAt?: number
+  /** was in his country's last named squad */
+  natIn?: boolean
+  /** social.ts: the absolute week of his first match for the manager's club */
+  debutAt?: number
   /** Generated for a thin nation's Test pool, with no club: kept in that
    *  nation's pool for the next window rather than generated afresh (1.9.15). */
   natGen?: boolean

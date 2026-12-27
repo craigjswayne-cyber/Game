@@ -15,12 +15,38 @@
 // A tap at a dead ball may open the bench at once (that is the rule), so each
 // check reads the last line told before judging.
 //
-// Run: VITE_RELEASE2=step3 npx vite build && node scripts/subsstopprobe.mjs
-//      (ORIGIN=http://localhost:PORT to use a server already up)
+// ---- 2.0.3: THE RULE NOW (release2 subsQueued, on in the build) ----
+//
+// The bench opens at the first tap, in play too, by any of the three ways in;
+// what waits is the CHANGE: made with the ball live it is held (ctx.subQueue),
+// the man stays off, and he comes on once play has gone on. Made at a set
+// piece, an interval or a call it is made at once.
+//
+// Both rules are walked here:
+//   new  the build in dist/ (subsQueued on)
+//   old  a vite dev server with the dev override phase.r2 = {subsQueued:false}
+//        (a built game takes no override), so the 2.0.0 rule stays held
+//
+// Run: npx vite build && node scripts/subsstopprobe.mjs
+//      NONEW=1 / NOOLD=1 for one rule, NO3D=1 / NOCLASSIC=1 for one screen
 import { chromium } from 'playwright-core'
-import { startPreview, done } from './lib/preview.mjs'
+import { spawn } from 'node:child_process'
+import { startPreview, freePort, done } from './lib/preview.mjs'
 
-const server = process.env.ORIGIN ? { origin: process.env.ORIGIN, stop() {} } : await startPreview(0, 2500)
+/** the dev server, for the old rule: only it reads the phase.r2 override */
+async function startDev() {
+  const port = await freePort()
+  const proc = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { stdio: 'ignore', detached: true })
+  proc.unref()
+  const stop = () => { try { process.kill(-proc.pid, 'SIGKILL') } catch { /* gone */ } }
+  const origin = `http://localhost:${port}`
+  for (let i = 0; i < 300; i++) {
+    try { if ((await fetch(`${origin}/`)).ok) break } catch { /* not yet */ }
+    await new Promise(r => setTimeout(r, 100))
+  }
+  return { origin, stop }
+}
+let server, queuedRule = true
 let fails = 0
 const ok = (c, m) => { console.log(`${c ? '  ok  ' : 'FAIL  '}${m}`); if (!c) fails++ }
 const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--renderer-process-limit=1', '--disable-dev-shm-usage']
@@ -61,9 +87,47 @@ async function toKickOff(page) {
 }
 const S = fn => `(() => { const r = document.querySelector('[data-m3d]')?.shadowRoot; if (!r) return null; ${fn} })()`
 
+// ---- the new rule: a change made from the open bench ----
+const liveSubs = page => page.evaluate(() => {
+  const st = window.rugbyStore.getState(), { ctx } = st.liveMatch
+  const set = /^comm\.(pen|off_|scrum|lineout|kickTouch)/, last = ctx.events[ctx.events.length - 1]
+  const goNow = ctx.tick === 0 || !!ctx.awaiting || !!ctx.decision || !!ctx.injWait?.length || last?.type === 'HT' || last?.type === 'BRK' || last?.type === 'PEN' || last?.fx === 'SCRUM' || last?.fx === 'LINEOUT' || set.test(last?.k ?? '')
+  return { queue: (ctx.subQueue ?? []).map(q => q.inId), tick: ctx.tick, used: ctx.subsUsed, goNow,
+    on: ctx.events.filter(e => e.k === 'comm.subFromBench' && e.teamId === ctx.userSideId).map(e => e.playerId) }
+})
+let waiting = null
+async function change(page, label, xv, bench) {
+  waiting = null
+  const a = await liveSubs(page)
+  const off = page.locator(xv), on = page.locator(bench)
+  if (!(await off.count())) return
+  await off.nth(Math.min(7, await off.count() - 1)).click()
+  if (!(await on.count())) return
+  await on.first().click()
+  const b = await liveSubs(page)
+  if (a.goNow) { ok(b.used > a.used && !b.queue.length, `${label}: at a dead ball the change is made at once`); return }
+  const inId = b.queue.find(x => !a.queue.includes(x))
+  ok(inId != null && b.used === a.used && !b.on.includes(inId), `${label}: with the ball live the change waits, the man stays off`)
+  if (inId != null) waiting = { inId, tick: b.tick }
+}
+async function comesOn(page, label, closeSheet) {
+  if (!waiting) return
+  const w = waiting; waiting = null
+  const t0 = Date.now()
+  let s = await liveSubs(page)
+  while (Date.now() - t0 < 120000 && !s.on.includes(w.inId)) {
+    await closeSheet()
+    await page.evaluate(() => { const st = window.rugbyStore.getState(); if (st.liveMatch?.ctx.decision) st.decide('posts'); const lm = window.rugbyStore.getState().liveMatch; if (lm && !lm.playing && !lm.done) document.querySelector('[data-ctl="play"]')?.click() })
+    await page.waitForTimeout(400)
+    s = await liveSubs(page)
+  }
+  ok(s.on.includes(w.inId) && s.tick > w.tick, `${label}: and he came on as play went on (block ${w.tick} -> ${s.tick})`)
+}
+
 async function threeD() {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   await page.addInitScript(() => { localStorage.setItem('rm-lite', '1') })
+  if (!queuedRule) await page.addInitScript(() => localStorage.setItem('phase.r2', '{"subsQueued":false}'))
   page.on('pageerror', e => errors.push('3d: ' + String(e).slice(0, 200)))
   await page.goto(`${server.origin}/?match=3d&m3dspeed=4`)
   await career(page, 'leicester', 'Subs Stop')
@@ -86,11 +150,21 @@ async function threeD() {
     for (let i = 0; i < 80; i++) { const s = await state(); if (!s.open && s.mode === 'story' && !s.asked) break; if (s.open) await closeSheet(); await page.waitForTimeout(200) }
     const s0 = await state()
     if (s0.asked || s0.open) return false
+    if (await page.locator('[data-queued]').count()) return false
     // read the ball's state and tap in the same turn of the page, so the story cannot move between
     const dead = await tap()
     await page.waitForTimeout(250)
     const s1 = await state()
     const ev1 = await events()
+    if (queuedRule) {
+      ok(s1.open && !s1.asked, `${label}: the bench opens at the first tap, ${dead ? 'ball dead' : 'in play'} (line ${s1.at}: ${ev1[s1.at - 1]?.k})`)
+      if (s1.open) {
+        await change(page, label, '[data-xv]:not([disabled])', '[data-bench]:not([disabled])')
+        await closeSheet()
+        await comesOn(page, label, closeSheet)
+      }
+      return true
+    }
     if (s1.open) {
       const last = ev1[s1.at - 1]
       // (or the ask, made in open play, met a stoppage in the quarter-second since)
@@ -112,17 +186,16 @@ async function threeD() {
     await closeSheet()
     return true
   }
-  // A. the puck, twice
-  let n = 0
-  for (let r = 0; r < 6 && n < 2; r++) if (await judge(`3D Squad puck ${n + 1}`, () => page.evaluate(S(`const d = window.__match3d.dead(); r.querySelector('[data-act=squad]').click(); return d`)))) n++
-  ok(n >= 1, `the Squad puck was tried in play (${n})`)
-  // B. the tired-player note
+  // the tired-player note first: it is said once a man and stays up 7 seconds,
+  // so waits made for the puck would let every one of them pass unseen
   let tried = 0
   const t1 = Date.now()
   while (tried < 2 && Date.now() - t1 < 300000) {
     const s = await state()
     if (s.open) { await closeSheet(); await page.waitForTimeout(200); continue }
     if (s.len > 0 && s.at >= s.len && (await events()).some(e => e.type === 'FT')) break
+    // some matches say it only once: leave the puck the rest of the match
+    if (tried && ((await events())[s.at - 1]?.min ?? 0) >= 35) break
     if (s.nudge && s.mode === 'story' && !s.asked) {
       if (await judge(`3D tired-player note ${tried + 1}`, () => page.evaluate(S(`const d = window.__match3d.dead(); r.querySelector('.tl-nudge').click(); return d`)))) tried++
       continue
@@ -130,11 +203,16 @@ async function threeD() {
     await page.waitForTimeout(150)
   }
   ok(tried >= 1, `the assistant's tired-player note showed in play and was tapped (${tried})`)
+  // A. the puck, twice
+  let n = 0
+  for (let r = 0; r < 6 && n < 2; r++) if (await judge(`3D Squad puck ${n + 1}`, () => page.evaluate(S(`const d = window.__match3d.dead(); r.querySelector('[data-act=squad]').click(); return d`)))) n++
+  ok(n >= 1, `the Squad puck was tried in play (${n})`)
   await page.close()
 }
 
 async function classic() {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  if (!queuedRule) await page.addInitScript(() => localStorage.setItem('phase.r2', '{"subsQueued":false}'))
   page.on('pageerror', e => errors.push('classic: ' + String(e).slice(0, 200)))
   await page.goto(`${server.origin}/?match=classic`)
   await career(page, 'bath', 'Subs Classic')
@@ -158,6 +236,16 @@ async function classic() {
     const dead = isStop(s0.last)
     await page.click('[data-ctl="squad"]')
     const s1 = await cs()
+    if (queuedRule) {
+      ok(s1.sheet && !s1.wait, `classic ${round}: the sheet opens at the first tap (${s1.last?.k})`)
+      if (!s1.sheet) continue
+      const close = async () => { if (await page.locator('.squad-sheet').count()) await page.locator('.squad-sheet .btn.gold').click({ timeout: 1500 }).catch(() => {}) }
+      await change(page, `classic ${round}`, '.sheet-col >> nth=0 >> button.sheet-row:not([disabled])', 'button[data-bench]:not([disabled])')
+      await close()
+      await comesOn(page, `classic ${round}`, close)
+      judged++
+      continue
+    }
     // at a dead ball (Live.tsx stopNow) the sheet opens at once: that is the rule, noted
     if (s1.sheet) { console.log(`  note  classic ${round}: the sheet opened at once (last line ${s1.last?.k}, read as a stoppage: ${dead})`); await page.keyboard.press('Escape'); continue }
     ok(s1.wait, `classic ${round}: in open play the Squad button waits (${s1.last?.k})`)
@@ -176,11 +264,18 @@ async function classic() {
 }
 
 try {
-  if (!process.env.NO3D) await threeD().catch(e => { fails++; console.log('FAIL  3D threw ' + (e?.message ?? e)) })
-  if (!process.env.NOCLASSIC) await classic().catch(e => { fails++; console.log('FAIL  classic threw ' + (e?.message ?? e)) })
+  for (const rule of ['new', 'old']) {
+    if (process.env[rule === 'new' ? 'NONEW' : 'NOOLD']) continue
+    console.log(`--- the ${rule} rule (subsQueued ${rule === 'new' ? 'on' : 'off'})`)
+    queuedRule = rule === 'new'
+    server = queuedRule ? await startPreview(0, 2500) : await startDev()
+    if (!process.env.NO3D) await threeD().catch(e => { fails++; console.log('FAIL  3D threw ' + (e?.message ?? e)) })
+    if (!process.env.NOCLASSIC) await classic().catch(e => { fails++; console.log('FAIL  classic threw ' + (e?.message ?? e)) })
+    server.stop()
+  }
   ok(errors.length === 0, `no page errors (${errors.slice(0, 3).join(' | ')})`)
 } finally {
-  await browser.close(); server.stop()
-  console.log(fails ? `SUBS AT A STOPPAGE FAILED (${fails})` : 'SUBS AT A STOPPAGE PASSED: no bench in open play, by the puck, the note or the classic button')
+  await browser.close(); server?.stop()
+  console.log(fails ? `SUBS PROBE FAILED (${fails})` : 'SUBS PROBE PASSED: the bench opens at once and the change waits; with subsQueued off, no bench in open play')
   done(fails)
 }

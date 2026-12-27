@@ -895,7 +895,7 @@
 
 /* cards on the live scoreboard (1.9.17): binned men with minutes left, reds */
 .scoreboard .sb-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; font-size: 0.6875rem; color: var(--on-hero-soft); }
-.scoreboard .sb-cards > div { display: flex; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
+.scoreboard .sb-cards > div { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
 .scoreboard .sb-cards > div:last-child { justify-content: flex-end; }
 .scoreboard .sb-card { white-space: nowrap; }
 
@@ -907,13 +907,18 @@
    screen once the sides have gone down the tunnel. */
 .m3d { position: fixed; inset: 0; z-index: 40; background: var(--canvas); }
 .m3d-host { position: absolute; inset: 0; }
-.m3d-ad { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; z-index: 1; }
+.m3d-ad { position: absolute; left: 0; right: 0; bottom: var(--safe-area-inset-bottom); height: 50px; z-index: 1; overflow: hidden; pointer-events: none; }
 .m3d-ft {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; max-height: 76%; overflow-y: auto;
-  padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+  padding: 10px 0 calc(16px + var(--safe-area-inset-bottom));
+  /* clear of a banner still on the screen (2.0.3): the review ends above it */
+  margin-bottom: var(--ad-inset, 0px);
   background: rgba(26, 32, 30, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border-top: 1px solid rgba(255, 255, 255, .1); border-radius: 14px 14px 0 0;
 }
+/* by day the sheet takes the day's canvas: its cards, buttons and headings are
+   drawn in the day's inks, which the dark glass swallowed */
+.app:not(.night) .m3d-ft { background: color-mix(in srgb, var(--canvas) 96%, transparent); border-top-color: var(--border); }
 [data-motion="on"] .m3d-ft { animation: m3d-up .3s cubic-bezier(.2, 0, 0, 1) backwards; }
 @keyframes m3d-up { from { transform: translateY(24px); opacity: 0; } }
 
@@ -927,7 +932,7 @@
 /* 1.9.21's commentary under full time (release2 commentary1921, Live3D.tsx): the review
    sits between the scoreboard and the commentary panel, which keeps the whole match's
    commentary in view below it; each scrolls on its own */
-.m3d.c1921 .m3d-ft { bottom: var(--c1921-foot, 0px); max-height: none; top: var(--c1921-head, 24%); border-radius: 14px;
+.m3d.c1921 .m3d-ft { bottom: var(--c1921-foot, 0px); margin-bottom: var(--ad-inset, 0px); max-height: none; top: var(--c1921-head, 24%); border-radius: 14px;
   overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: 16px; }
 
 /* THE FIRST MATCH'S TIP (2.0.0, HlTip.tsx): once per device, where the highlight level

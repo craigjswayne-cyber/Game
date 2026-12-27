@@ -222,7 +222,7 @@ try {
       // at random: answer it first, as on the phone (lib/sheet.mjs)
       await answerSheet(page)
       await tapPast(page, '.speed-controls [data-ctl="squad"]')
-      // in play the bench opens at the next stoppage (2.0.0, release2 subsAtStoppage)
+      // the bench opens at once (2.0.3, release2 subsQueued)
       await page.waitForSelector('.squad-sheet', { timeout: 60000 })
       await page.waitForTimeout(500)
       const sh = await page.evaluate(() => { const b = document.querySelector('.squad-sheet').getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) } })

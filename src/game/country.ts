@@ -16,6 +16,7 @@ import { t } from './i18n'
 import { CAMP_FOCI, CAMP_LOADS, squadTired, type CampFocus, type CampLoad } from './natcamp'
 import { R2 } from './release2'
 import { clubManLeftOut, natWinNow } from './natwin'
+import { natCalled, natLeft } from './confidence'
 import { islesCoach } from './isles'
 
 const HOME4 = ['ENG', 'IRE', 'SCO', 'WAL']
@@ -184,6 +185,8 @@ export function natCallUp(state: GameState, playerId: number): string | null {
     p.morale = clamp(p.morale + 0.5, 1, 10) // the proudest phone call in rugby
     ;(state.natCallGain ??= {})[playerId] = p.morale - before
   }
+  // a late call into an announced squad (before the announcement it is private)
+  if (natWinNow(state)?.announced) natCalled(state, p)
   // the 23 is picked from the squad - a changed squad voids the old teamsheet
   if (state.natLineup?.team === nat) state.natLineup = null
   return null
@@ -236,7 +239,7 @@ export function natDrop(state: GameState, playerId: number): string | null {
     // natwin.ts clubManLeftOut). On top, so a recall (which gives back the
     // sting) can never make a drop-and-recall a morale gain. Not for an
     // injured man: sending him home is the physio's call, not a snub (1.9.15)
-    if (!p.injury) clubManLeftOut(state, p)
+    if (!p.injury) { clubManLeftOut(state, p); natLeft(state, p) }
     ;(state.natSent ??= []).push(playerId)
   }
   if (state.natLineup?.team === nat) state.natLineup = null

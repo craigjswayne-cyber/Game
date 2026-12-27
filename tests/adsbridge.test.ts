@@ -12,12 +12,14 @@ const tick = () => vi.advanceTimersByTimeAsync(3000)
 
 function run(store: Record<string, string> = {}, flags: Record<string, unknown> = {}) {
   const calls: string[] = []
+  const listeners: Record<string, (e: unknown) => void> = {}
+  const props: Record<string, string> = {}
   let veil = ''
   const mutate: (() => void)[] = []
   const plugin = new Proxy({}, {
     get: (_t, name: string) => name === 'then' ? undefined : (...args: unknown[]) => {
       calls.push(name)
-      void args
+      if (name === 'addListener') listeners[args[0] as string] = args[1] as (e: unknown) => void
       if (name === 'requestConsentInfo') return Promise.resolve({ canRequestAds: true, privacyOptionsRequirementStatus: 'REQUIRED' })
       if (name === 'trackingAuthorizationStatus') return Promise.resolve({ status: 'authorized' })
       return Promise.resolve()
@@ -29,7 +31,7 @@ function run(store: Record<string, string> = {}, flags: Record<string, unknown> 
     ...flags,
   }
   const document = {
-    documentElement: { style: { setProperty() {} } }, body: {},
+    documentElement: { style: { setProperty(k: string, v: string) { props[k] = v } } }, body: {},
     querySelector: (sel: string) => veil && sel.split(', ').includes(veil) ? {} : null,
     addEventListener() {},
   }
@@ -37,7 +39,7 @@ function run(store: Record<string, string> = {}, flags: Record<string, unknown> 
   class MutationObserver { constructor(fn: () => void) { mutate.push(fn) } observe() {} }
   new Function('window', 'document', 'localStorage', 'MutationObserver', 'console', SRC)(win, document, localStorage, MutationObserver, { log() {} })
   return {
-    calls, win, store,
+    calls, win, store, listeners, props,
     ads: win.rmAds as { mount: (el: unknown, place: string) => void; privacyOptionsRequired: () => boolean },
     cover: (cls: string) => { veil = cls; mutate.forEach(f => f()) },
   }
@@ -87,5 +89,15 @@ describe('Pro is asked nothing', () => {
   })
   it('keeps the privacy choices button for one who consented before buying', () => {
     expect(run({ 'rm-ent': 'phase.supporter', 'rm-adpriv': '1' }).ads.privacyOptionsRequired()).toBe(true)
+  })
+})
+
+describe('the room asked of the page', () => {
+  it('is the banner and a gap above it, so nothing tappable touches the advert', async () => {
+    const b = run()
+    b.ads.mount({}, 'home-foot')
+    await tick()
+    b.listeners.bannerAdSizeChanged({ width: 390, height: 61 })
+    expect(b.props['--ad-inset']).toBe('69px')
   })
 })

@@ -13,6 +13,8 @@ import { t } from '../../game/i18n'
 import { OptionLabel } from '../OptionLabel'
 import { prose, speech } from '../../game/quotes'
 import AcadCapNote from '../AcadCapNote'
+import Social from './Social'
+import { R2 } from '../../game/release2'
 
 /* THE QUESTIONS AND THE ANSWERS STAY AS THEY WERE ASKED. A press item is written
    into the save the week it is put to you, and the reaction is filed beside the
@@ -42,6 +44,7 @@ export default function Press() {
   const go = useStore(s => s.go)
   const rewardTeamNight = useStore(s => s.rewardTeamNight)
   const [spotNote, setSpotNote] = useState<{ id: number; text: string } | null>(null)
+  const [tab, setTab] = useState<'room' | 'social'>('room')
 
   // the camp, the season's pitch and the sponsor deals are the board's
   // business and are answered on Finances (media.isBoardroom)
@@ -56,8 +59,18 @@ export default function Press() {
     .filter(p => p.answered && !isBoardroom(p) && now - (absWeek(p.season, p.week)) <= PRESS_KEEP_WEEKS)
     .reverse()
 
+  const tabs = R2.socialFeed && (
+    <div className="tab-bar">
+      {/* data-answer-tab: from the social tab, "Answer below" comes back here (answerHere.ts) */}
+      <button data-answer-tab className={tab === 'room' ? 'active' : ''} onClick={() => setTab('room')}>{t('social.tabRoom')}</button>
+      <button className={tab === 'social' ? 'active' : ''} onClick={() => setTab('social')}>{t('social.tabFeed')}</button>
+    </div>
+  )
+  if (tabs && tab === 'social') return <>{tabs}<Social /></>
+
   return (
     <>
+      {tabs}
       <Barometer game={game} />
       {open.length === 0 && (
         <div className="muted" style={{ padding: 14 }}>{t(game.unemployed && game.natTeam ? 'world.prQuietNat' : 'world.prQuiet')}</div>

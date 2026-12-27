@@ -24,7 +24,7 @@ export { CHARGE_RATE, CHARGE_TRY } from './match/kickplay'
 export { TMO_REVIEW, TMO_OVERTURN, FWD_PASS, resolveDecision } from './match/scoring'
 export { isFrontRower, needsFrontRower, liveFrontRowCover, checkFrontRow, uncontestedNote } from './match/subs'
 export { FORFEIT_MIN, FORFEIT_SCORE, FORFEIT_TRIES, forfeitSide, settleForfeit } from './match/finalize'
-export { coverInjury, stepTick, playSegment, playHalf, talkListen, applyPreTalk, openDressingRoom, applyTeamTalk, makeSubstitution, swapInjuryCover, undoSubstitution, swapShirts, applyTacticsChange } from './match/control'
+export { coverInjury, stepTick, playSegment, playHalf, talkListen, applyPreTalk, openDressingRoom, applyTeamTalk, makeSubstitution, swapInjuryCover, undoSubstitution, swapShirts, applyTacticsChange, requestSubstitution, queueSubstitution, cancelQueuedSub, subsGoNow, isSetPiece } from './match/control'
 export { recomputeSideUnits, minutesPlayed, goalKicker } from './match/field'
 export { visitsTo22, matchStats } from './match/stats'
 

@@ -42,6 +42,9 @@
  *   fixFloat       M12: the board minds the red, not the float
  *   fixFreeAgent   M13: free agents show £0 wherever a value is listed
  *   fixAcademyStep C1: Academy only drops "Sign a player" from pre-season
+ *   subsQueued     the bench opens at once in play and the change waits for the
+ *                  next scrum, penalty or lineout (owner, 2.0.3). Over
+ *                  subsAtStoppage; off, that rule stands as it was.
  *   subsAtStoppage replacements asked for while the ball is in play wait for the
  *                  next stoppage (Craig, 15 Dec 22:35), on both match screens:
  *                  the button says so, and the bench opens at the stop.
@@ -271,6 +274,15 @@
  *                  hurt. Normal, the default, is exactly the game without it.
  *                  Off: no choice on screen and a saved one is not read.
  *
+ *  CONFIDENCE AND THE SOCIAL FEED (2.0.3), on in step3 and full:
+ *   confidence     each player's confidence from form, selection and call-ups,
+ *                  shown with its reasons on his profile; selection and country
+ *                  move his match day a little (confidence.ts). Moves results.
+ *                  Off: nothing written or read.
+ *   socialFeed     invented writers and supporters post about what happened in
+ *                  the save (social.ts), a tab in the press room. Words only.
+ *                  Off: no tab, and no debut noted on a player.
+ *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
  * a chosen philosophy is kept and simply not charged). The migrations in
@@ -296,6 +308,7 @@ export interface Release2 {
   fixFreeAgent: boolean
   fixAcademyStep: boolean
   subsAtStoppage: boolean
+  subsQueued: boolean
   portraitLock: boolean
   brand: boolean
   tablesV2: boolean
@@ -334,6 +347,8 @@ export interface Release2 {
   finalWarn203: boolean
   writingFix203: boolean
   campLoad202: boolean
+  confidence: boolean
+  socialFeed: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -353,7 +368,7 @@ export const RELEASE2_PRESETS = {
   full: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
-    subsAtStoppage: true, portraitLock: true,
+    subsAtStoppage: true, subsQueued: true, portraitLock: true,
     brand: true,
     tablesV2: true,
     eliteAccess: true,
@@ -389,12 +404,12 @@ export const RELEASE2_PRESETS = {
     retrainMix: true,
     matchFix202: true,
     finalWarn203: true,
-    writingFix203: true, campLoad202: true,
+    writingFix203: true, campLoad202: true, confidence: true, socialFeed: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
-    subsAtStoppage: false, portraitLock: false,
+    subsAtStoppage: false, subsQueued: false, portraitLock: false,
     brand: true,
     tablesV2: false,
     eliteAccess: false,
@@ -430,12 +445,12 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false,
+    writingFix203: false, campLoad202: false, confidence: false, socialFeed: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
-    subsAtStoppage: false, portraitLock: false,
+    subsAtStoppage: false, subsQueued: false, portraitLock: false,
     brand: true,
     tablesV2: false,
     eliteAccess: false,
@@ -471,12 +486,12 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false,
+    writingFix203: false, campLoad202: false, confidence: false, socialFeed: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
-    subsAtStoppage: true, portraitLock: true,
+    subsAtStoppage: true, subsQueued: true, portraitLock: true,
     brand: true,
     tablesV2: true,
     eliteAccess: true,
@@ -512,12 +527,12 @@ export const RELEASE2_PRESETS = {
     retrainMix: true,
     matchFix202: true,
     finalWarn203: true,
-    writingFix203: true, campLoad202: true,
+    writingFix203: true, campLoad202: true, confidence: true, socialFeed: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
-    subsAtStoppage: true, portraitLock: true,
+    subsAtStoppage: true, subsQueued: true, portraitLock: true,
     brand: true,
     tablesV2: true,
     eliteAccess: true,
@@ -553,7 +568,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false,
+    writingFix203: false, campLoad202: false, confidence: false, socialFeed: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

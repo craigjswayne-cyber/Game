@@ -26,8 +26,8 @@ import { boardAimNow } from './chairman'
 export { OFFICE_OUTLET, isBoardroom } from './office'
 
 const OUTLETS = [
-  'The Rugby Chronicle', 'Oval Times', 'The Breakdown Podcast', 'Rugby World Weekly',
-  'The Sunday Scrum', 'Lineout Live', 'The Egg Chasers Gazette', 'Front Row Daily',
+  'The Rugby Chronicle', 'Oval Times', 'The Touchline Tapes', 'Oval World Weekly',
+  'The Sunday Scrum', 'Lineout Live', 'The Maul Gazette', 'Front Row Daily',
 ]
 
 /** How long an answered press question stays in the room. Two weeks: the

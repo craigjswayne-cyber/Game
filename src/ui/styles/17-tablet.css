@@ -234,7 +234,8 @@ html.tablet .app:not(.no-rail) .dtable tr[role="button"]:active, html.tablet .ap
 
 /* ---------------- Roles: the board fills the room ---------------- */
 html.tablet .flat-pitch .form-pitch { height: max(420px, calc(100dvh / var(--zoom, 1) - 270px)); }
-html.tablet .flat-pitch .form-chip .fc-disc { width: 36px; height: 36px; }
+html.tablet .flat-pitch .form-chip .fc-disc svg { width: 52px; height: 37px; }
+html.tablet .flat-pitch .fc-disc > span { top: 12px; }
 html.tablet .flat-pitch .form-chip .fc-name { max-width: 120px; font-size: 0.8125rem; }
 @media (orientation: portrait) {
   html.tablet .flat-pitch .form-pitch { height: max(560px, calc(100dvh / var(--zoom, 1) - 330px)); }

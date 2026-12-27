@@ -16,9 +16,11 @@ import { nationName } from '../../game/nations'
 import { Flag } from '../flags'
 import { effAt, fineAttr, firstProWage } from '../../game/attributes'
 import { askedToStop, oddsWord, pushOnRetrain, retrainBlock, retrainOdds, retrainOf, retrainProgress, retrainTargets, retrainWeeks, startRetrain, stopRetrain } from '../../game/retrain'
+import { devTarget } from '../../game/devtarget'
 import { attrRange, fuzzedCa, knowledge, shownCa, paRange, persKnown, reportStage, seenValue, wonderkidKnown } from '../../game/scout'
 import { benchNote, temperRead } from '../../game/temperament'
 import { traitHints } from '../../game/formtraits'
+import { confReport } from '../../game/confidence'
 import { habitHint } from '../../game/habits'
 import { playerStory } from '../../game/stories'
 import { bondsLine } from '../../game/bonds'
@@ -422,6 +424,23 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
 
       </>}
       {ptab === 'profile' && <>
+      {/* WHAT HE NEEDS FROM YOU (2.0.3, devtarget.ts): your own young men only */}
+      {!natOnly && (() => {
+        const tg = devTarget(game, p)
+        if (!tg) return null
+        return (
+          <div className="card dev-target" data-dev-target>
+            <div className="fact-label">{t('devTarget.label')}</div>
+            {tg.starts && (
+              <div className="dt-bar">
+                <i><i style={{ width: `${Math.min(100, Math.round(tg.starts.n / tg.starts.of * 100))}%` }} /></i>
+                <b>{t('devTarget.count', tg.starts)}</b>
+              </div>
+            )}
+            {tg.lines.map(l => <div key={l.k} className={`meta${l.tone ? ` dt-${l.tone}` : ''}`}>{t(l.k, l.v)}</div>)}
+          </div>
+        )
+      })()}
       <div className="card pp-gauges">
         <div title={t('player.fitnessTitle')}>
           <b className={p.cond >= 90 ? 'good' : p.cond >= 72 ? 'gold' : 'bad'}>{Math.round(p.cond)}</b><span>{t('player.fitness')}</span>
@@ -434,6 +453,23 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           <b className={p.morale >= 6 ? 'good' : p.morale >= 5 ? 'gold' : 'bad'}>{moraleWord(p.morale)}</b><span>{t('player.morale')}</span>
         </div>
       </div>
+      {R2.confidence && (() => {
+        const c = confReport(game, p)
+        const tone = c.value >= 58 ? 'good' : c.value > 42 ? 'gold' : 'bad'
+        return (
+          <div className="card pp-groups" data-confidence>
+            <div className="pp-groups-head"><b>{t('conf.title')}</b><b className={tone}>{t(`conf.${c.band}`)}</b></div>
+            <div className="pp-bar"><span>{t('conf.outOf')}</span><i><i style={{ width: `${c.value}%` }} /></i><b>{c.value}</b></div>
+            {c.reasons.map(r => (
+              <div key={r.k} className="meta" data-conf-reason={r.k}>
+                <b className={r.up ? 'good' : 'bad'} aria-hidden="true">{r.up ? '▲' : '▼'}</b> {t(r.k, r.v)}
+              </div>
+            ))}
+            {!c.reasons.length && <div className="meta muted">{t('conf.none')}</div>}
+            <div className="meta muted">{t('conf.note')}</div>
+          </div>
+        )
+      })()}
       <div className="card pp-groups">
         <div className="pp-groups-head"><b>{t('player.attributes')}</b><button onClick={() => setPtab('attrs')}>{t('player.allAttrs')} ›</button></div>
         {ATTR_GROUPS.map(([title, keys]) => {

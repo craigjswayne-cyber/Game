@@ -181,6 +181,46 @@ fi
 echo "==> installing the advert bridge"
 node ../shell/install-ads.mjs android
 
+# ---- THE BANNER AND THE NAVIGATION BAR (2.0.3) ----
+# @capacitor-community/admob 8.1.0, on Android 15 and later, sets its insets
+# listener on the window's DECOR VIEW. A view has one such listener, so that
+# REPLACES Capacitor's SystemBars one (the safe-area variables stop following
+# the bars), and it reads the raw navigation-bar height even where SystemBars
+# has already padded the whole window by it (WebView older than 140): the
+# banner was then lifted twice and lay over the foot of the page. Listening on
+# the banner's own layout instead, it gets the insets as they stand after
+# SystemBars: the bar's height where the page runs under it, 0 where not.
+# The plugin's getSystemWindowInsetBottom() also carries the keyboard's height
+# (adjustResize), and SystemBars has already padded the window by the keyboard,
+# so the second edit reads the bars alone and nothing while the keyboard is up.
+echo "==> keeping the advert banner clear of the navigation bar"
+node -e '
+  const fs = require("fs")
+  const f = "node_modules/@capacitor-community/admob/android/src/main/java/com/getcapacitor/community/admob/banner/BannerExecutor.java"
+  if (!fs.existsSync(f)) { console.log("!! " + f + " is missing - adverts will not work"); process.exit(1) }
+  let s = fs.readFileSync(f, "utf8")
+  // each edit carries its own mark, so a half-patched file gets the other one;
+  // nothing is written unless every edit still finds exactly one line to change
+  const edits = [
+    ["PHASE: insets on the banner",
+      "View rootView = activitySupplier.get().getWindow().getDecorView();",
+      "// PHASE: insets on the banner, not the decor view (scaffold.sh)\n                View rootView = mAdViewLayout;\n                rootView.post(rootView::requestApplyInsets);"],
+    ["PHASE: the bars only",
+      "int bottomInset = insets.getSystemWindowInsetBottom();",
+      "// PHASE: the bars only, never the keyboard, which the window is already padded by (scaffold.sh)\n                    int bottomInset = insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout()).bottom;\n                    if (insets.isVisible(android.view.WindowInsets.Type.ime())) bottomInset = 0;"],
+  ]
+  let done = 0
+  for (const [mark, was, now] of edits) {
+    if (s.includes(mark)) continue
+    if (s.split(was).length !== 2) { console.log("!! the plugin no longer looks like 8.1.0 - check where the banner reads its insets: " + was); process.exit(1) }
+    s = s.replace(was, now)
+    done++
+  }
+  if (!done) { console.log("    already patched"); process.exit(0) }
+  fs.writeFileSync(f, s)
+  console.log("    banner reads the bar insets after Capacitor SystemBars")
+'
+
 # ---- THE ADVERTS SDK, PINNED (1.8.18) ----
 # The AdMob plugin asks for play-services-ads '25.4.+' unless the project says
 # otherwise, so two builds a week apart could carry different SDKs - a policy,

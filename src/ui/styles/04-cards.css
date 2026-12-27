@@ -133,7 +133,7 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
   font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; letter-spacing: .5px;
   text-align: center; color: var(--text-primary);
 }
-.score-card .sc-team span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-card .sc-team span { max-width: 100%; line-height: 1.15; text-align: center; overflow-wrap: anywhere; text-wrap: balance; }
 .score-card .sc-score {
   flex: 0 0 auto; font-family: var(--cond); font-weight: 800; font-size: 2.125rem;
   font-variant-numeric: tabular-nums; color: var(--text-primary);

@@ -205,6 +205,11 @@ export function styleFit(state: GameState, p: Player): -1 | 0 | 1 {
  *  centres the academy estate on). */
 export const COE_MEAN = 1.9
 
+/** The weekly minutes term's clock (driveParts; devtarget.ts says it). */
+export const PLAYED_WEEKS = 2
+export const IDLE_WEEKS = 5
+export const IDLE_FROM_WEEK = 6
+
 interface DriveParts {
   minutes: number
   conf: number
@@ -223,8 +228,8 @@ export function driveParts(state: GameState, p: Player): DriveParts {
   // academy's own games are academy.ts's business.
   if (!p.acad && p.age <= 22) {
     const since = p.lastWk == null ? 99 : state.week - p.lastWk
-    if (since <= 2) out.minutes = 0.14
-    else if (since >= 5 && state.week >= 6) out.minutes = -0.08 * benchDrag(p)
+    if (since <= PLAYED_WEEKS) out.minutes = 0.14
+    else if (since >= IDLE_WEEKS && state.week >= IDLE_FROM_WEEK) out.minutes = -0.08 * benchDrag(p)
     // and the centring: measured over the world's young seniors (seed 777,
     // three seasons, every fourth week) the two terms averaged +0.037, so
     // the world's mean young man grows exactly as he did and what moves is

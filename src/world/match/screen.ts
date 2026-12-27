@@ -58,14 +58,13 @@ import { flowHtml, FLOW_CSS } from './flow'
 import { createWalkout, previewIntl, pointsOf, type Walkout } from './walkout'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natcolours'
 import type { LiveCtx } from '../../game/matchEngine'
-import type { Runner } from './runner'
+import { snapAt, toldCtx, type Runner } from './runner'
 import { createTouchline, type Touchline, type TouchActions } from './touchline'
 import { isHighlight } from '../../game/highlights'
 import { R2 } from '../../game/release2'
 import { defMomentAt, siegeMomentAt } from '../../game/defmoments'
 import { defLineFor, siegeLineFor } from '../../ui/highlight/defline'
 import { refFor } from '../../game/match/referee'
-import { shortNamer } from '../../game/surname'
 import { isStoppage } from '../../game/stoppage'
 import { finalePace, FINALE_LINE, momentHold, skipStop, SKIP_CONFIRM_MS } from './finale'
 
@@ -152,6 +151,8 @@ export interface MatchScreen {
   /** hold or release play (a sheet of the host's is open) */
   pause: (p: boolean) => void
   paused: () => boolean
+  /** the match as far as the story has told it (runner.ts toldCtx) */
+  told: () => LiveCtx | null
   /** stop every loop and listener and let the world go */
   dispose: () => void
 }
@@ -175,8 +176,10 @@ const INTL_PREVIEW = !!INTL_CODES
 let LOOK = (q.get('look') ?? '') as LightLook
 const TKL = runner.tkl
 /** tackles each side had made by the time the story reaches event i */
-const tickTo = (i: number) => { let t = TKL[0]; for (const x of TKL) { if (x.ev <= i + 1) t = x; else break } return t }
+const tickTo = (i: number) => snapAt(TKL, i)
 const tacklesTo = (i: number) => { const t = tickTo(i); return [t.h, t.a] as const }
+/** the stats sheet as it stood by the time the story reaches event i, never ahead of it */
+const sheetTo = (i: number) => tickTo(i).st
 /** each side's share of the ball by the time the story reaches event i (50/50 before a tick is played) */
 // on the same curve as the stats panel (match/stats.ts possShare)
 const possessionTo = (i: number) => { const t = tickTo(i), tot = t.ph + t.pa; if (!tot) return [50, 50] as const; const h = Math.round(possShare({ home: { poss: t.ph }, away: { poss: t.pa } } as never, { poss: t.ph }) * 100); return [h, 100 - h] as const }
@@ -534,39 +537,39 @@ function showDiscipline(upTo: number) {
   terr.hidden = fld == null
   if (fld != null) terr.style.left = `${Math.max(2, Math.min(98, fld))}%`
 }
-/** CARDS ON THE SCOREBOARD (1.9.20 parity, 1.9.17's sb-cards): who is in the bin and
- *  the minutes he has left, and who has been sent off, under his side's name. Read off
- *  the lines the story has told, so it never runs ahead of the commentary. */
-/** a short name for the scorebug: the surname, or initial and surname where two
- *  on the pitch share it (QA MIN-4: "Smith 10'" beside another Smith) */
-const pitchShort = shortNamer([
-  ...[...ctx.home.lineup, ...ctx.away.lineup].map(id => (id != null ? g.players[id]?.name ?? '' : '')),
-  ...events.map(e => (e.playerId != null ? g.players[e.playerId]?.name ?? e.playerName ?? '' : e.playerName ?? '')),
-])
+/** CARDS ON THE SCOREBOARD (1.9.20 parity, 1.9.17's sb-cards): one tiny card for
+ *  each man in the bin now or sent off. No name and no clock (owner, 2.0.3: the
+ *  words squeezed the team names to "B..."; "yellow cards should just be a tiny
+ *  yellow card"). Who and how long are in the commentary and the squad sheet. */
 function showCards(upTo: number) {
   const min = events[upTo]?.min ?? 0
   const over = upTo >= ftLine()
   const cards = (teamId: string) => {
-    const out: { id: number; who: string; red: boolean; left: number }[] = []
+    const out: { id: number; red: boolean }[] = []
     for (let k = 0; k <= upTo && k < events.length; k++) {
       const e = events[k]
       if (e.teamId !== teamId || e.playerId == null || (e.type !== 'YC' && e.type !== 'RC')) continue
-      const who = pitchShort(g.players[e.playerId]?.name ?? e.playerName ?? '')
       const i = out.findIndex(c => c.id === e.playerId)
       if (i >= 0) out.splice(i, 1)
-      if (e.type === 'RC') out.push({ id: e.playerId, who, red: true, left: 0 })
-      else if (!over && e.min + 10 > min) out.push({ id: e.playerId, who, red: false, left: e.min + 10 - min })
+      if (e.type === 'RC') out.push({ id: e.playerId, red: true })
+      else if (!over && e.min + 10 > min) out.push({ id: e.playerId, red: false })
     }
-    return out.map(c => `<span class="sb-card ${c.red ? 'rc' : 'yc'}" title="${tr(c.red ? 'matchday.sentOff' : 'matchday.inTheBin')}"><i role="img" aria-label="${tr(c.red ? 'matchday.sentOff' : 'matchday.inTheBin')}"></i>${c.who}${c.red ? '' : ` <b>${c.left}'</b>`}</span>`).join('')
+    return out.map(c => {
+      const what = tr(c.red ? 'matchday.sentOff' : 'matchday.inTheBin')
+      return `<span class="sb-card ${c.red ? 'rc' : 'yc'}" title="${what}"><i role="img" aria-label="${what}"></i></span>`
+    }).join('')
   }
   const h = cards(mfx.homeId), a = cards(mfx.awayId)
-  // in the clock's row, either side of it, so a card never makes the scorebug taller
+  // in the team's own row, so a card never makes the scorebug taller
   // (the camera's band is measured from it)
   const box = $('.sb-mid')
   if (box.dataset.k === h + '|' + a) return
   box.dataset.k = h + '|' + a
   $('.sb-cards.h').innerHTML = h
   $('.sb-cards.a').innerHTML = a
+  // the names are fitted to what the cards leave them
+  namesAt = -1
+  fitNames()
 }
 $('.sb-bar b').style.background = TC ? TC.home.fill : SC.home
 $('.sb-bar i').style.background = TC ? TC.away.fill : SC.away
@@ -765,6 +768,9 @@ const fit = () => {
   fitNames()
   const sb = $('.scorebug').getBoundingClientRect()
   const top = Math.round(sb.bottom - box.top + 6)
+  // the boxes above are drawn pixels; a CSS length under a zoom is the page's own.
+  // Unscaled, large text pushed the low banner up over the team names
+  const match = $('.match'), z = match.offsetHeight > 0 ? match.getBoundingClientRect().height / match.offsetHeight : 1
   let band: [number, number, number, number]
   if (wide) {
     // THE WHOLE PITCH FROM ABOVE (2.0.0, Craig, 21 Dec 2026, tablet landscape: "Only
@@ -780,8 +786,10 @@ const fit = () => {
     // pitch (screen.css .feed), so the camera frames the whole pitch above its top edge
     const feedTop = $('.feed').getBoundingClientRect().top - box.top
     band = [top, Math.round(h - feedTop + 4), 0, 0]
+    // never so high that the banner (about 96 tall) climbs into the scorebug
+    match.style.setProperty('--pitch-foot', `${Math.round(Math.min((h - feedTop + 6) / z, (h - top) / z - 96))}px`)
   }
-  $('.match').style.setProperty('--pitch-top', `${Math.round(sb.bottom - box.top + 6)}px`)
+  match.style.setProperty('--pitch-top', `${Math.round(top / z)}px`)
   const key = `${w}x${h} ${wide} ${band.join(',')}`
   if (key === fitKey) return
   fitKey = key
@@ -841,6 +849,8 @@ if (document.fonts) {
 // coming back from another app (some phones report the turn before the new size)
 {
   const ro = new ResizeObserver(fitSoon); ro.observe(host); ro.observe($('.controls')); ro.observe($('.scorebug'))
+  // the advert's row grows when the banner arrives: the pitch is framed again
+  const adRow = root.querySelector('.ad'); if (adRow) ro.observe(adRow)
   undo.push(() => ro.disconnect())
   on(window, 'resize', fitSoon)
   if (visualViewport) on(visualViewport, 'resize', fitSoon)
@@ -991,16 +1001,16 @@ function showFlow(upTo: number) {
   flowAt = upTo
 }
 /** the flow as a panel for the touchline sheets: the strip with its minutes and the sides,
- *  and possession and tackles as they stand (touchline.ts, half time and the hour) */
+ *  and possession and the stats sheet as they stand (touchline.ts, half time and the hour) */
 function flowPanel(): string {
   const upTo = Math.max(0, shownTo)
   const [h, a] = flowSides()
-  const [ph, pa] = possessionTo(upTo), [th, ta] = tacklesTo(upTo)
-  const row = (label: string, x: number, y: number, pct = false) => {
-    const tot = x + y || 1
-    return `<div class="fp-row"><b>${x}${pct ? '%' : ''}</b><span>${esc(label)}</span><b>${y}${pct ? '%' : ''}</b><i style="--h:${h.colour};--a:${a.colour};--w:${((x / tot) * 100).toFixed(1)}%"></i></div>`
+  const [ph, pa] = possessionTo(upTo), seen = events.slice(0, upTo + 1)
+  const row = (label: string, { v: [x, y], text }: StatCell) => {
+    const w = x + y ? (x / (x + y)) * 100 : 50
+    return `<div class="fp-row"><b>${text?.[0] ?? x}</b><span>${esc(label)}</span><b>${text?.[1] ?? y}</b><i style="--h:${h.colour};--a:${a.colour};--w:${w.toFixed(1)}%"></i></div>`
   }
-  return `<div class="fp">${flowHtml(events, upTo, h, a, FLOW_WORDS, true)}<div class="fp-rows">${row(tr('matchday.stPossession'), ph, pa, true)}${row(tr('matchday.stTackles'), th, ta)}</div></div>`
+  return `<div class="fp">${flowHtml(events, upTo, h, a, FLOW_WORDS, true)}<div class="fp-rows">${row(tr('matchday.stPossession'), { v: [ph, pa], text: [`${ph}%`, `${pa}%`] })}${sheetRows.map(([label, count]) => row(label, count(seen, upTo))).join('')}</div></div>`
 }
 /** THE CLOSE FINISH ON THE SCOREBUG: "3 points in it" (or all square) beside a
  *  bigger clock, and the crowd up on its feet, in the last ten minutes of a
@@ -1225,6 +1235,11 @@ function enterClip(i: number, from = clips[i].at) {
   const e = events[clips[i].at]
   // (the side with the ball: a held-up line is the defence's, the moment the attack's)
   const side = sideName(clips[i].spec.kind === 'heldup' || ((R2.defHighlights || R2.goalSiege) && clips[i].spec.kind === 'attack') ? sideIdOf(clips[i].spec.attackHome) : e?.teamId === mfx.homeId ? mfx.homeId : mfx.awayId)
+  // NEVER OVER THE END THAT IS BEING ATTACKED (owner, 2.0.3: "when a try or a key
+  // moment shows and the team are attacking up, you can't see what happens"). The
+  // upright camera sees x = 100 at the foot of the screen and x = 0 at the head, so
+  // a side going left is going up: its band, notice and tag go to the foot.
+  $('.match').classList.toggle('moment-low', !wideNow && !attacksRight(clips[i].spec))
   // every moment says what it is, so two kicks in a row never look like one kick twice;
   // a goal-line siege says so, with its count of phases (release2 goalSiege)
   const sgm = R2.goalSiege && (clips[i].spec.kind === 'attack' || clips[i].spec.kind === 'try') ? siegeMomentAt(events, clips[i].at, mfx.homeId) : null
@@ -1250,16 +1265,37 @@ function enterStory() {
   }
   up()
 }
-// counted from the events, or (tackles) read off the engine's own count
-type StatRow = [string, (seen: MatchEvent[], upTo: number) => readonly [number, number]]
-const byType = (test: (e: MatchEvent) => boolean) => (seen: MatchEvent[]) =>
-  [seen.filter(e => test(e) && e.teamId === mfx.homeId).length, seen.filter(e => test(e) && e.teamId !== mfx.homeId).length] as const
+// counted from the events, or read off the engine's own counts as they stood at that line.
+// A row is what each side's bar is drawn from, and how each reads when that is not the number
+type StatCell = { v: readonly [number, number]; text?: readonly [string, string] }
+type StatRow = [string, (seen: MatchEvent[], upTo: number) => StatCell]
+const byType = (test: (e: MatchEvent) => boolean) => (seen: MatchEvent[]): StatCell =>
+  ({ v: [seen.filter(e => test(e) && e.teamId === mfx.homeId).length, seen.filter(e => test(e) && e.teamId !== mfx.homeId).length] })
+const counted = (k: 'metres' | 'turnoversWon' | 'penaltiesConceded') => (_s: MatchEvent[], upTo: number): StatCell =>
+  ({ v: sheetTo(upTo)?.[k] ?? [0, 0] })
+/** won/total on its own throw or feed, the bar the rate (as the classic screen, Stats.tsx) */
+const setPiece = (won: 'scrumsWon' | 'lineoutsWon', lost: 'scrumsLost' | 'lineoutsLost') => (_s: MatchEvent[], upTo: number): StatCell => {
+  const sheet = sheetTo(upTo)
+  const w = sheet?.[won] ?? [0, 0], l = sheet?.[lost] ?? [0, 0]
+  const tot = [w[0] + l[0], w[1] + l[1]]
+  return { v: [tot[0] ? w[0] / tot[0] : 0, tot[1] ? w[1] / tot[1] : 0], text: [`${w[0]}/${tot[0]}`, `${w[1]}/${tot[1]}`] }
+}
+/** the rows the story panel and the tablet's sheets share */
+const sheetRows: StatRow[] = [
+  [tr('matchday.stMetres'), counted('metres')],
+  [tr('matchday.stTackles'), (_s, upTo) => ({ v: tacklesTo(upTo) })],
+  [tr('matchday.stScrums'), setPiece('scrumsWon', 'scrumsLost')],
+  [tr('matchday.stLineouts'), setPiece('lineoutsWon', 'lineoutsLost')],
+  [tr('matchday.stTurnovers'), counted('turnoversWon')],
+  [tr('matchday.stPenalties'), counted('penaltiesConceded')],
+]
 const statRows: StatRow[] = [
-  [tr('matchday.stTries'), byType(e => e.type === 'TRY')],
+  // a try the TMO ruled out is not a try (the classic screen's own test)
+  [tr('matchday.stTries'), byType(e => e.type === 'TRY' && e.fx !== 'TMO' && e.fx !== 'NOTRY')],
   [tr('world.stCons'), byType(e => e.type === 'CON')],
   [tr('world.stPens'), byType(e => e.type === 'PEN')],
   [tr('world.stDrops'), byType(e => e.type === 'DG')],
-  [tr('matchday.stTackles'), (_s, upTo) => tacklesTo(upTo)],
+  ...sheetRows,
 ]
 /** HOW THE ROOM TOOK THE PRE-MATCH TALK (1.9.20 parity, TalkReactions.tsx): in the
  *  stats' place for the opening twenty minutes, until he waves it away or the first
@@ -1285,12 +1321,12 @@ function story(upTo: number) {
   showReactions(upTo)
   const seen = events.slice(0, upTo + 1)
   $('.st-rows').innerHTML = statRows.map(([label, count]) => {
-    const [h, a] = count(seen, upTo)
+    const { v: [h, a], text } = count(seen, upTo)
     const share = h + a ? (h / (h + a)) * 100 : 50
     // each side's own colour for the bars (kit.ts statColours, or a Test's shirts with their edges)
     const bar = TC ? `class="edged" style="--h:${share}%;--hc:${TC.home.fill};--ac:${TC.away.fill};--he:${TC.home.edge};--ae:${TC.away.edge}"`
       : `style="--h:${share}%;--hc:${SC.home};--ac:${SC.away}"`
-    return `<div class="st-row"><b>${h}</b><span>${label}<i ${bar}></i></span><b>${a}</b></div>`
+    return `<div class="st-row"><b>${text?.[0] ?? h}</b><span>${label}<i ${bar}></i></span><b>${text?.[1] ?? a}</b></div>`
   }).join('')
   showPossession(upTo)
   shownTo = -1; showLines(upTo)
@@ -1679,7 +1715,9 @@ root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
 let touch: Touchline | undefined = undefined
 /** a replacement asked for in play, waiting on the next stoppage (below) */
 let subAsk = false
-touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() }, waiting: () => subAsk, askSquad: o.subsAtStoppage ? () => squadTap(true) : undefined, flow: flowPanel })
+let toldOver = false
+function fullTimeTold() { return $('.match').classList.contains('fulltime') || storyAt > ftLine() }
+touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() }, waiting: () => subAsk, over: () => fullTimeTold(), askSquad: () => squadTap(true), flow: flowPanel })
 // the match menu: the game's own (line-ups, the room, who did what)
 /** PLAY ON TO THE STOPPAGE (1.9.21, store toStoppage; feedback of 8 Dec 2026:
  *  "if you make a change before, you already know who gets the yellow"). The
@@ -1748,6 +1786,8 @@ $('[data-act=squad]').addEventListener('click', () => squadTap())
 /** each frame: an ask waiting on the ball going dead (a sheet of the match's own, half
  *  time or an injury, answers it: each has the replacements in it) */
 function askAtStop() {
+  const over = fullTimeTold()
+  if (over !== toldOver) { toldOver = over; if (over && subAsk) { subAsk = false; showAsk() } touch?.status() }
   if (!subAsk) return
   if (touch?.busy() || htHold > 0) { subAsk = false; showAsk(); return }
   if (mode !== 'story' || walk?.busy() || !askStopped() || storyAt < events.length) return
@@ -1960,6 +2000,7 @@ if (o.probe) {
 return {
   pause: (p: boolean) => { held = p },
   paused: () => paused || held || !!touch?.busy(),
+  told: () => toldCtx(TKL, ctx, shownTo),
   dispose: () => {
     if (!alive) return
     alive = false

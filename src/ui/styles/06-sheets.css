@@ -387,3 +387,10 @@
    system font); the words wrap inside a button rather than push it off screen */
 .sv-over-btns .btn { flex: 1 1 132px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .sv-over-btns .btn.sv-over-del { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+
+/* the bench, one man to a full-width row, tall enough to tap (owner, 2.0.3) */
+.sheet-row.bench { min-height: 46px; }
+.sheet-row .sh-q { color: var(--gold); font-weight: 700; }
+.sheet-queued { display: grid; gap: 4px; padding: 8px 10px; margin-bottom: 8px; border-radius: var(--radius, 12px); border: 1px solid var(--gold); }
+.sheet-queued > div:not(.fact-label) { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sheet-queued .btn { min-height: 44px; flex: none; }

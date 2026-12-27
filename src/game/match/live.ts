@@ -127,6 +127,8 @@ export interface LiveCtx {
    *  The match does not go on until coverInjury has answered each one; a
    *  caller that steps on regardless gets the assistant's pick (stepTick). */
   injWait?: { home: boolean; hurtId: number; at: number; min: number }[]
+  /** his changes waiting for the next scrum, penalty or lineout (2.0.3) */
+  subQueue?: { outId: number; inId: number }[]
   preTalk: string | null
   /** how each man took the pre-match and the half-time talk (teamtalk.ts),
    *  for the screens: absent until a talk is given */

@@ -3,6 +3,7 @@
 // the engine, so the analyst, the opposition coach and the arms race can read
 // teamUnits and lineupFor without an import cycle through matchEngine.ts.
 import { traitDayF } from '../formtraits'
+import { confDayF } from '../confidence'
 import type { Club, GameState, Player, Pos } from '../model'
 import { XV_SLOTS, chemKey } from '../model'
 import { bigMatchTemper, consistency, effAt } from '../attributes'
@@ -339,6 +340,8 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
         // the hidden form tendencies (formtraits.ts): a slow starter back from
         // a lay-off, a confidence player after two marks the same way
         * traitDayF(state.seed, p)
+        // and selection and country (confidence.ts; form is already above)
+        * confDayF(state, p)
         // how he took the manager's talk (teamtalk.ts): 1 for anybody who
         // heard none, which is every man on every AI side
         * (day.talk?.get(p.id) ?? 1)
