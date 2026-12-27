@@ -170,6 +170,12 @@ export function mountGameMatch(o: GameMatchOpts): MatchScreen {
     // default skin resolves to the very values screen.css names.
     + ':host { --glass: var(--m3d-glass); --glass-line: var(--m3d-line); --text: var(--m3d-text); --text-2: var(--m3d-text-2);'
     + ' --green: var(--m3d-action); --gold: var(--m3d-value); --red: var(--m3d-danger); --blue: var(--m3d-info); }'
+    // by day the sheet, the dock, the moments and a wide screen's top bar are still dark:
+    // their inks stay the night's (tokens.css)
+    + '.tl, .moment, .flowbar, :host(.wide) .scorebug { --text: var(--m3d-dark-text, var(--m3d-text)); --text-2: var(--m3d-dark-text-2, var(--m3d-text-2));'
+    + ' --glass-line: var(--m3d-dark-line, var(--m3d-line)); --green: var(--m3d-dark-action, var(--m3d-action));'
+    + ' --gold: var(--m3d-dark-value, var(--m3d-value)); --red: var(--m3d-dark-danger, var(--m3d-danger)); color: var(--text); }'
+    + '.dock, .status { --text: var(--m3d-dock-ink, var(--m3d-text)); color: var(--text); }'
     + '.glass { -webkit-backdrop-filter: blur(var(--m3d-blur)) saturate(1.1); backdrop-filter: blur(var(--m3d-blur)) saturate(1.1); }'
     + '.dock { background: var(--m3d-dock); -webkit-backdrop-filter: blur(var(--m3d-blur)); backdrop-filter: blur(var(--m3d-blur)); }'
     + '.puck.play { background: radial-gradient(circle at 50% 38%, var(--m3d-play-lit) 0%, var(--m3d-play-deep) 75%); }'

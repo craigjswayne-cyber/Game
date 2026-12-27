@@ -916,6 +916,9 @@
   background: rgba(26, 32, 30, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border-top: 1px solid rgba(255, 255, 255, .1); border-radius: 14px 14px 0 0;
 }
+/* by day the sheet takes the day's canvas: its cards, buttons and headings are
+   drawn in the day's inks, which the dark glass swallowed */
+.app:not(.night) .m3d-ft { background: color-mix(in srgb, var(--canvas) 96%, transparent); border-top-color: var(--border); }
 [data-motion="on"] .m3d-ft { animation: m3d-up .3s cubic-bezier(.2, 0, 0, 1) backwards; }
 @keyframes m3d-up { from { transform: translateY(24px); opacity: 0; } }
 

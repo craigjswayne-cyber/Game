@@ -61,7 +61,8 @@ export default function Press() {
 
   const tabs = R2.socialFeed && (
     <div className="tab-bar">
-      <button className={tab === 'room' ? 'active' : ''} onClick={() => setTab('room')}>{t('social.tabRoom')}</button>
+      {/* data-answer-tab: from the social tab, "Answer below" comes back here (answerHere.ts) */}
+      <button data-answer-tab className={tab === 'room' ? 'active' : ''} onClick={() => setTab('room')}>{t('social.tabRoom')}</button>
       <button className={tab === 'social' ? 'active' : ''} onClick={() => setTab('social')}>{t('social.tabFeed')}</button>
     </div>
   )
