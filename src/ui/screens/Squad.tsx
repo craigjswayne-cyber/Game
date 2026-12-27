@@ -87,6 +87,9 @@ export default function Squad() {
   // arrow ran 4px past the glass, and the French MAT heading lost 4px; the
   // phone keeps the widths it was measured at
   const tablet = useTablet()
+  // the width the page really has: a zoom is not something a media query can see
+  const textScale = useStore(s => s.textScale)
+  const slim = !tablet && window.innerWidth / textScale < 330
   const club = game.clubs[game.userClubId]
   const stars = useMemo(() => starPlayerIds(game, club.id), [game, club.id, game.week])
   // the ledger's denominator, computed once for the whole table (F18)
@@ -240,7 +243,8 @@ export default function Squad() {
     contracts: [
       nameCol,
       { id: 'pos', head: t('squad.colPos'), width: 36, sort: 'pos', ascFirst: true, cell: p => <PosBadge pos={p.pos} /> },
-      { id: 'age', head: t('squad.colAge'), width: 30, align: 'right', sort: 'age', ascFirst: true, cell: p => p.age },
+      // large text leaves the name about 20px: age steps aside (it is on his page)
+      ...(slim ? [] : [{ id: 'age', head: t('squad.colAge'), width: 30, align: 'right' as const, sort: 'age', ascFirst: true, cell: (p: Player) => p.age }]),
       // may take two lines: WAGE /WK was clipped to WAGE /WI (owner, 1.9.4)
       { id: 'wage', head: t('squad.colWage'), width: 62, align: 'right', sort: 'wage', wrapHead: true, cell: p => fmtWage(p.wage) },
       {
@@ -251,7 +255,7 @@ export default function Squad() {
       // A TRAFFIC LIGHT (owner, 27 Sep 2026: "red out of contract, amber
       // ending soon, green all good")
       {
-        id: 'status', head: t('squad.colStatus'), width: 58, align: 'center',
+        id: 'status', head: slim ? '' : t('squad.colStatus'), width: slim ? 24 : 58, align: 'center',
         cell: p => {
           const [c, k] = p.contractEnds <= game.season ? ['var(--danger)', 'squad.dealExpires']
             : p.contractEnds === game.season + 1 || (p.wantsDeal ?? 0) > 0 ? ['var(--gold)', (p.wantsDeal ?? 0) > 0 ? 'squad.wantsTerms' : 'squad.endsSoon']

@@ -768,6 +768,9 @@ const fit = () => {
   fitNames()
   const sb = $('.scorebug').getBoundingClientRect()
   const top = Math.round(sb.bottom - box.top + 6)
+  // the boxes above are drawn pixels; a CSS length under a zoom is the page's own.
+  // Unscaled, large text pushed the low banner up over the team names
+  const match = $('.match'), z = match.offsetHeight > 0 ? match.getBoundingClientRect().height / match.offsetHeight : 1
   let band: [number, number, number, number]
   if (wide) {
     // THE WHOLE PITCH FROM ABOVE (2.0.0, Craig, 21 Dec 2026, tablet landscape: "Only
@@ -783,9 +786,10 @@ const fit = () => {
     // pitch (screen.css .feed), so the camera frames the whole pitch above its top edge
     const feedTop = $('.feed').getBoundingClientRect().top - box.top
     band = [top, Math.round(h - feedTop + 4), 0, 0]
-    $('.match').style.setProperty('--pitch-foot', `${Math.round(h - feedTop + 6)}px`)
+    // never so high that the banner (about 96 tall) climbs into the scorebug
+    match.style.setProperty('--pitch-foot', `${Math.round(Math.min((h - feedTop + 6) / z, (h - top) / z - 96))}px`)
   }
-  $('.match').style.setProperty('--pitch-top', `${Math.round(sb.bottom - box.top + 6)}px`)
+  match.style.setProperty('--pitch-top', `${Math.round(top / z)}px`)
   const key = `${w}x${h} ${wide} ${band.join(',')}`
   if (key === fitKey) return
   fitKey = key

@@ -227,8 +227,15 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const z = match.offsetHeight > 0 ? box.height / match.offsetHeight : 1
     top = top / z; bottom = bottom / z
     if (isWide() && z !== 1) host.style.setProperty('--tl-right', `${Math.round(parseFloat(host.style.getPropertyValue('--tl-right')) / z)}px`)
+    let room = Math.round(box.height / z - top - bottom)
+    // LARGE TEXT ON A SMALL PHONE (27 Dec 2026): under the scorebug there is no room
+    // for a single player, and a sheet forced taller lay over the dock. It takes
+    // the scorebug's place instead, and hands it back when it closes.
+    if (!isWide() && room < 260) {
+      const bug = match.querySelector('.scorebug')?.getBoundingClientRect()
+      if (bug) { const up = (bug.top - box.top) / z; room = Math.round(room + top - up); top = up }
+    }
     host.style.setProperty('--tl-top', `${Math.round(top)}px`)
-    const room = Math.max(160, Math.round(box.height / z - top - bottom))
     host.style.setProperty('--tl-max', `${room}px`)
     // large text on a small phone leaves so little that a head held at the top covers the list
     host.classList.toggle('short', room < 300)
