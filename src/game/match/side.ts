@@ -251,6 +251,12 @@ export interface SideCtx {
    *  not drown; nothing in the game reads it. */
   xTry?: number
   pens: number // penalty goals kicked
+  /** COUNTED FOR THE STATS SHEET ONLY (2.0.3, matchStats): the ground made at
+   *  each contest this side carried into, how many there were, and the metres
+   *  of its long runs. Nothing that decides a match reads them. */
+  carryM?: number
+  carryN?: number
+  runM?: number
   /** penalties conceded - repeated infringements bring the bin into play */
   consPens: number
   /** per-player petrol tank, 0-100 - drains with minutes played */
@@ -352,7 +358,8 @@ export interface SideCtx {
   /** THE SET PIECE, COUNTED (1.9.0, setPieceTick): scrums and lineouts this
    *  side fed and kept or lost, as they happened. Absent on a match begun by
    *  an older build, which matchStats then estimates the old way. */
-  sp?: { sw: number; sl: number; lw: number; ll: number; pen: number }
+  /** `st`: scrums taken against the head (2.0.3, stats only) */
+  sp?: { sw: number; sl: number; lw: number; ll: number; pen: number; st?: number }
   /** this tick's set piece, read by the scoring roll and the drain: a try
    *  multiplier for the ball it gave, the penalties it won, and how many
    *  scrums the pack packed down (both feeds) */

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useVisitState } from '../visitState'
+import BulkRenew from './BulkRenew'
+import { expiringOwn } from '../../game/bulkrenew'
 import { useNarrowPhone, useTablet } from '../tablet'
 import { useStore } from '../../store'
 import { NatSquad } from './Country'
@@ -78,6 +80,8 @@ export default function Squad() {
   // squad here (player feedback: "couldn't edit the squad")
   const [side, setSide] = useVisitState<'club' | 'country'>('side', 'club')
 
+  // several expiring deals at once (2.0.3, BulkRenew.tsx)
+  const [bulk, setBulk] = useState(false)
   const narrow = useNarrowPhone()
   // the tablet's room (2.0.0 audit): a Japanese value (£1500万) and its trend
   // arrow ran 4px past the glass, and the French MAT heading lost 4px; the
@@ -91,6 +95,8 @@ export default function Squad() {
     const i = club.tactic.lineup.indexOf(p.id)
     return i < 0 ? 99 : i
   }
+
+  const expiring = expiringOwn(game).filter(p => p.renewedSeason !== game.season).length
 
   const players = useMemo(() => {
     let ps = club.players.map(id => game.players[id]).filter(Boolean)
@@ -384,6 +390,12 @@ export default function Squad() {
           it belongs. */}
       {/* a filter nobody matches: the message alone. An empty table shrank to
           its fixed columns and stacked NAME a letter a line (owner, round 7) */}
+      {view === 'contracts' && group === 'all' && expiring > 0 && (
+        <button className="btn gold block bulk-open" data-bulk-open onClick={() => setBulk(true)}>
+          {t('bulk.open', { n: expiring })}
+        </button>
+      )}
+      {bulk && <BulkRenew onClose={() => setBulk(false)} />}
       {view !== 'selection' && players.length === 0 && (
         <div className="muted" style={{ padding: '12px 16px' }}>{t('squad.emptyFiltered')}</div>
       )}

@@ -8,7 +8,7 @@ import { planSlots, useStore } from '../../store'
 import { XV_SLOTS } from '../../game/model'
 import { DEF_SLIDER_INFO, PRESETS, SLIDER_INFO, ZONE_PLANS, defSliderReadout, sliderReadout, zonePlan, type ZoneId, BRK_SLIDER_INFO, brkSliderReadout } from '../../game/tactics'
 import { ROLE_BY_ID, rolesForSlot } from '../../game/roles'
-import { HelpTip, PosBadge, SectionTitle, TwoStep } from '../components'
+import { condColour, HelpTip, Jersey, PosBadge, SectionTitle, TwoStep } from '../components'
 import { analystClaim, analystForm, analystRead, prepLabel, unitLabel } from '../../game/analyst'
 import { assistantAdvice } from '../../game/analysis'
 import { clashWords } from '../../game/philclash'
@@ -181,6 +181,15 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
     [50, 46], [30, 57],
     [12, 78], [46, 64], [66, 72], [88, 80], [50, 90],
   ]
+  // who leads and who kicks, as the match reads the sheet (setup.ts): the
+  // captain if he is in the XV, else the vice; the first named kicker in the
+  // XV and fit, else the best boot among them
+  const xv = tac.lineup.slice(0, 15).map(id => (id != null ? game.players[id] : undefined))
+  const inXv = (id: number | null | undefined) => xv.some(p => p?.id === id)
+  const skipper = inXv(club.captain) ? club.captain : inXv(club.vice) ? club.vice : null
+  const fitXv = xv.filter(p => p && !p.injury) as NonNullable<typeof xv[number]>[]
+  const kickerId = (tac.kickers ?? []).find(id => fitXv.some(p => p.id === id))
+    ?? fitXv.reduce<typeof fitXv[number] | null>((best, p) => (!best || p.a.goa > best.a.goa ? p : best), null)?.id
   const go = useStore.getState().go
   const roleSheet = () => {
     if (roleSlot == null) return null
@@ -268,9 +277,11 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
 
       {ttab === 'tactics' && <>
         {/* THE PITCH (2.0.0, Craig, 22 Dec, signed off from a mock-up): the
-            fifteen where they stand on striped grass, a numbered disc and the
-            surname in full, no box behind it. The role's gold tag shows once
-            one is set. Same buttons, same order, same role sheet. */}
+            fifteen where they stand on striped grass and the surname in full,
+            no box behind it. 2.0.3: each man is the club's shirt with his
+            number, his rating beside it, a fitness bar under his name, and the
+            captain's and kicker's badges. The role's gold tag shows once one is
+            set. Same buttons, same order, same role sheet. */}
         <div className="flat-pitch">
         <div className="form-pitch">
           <svg className="fp-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -281,13 +292,28 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             const pid = tac.lineup[i]
             const p = pid != null ? game.players[pid] : null
             const role = tac.roles?.[i] != null ? ROLE_BY_ID[tac.roles![i]!] : null
+            const lead = !p ? null : p.id === club.captain ? 'C' : p.id === skipper ? 'VC' : null
+            const kicks = !!p && p.id === kickerId
+            const fit = p ? Math.round(p.cond) : 0
             return (
               <button key={i} className="form-chip"
                 style={{ '--fx': `${x}%`, '--fy': `${y}%` } as React.CSSProperties}
-                aria-label={`${XV_SLOTS[i].shirt} ${p ? p.name : t('tacticsScreen.emptySlot')}${role ? `, ${t(role.name)}` : ''}`}
+                aria-label={[
+                  `${XV_SLOTS[i].shirt} ${p ? p.name : t('tacticsScreen.emptySlot')}`,
+                  p && t('tacticsScreen.chipFigures', { ca: p.ca, fit }),
+                  lead && t(lead === 'C' ? 'tacticsScreen.chipCaptain' : 'tacticsScreen.chipVice'),
+                  kicks && t('tacticsScreen.chipKicker'),
+                  role && t(role.name),
+                ].filter(Boolean).join(', ')}
                 onClick={() => setRoleSlot(i)}>
-                <span className="fc-disc">{XV_SLOTS[i].shirt}</span>
+                <span className="fc-top">
+                  <span className="fc-disc"><Jersey club={club} size={42} /><span>{XV_SLOTS[i].shirt}</span></span>
+                  {lead && <span className="fc-badge lead" data-badge="captain">{t(`tacticsScreen.badge${lead}`)}</span>}
+                  {kicks && <span className={`fc-badge kick${lead ? ' second' : ''}`} data-badge="kicker">{t('tacticsScreen.badgeK')}</span>}
+                  {p && <span className="fc-ca">{p.ca}</span>}
+                </span>
                 <span className="fc-name">{p ? surname(p.name) : '-'}</span>
+                {p && <span className="fc-fit" aria-hidden="true"><i style={{ width: `${fit}%`, background: condColour(p.cond) }} /></span>}
                 {role && <span className="fc-role">{t(role.short)}</span>}
               </button>
             )

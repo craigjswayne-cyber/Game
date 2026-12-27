@@ -126,11 +126,13 @@ export function interceptTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp
   // picked off: the needle swings at once (1.9.21, live.ts snapMomo)
   snapMomo(ctx, opp, 0.8)
   if (r() < pAway) {
+    opp.runM = (opp.runM ?? 0) + up
     side.pressure = clamp(side.pressure * 0.55, 0, 100)
     ctx.evWhy = 'turn'
     withRng(ctx, r, () => scoreTry(state, ctx, opp, min, said(ctx, INTERCEPT_TRY), man, { player: man.name }, false))
     ctx.evWhy = null
   } else {
+    opp.runM = (opp.runM ?? 0) + Math.min(60, up * 0.7)
     backTowards(ctx, side, Math.min(60, up * 0.7))
     opp.pressure = clamp(opp.pressure + 25, 0, 100)
     pushLine(state, ctx, min, 'SUB', opp, `comm.interceptCaught${1 + (min % 2)}`, { player: man.name, team: teamShort(state, opp.teamId) }, man.id)
@@ -189,6 +191,7 @@ export function breakawayTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp
   side.ratings.set(runner.id, (side.ratings.get(runner.id) ?? 6) + 0.3)
   snapMomo(ctx, side, 0.7)
   if (r() < pAway) {
+    side.runM = (side.runM ?? 0) + metres
     opp.pressure = clamp(opp.pressure * 0.55, 0, 100)
     side.pressure = clamp(side.pressure + 42, 0, 100)
     ctx.evWhy = 'break'
@@ -198,7 +201,9 @@ export function breakawayTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp
     ctx.evWhy = null
   } else {
     // run down: the ground is his, and they are camped where he went to ground
-    backTowards(ctx, opp, Math.round(metres * (0.55 + r() * 0.3)))
+    const ran = Math.round(metres * (0.55 + r() * 0.3))
+    side.runM = (side.runM ?? 0) + ran
+    backTowards(ctx, opp, ran)
     side.pressure = clamp(side.pressure + 30, 0, 100)
     pushLine(state, ctx, min, 'SUB', side, `comm.breakCaught${1 + (min % 3)}`, { player: runner.name, chaser: chaser.name, team: teamShort(state, side.teamId) }, runner.id)
   }
@@ -554,6 +559,7 @@ export function setPieceContest(state: GameState, ctx: LiveCtx, tick: number) {
         // feed), so this is the full-arm penalty, the tighthead, and the ball
         } else if (u < pen + 0.01 + Math.max(0, -edge) * 0.12) {
           feed.spTryF! *= SP_STOLEN; opp.spTryF! *= SP_THIEF; feed.sp!.sl++
+          opp.sp!.st = (opp.sp!.st ?? 0) + 1
         } else if (u < pen + 0.01 + Math.max(0, -edge) * 0.12 + 0.08 + Math.max(0, -edge) * 0.1) {
           feed.spTryF! *= SP_SCRAPPY; feed.sp!.sw++
         } else {

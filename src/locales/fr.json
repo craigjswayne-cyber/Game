@@ -1382,6 +1382,9 @@
     "dialSpreadDef": "défense étalée"
   },
   "matchday": {
+    "stMetres": "Mètres gagnés",
+    "stTurnovers": "Ballons récupérés",
+    "stPenalties": "Pénalités concédées",
     "penMarkEasy_f": "Un coup de pied qu'elle doit réussir.",
     "refLabel": "Arbitre",
     "warnPromise": "{player} s'est vu promettre une titularisation et ne figure pas dans le XV.",
@@ -1830,8 +1833,8 @@
     "yourRatings": "Les notes de vos joueurs",
     "yourTestXV": "Votre XV international",
     "yourXV": "Votre XV",
-    "stScrums": "Mêlées G-P",
-    "stLineouts": "Touches G-P",
+    "stScrums": "Mêlées gagnées",
+    "stLineouts": "Touches gagnées",
     "stTackles": "Plaquages",
     "bogeyRest_f": " : vous ne les avez jamais battus, et les joueuses le savent. Mettez-y fin aujourd'hui.",
     "crisisNote_f": "Crise : il n'y a pas quinze joueuses valides dans le groupe. L'adjoint bouchera les trous avec celles qui tiennent debout.",
@@ -2245,6 +2248,13 @@
     "change": "Modifier"
   },
   "tacticsScreen": {
+    "badgeC": "C",
+    "badgeVC": "VC",
+    "badgeK": "B",
+    "chipFigures": "note {ca}, forme physique {fit} %",
+    "chipCaptain": "capitaine",
+    "chipVice": "vice-capitaine",
+    "chipKicker": "buteur",
     "goalKickers": "Buteurs",
     "tabRoles": "Rôles",
     "tabSetPiece": "Conquête",
@@ -2618,6 +2628,7 @@
     "FB": "Arrière"
   },
   "transfers": {
+    "colPot": "Plaf.",
     "budget": "Budget",
     "wageRoom": "Marge salariale",
     "windowClosed": "Mercato fermé · ouvre le {date}",
@@ -10472,6 +10483,8 @@
     "perVisit": "Points par incursion"
   },
   "search": {
+    "potHint": "Le potentiel concerne les joueurs de 23 ans et moins, lu au milieu de l'estimation de vos recruteurs. Les joueurs non observés sont écartés.",
+    "potLabel": "Potentiel minimum",
     "attrsLabel": "Attributs",
     "attrsHint": "Un joueur doit atteindre ce niveau sur chaque attribut coché.",
     "persLabel": "Personnalité",
@@ -11540,5 +11553,53 @@
     "firstCapF": "{player} joue en test. On ne s'en lasse pas.",
     "capsJ": "Cape numéro {n} pour {player}. Un sacré parcours.",
     "capsF": "{n} capes, {player}. Chapeau."
+  },
+  "devTarget": {
+    "startsMet_f": "Objectif atteint. Côté temps de jeu, son été sera le meilleur possible. Les amicaux ne comptent pas.",
+    "startsMid_f": "Encore {n} cette saison pour son meilleur été. Les amicaux ne comptent pas.",
+    "startsFew_f": "Encore {n} pour son meilleur été. Avec {few} titularisations ou moins, sa progression est freinée. Les amicaux ne comptent pas.",
+    "weekPlayed_f": "Elle a joué ces deux dernières semaines, l'entraînement rentre mieux.",
+    "weekIdle_f": "Aucun match depuis au moins cinq semaines, son entraînement en pâtit. Faites-la jouer.",
+    "weekKeep_f": "Un match au moins tous les quinze jours aide l'entraînement à rentrer.",
+    "heavy_f": "Elle est titulaire presque à chaque fois. Reposez-la de temps en temps, le risque de blessure monte.",
+    "pastStarts_f": "À son âge, le nombre de titularisations ne change plus sa vitesse de progression.",
+    "addPlan_f": "Un programme individuel ajoute un point pendant l'été, si elle a encore de la marge.",
+    "onPlan_f": "Son programme individuel ajoute un point pendant l'été tant qu'elle a de la marge.",
+    "loanFull_f": "Prêtée. Laissez-la jusqu'à l'été et elle devrait revenir nettement meilleure.",
+    "loanHalf_f": "Prêtée. Une demi-saison ailleurs lui vaudra un petit progrès cet été.",
+    "loanShort_f": "Prêtée, mais trop tard dans la saison pour ajouter à sa progression estivale.",
+    "academy_f": "Joueuse de l'académie. Les titularisations en senior ne comptent pas encore. La salle, le terrain d'entraînement et le centre d'excellence donnent le rythme.",
+    "acadLast_f": "Dernière année à l'académie. Faites-lui signer un contrat professionnel avant l'été, sinon elle part.",
+    "label": "Objectif de progression",
+    "count": "{n} titularisations sur {of}",
+    "startsMet": "Objectif atteint. Côté temps de jeu, son été sera le meilleur possible. Les amicaux ne comptent pas.",
+    "startsMid": "Encore {n} cette saison pour son meilleur été. Les amicaux ne comptent pas.",
+    "startsFew": "Encore {n} pour son meilleur été. Avec {few} titularisations ou moins, sa progression est freinée. Les amicaux ne comptent pas.",
+    "weekPlayed": "Il a joué ces deux dernières semaines, l'entraînement rentre mieux.",
+    "weekIdle": "Aucun match depuis au moins cinq semaines, son entraînement en pâtit. Faites-le jouer.",
+    "weekKeep": "Un match au moins tous les quinze jours aide l'entraînement à rentrer.",
+    "heavy": "Il est titulaire presque à chaque fois. Reposez-le de temps en temps, le risque de blessure monte.",
+    "pastStarts": "À son âge, le nombre de titularisations ne change plus sa vitesse de progression.",
+    "addPlan": "Un programme individuel ajoute un point pendant l'été, s'il a encore de la marge.",
+    "onPlan": "Son programme individuel ajoute un point pendant l'été tant qu'il a de la marge.",
+    "loanFull": "Prêté. Laissez-le jusqu'à l'été et il devrait revenir nettement meilleur.",
+    "loanHalf": "Prêté. Une demi-saison ailleurs lui vaudra un petit progrès cet été.",
+    "loanShort": "Prêté, mais trop tard dans la saison pour ajouter à sa progression estivale.",
+    "academy": "Joueur de l'académie. Les titularisations en senior ne comptent pas encore. La salle, le terrain d'entraînement et le centre d'excellence donnent le rythme.",
+    "acadLast": "Dernière année à l'académie. Faites-lui signer un contrat professionnel avant l'été, sinon il part."
+  },
+  "bulk": {
+    "open": "Prolonger les contrats en fin ({n})",
+    "title": "Prolonger des contrats",
+    "sub": "Cochez qui vous voulez, fixez les conditions et proposez-les en une fois.",
+    "allLength": "Durée pour les cochés",
+    "now": "Actuel {now} · demande {asks}",
+    "length": "Durée du contrat",
+    "wage": "Salaire hebdomadaire proposé",
+    "room": "Marge salariale restante",
+    "adds": "Ajoute {amount}",
+    "over": "Budget salarial dépassé de {amount}. Baissez une offre ou décochez un nom.",
+    "offer": "Proposer ({n})",
+    "close": "Fermer"
   }
 }
