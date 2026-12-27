@@ -11275,7 +11275,7 @@
   "lossJ1": "{team} cae {us}-{them} ante {opp}. Quedaron ocasiones por el camino.",
   "lossF0": "{us}-{them}. Esto va a escocer toda la semana.",
   "lossF1": "Qué rabia. Arriba la cabeza, a seguir.",
-  "heavyLossJ0": "{team} superado con claridad por {opp}, {them}-{us}. Sin excusas posibles.",
+  "heavyLossJ0": "Derrota clara de {team} ante {opp}, {them}-{us}. Sin excusas posibles.",
   "heavyLossJ1": "{us}-{them}. Tarde larga para {team}.",
   "heavyLossF0": "{us}-{them}. Me quedé hasta el final. Merezco una medalla.",
   "heavyLossF1": "No bastó ante {opp}, y creo que lo saben.",
