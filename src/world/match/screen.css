@@ -462,7 +462,8 @@ html.still .feed .card.arrive { animation: none; }
 .moment { top: var(--pitch-top, 120px); }
 /* going up the screen: over the near end instead, clear of the try line (screen.ts enterClip) */
 .moment-low .moment { top: auto; bottom: var(--pitch-foot, 160px); }
-.moment-low .tag { top: auto; bottom: 10px; }
+/* the tag too: at the foot of the pitch, above the commentary line, never on the controls */
+.moment-low .tag { top: auto; bottom: var(--pitch-foot, 160px); }
 .sting { min-height: 58px; padding: 6px 16px 6px 0; }
 .sting b { font-size: 2rem; }
 .sting.theirs { min-height: 50px; padding: 5px 14px 5px 0; }
