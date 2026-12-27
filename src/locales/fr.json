@@ -1451,6 +1451,9 @@
     "derbyFirst": " Votre premier. Gagnez-le et ils chanteront votre nom. Perdez-le et ils ne l'oublieront pas non plus.",
     "derbyLedger": " Votre bilan contre {club} : ",
     "derbyTag": "{derby} : attendez-vous à un chaudron",
+    "queuedHead": "En attente d'une mêlée, pénalité ou touche",
+    "queuedRow": "{on} pour {off}",
+    "queuedCancel": "Annuler",
     "doneChanges": {
       "one": "Terminé ({n} changement effectué)",
       "other": "Terminé ({n} changements effectués)"
@@ -8539,6 +8542,7 @@
     "injuryRushedBack": " Il était revenu trop tôt.",
     "injuryRushedBack_f": " Elle était revenue trop tôt.",
     "subComesOn": "{player} entre à sa place.{brief_k}",
+    "subCalledOff": "Changement annulé : {on} ne peut plus remplacer {off}.",
     "subFromBench": "Changement depuis le banc : {on} remplace {off}.{brief_k}",
     "subChangeOfPlan": "Changement de plan sur la touche : {on} entre à la place de {off}.{brief_k}",
     "briefImpact": " Il entre pour les attaquer.",
@@ -8754,6 +8758,7 @@
     "inTheBin_f": "Elle est exclue temporairement : les dix minutes doivent être purgées avant que ce maillot puisse changer.",
     "notAvailable": "Il n'est pas disponible.",
     "notAvailable_f": "Elle n'est pas disponible.",
+    "subQueued": "{on} remplacera {off} à la prochaine mêlée, pénalité ou touche.",
     "willComeOn": "{on} entrera à la place de {off}.",
     "notOnPitch": "Il n'est pas sur le terrain.",
     "notOnPitch_f": "Elle n'est pas sur le terrain.",
@@ -10447,6 +10452,7 @@
   },
   "mstatus": {
     "subsWaitAria": "Remplacements : le banc s’ouvre au prochain arrêt de jeu. Touchez à nouveau pour annuler.",
+    "subsQueued": "Changements en attente : {n}",
     "subsWait": "Changements au prochain arrêt de jeu",
     "subs": "Remplacements {left}/{max}"
   },

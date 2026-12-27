@@ -33,7 +33,6 @@ import { MatchAnnouncer } from '../../MatchAnnouncer'
 import { DecisionPanel } from './Panels'
 import { RatingsPanel } from './Ratings'
 import { ScoreCard } from './ScoreCard'
-import { shortNamer } from '../../../game/surname'
 import { SquadSheet, usableChanges } from './SquadSheet'
 import { LiveStats, StatsPanel } from './Stats'
 import { TouchlinePanel } from './Touchline'
@@ -561,24 +560,18 @@ export function Live() {
           {/* say so, or a ticker that skips the quiet minutes looks broken (F5) */}
           {live.mode === 'highlights' && !done ? t('matchday.highlightsTag') : ''}
         </div>
-        {/* CARDS ON THE SCOREBOARD (1.9.17, player feedback): who is in the
-            bin and for how many more minutes, and who has been sent off. Read
+        {/* CARDS ON THE SCOREBOARD (1.9.17, player feedback): one tiny card for each
+            man in the bin or sent off, no name and no clock (owner, 2.0.3). Read
             off the lines already shown, so it never runs ahead of the feed. */}
         {(() => {
-          // initial and surname where two on the pitch share one (QA MIN-4)
-          const short = shortNamer([
-            ...[...ctx.home.lineup, ...ctx.away.lineup].map(id => (id != null ? game.players[id]?.name ?? '' : '')),
-            ...shown.map(e => (e.playerId != null ? game.players[e.playerId]?.name ?? e.playerName ?? '' : e.playerName ?? '')),
-          ])
           const cards = (teamId: string) => {
-            const out: { id: number; who: string; red: boolean; left: number }[] = []
+            const out: { id: number; red: boolean }[] = []
             for (const e of shown) {
               if (e.teamId !== teamId || e.playerId == null || (e.type !== 'YC' && e.type !== 'RC')) continue
-              const who = short(game.players[e.playerId]?.name ?? e.playerName ?? '')
               const i = out.findIndex(c => c.id === e.playerId)
               if (i >= 0) out.splice(i, 1)
-              if (e.type === 'RC') out.push({ id: e.playerId, who, red: true, left: 0 })
-              else if (!done && e.min + 10 > min) out.push({ id: e.playerId, who, red: false, left: e.min + 10 - min })
+              if (e.type === 'RC') out.push({ id: e.playerId, red: true })
+              else if (!done && e.min + 10 > min) out.push({ id: e.playerId, red: false })
             }
             return out
           }
@@ -586,7 +579,7 @@ export function Live() {
           if (!h.length && !a.length) return null
           const list = (cs: typeof h) => cs.map(c => (
             <span key={c.id} className="sb-card" title={t(c.red ? 'matchday.sentOff' : 'matchday.inTheBin')}>
-              <span className={c.red ? 'tele-rc' : 'tele-yc'} role="img" aria-label={t(c.red ? 'matchday.sentOff' : 'matchday.inTheBin')} /> {c.who}{c.red ? '' : ` ${c.left}'`}
+              <span className={c.red ? 'tele-rc' : 'tele-yc'} role="img" aria-label={t(c.red ? 'matchday.sentOff' : 'matchday.inTheBin')} />
             </span>
           ))
           return <div className="sb-cards" data-sb-cards><div>{list(h)}</div><div>{list(a)}</div></div>
@@ -788,7 +781,7 @@ export function Live() {
               // AT THE NEXT STOPPAGE (release2 subsAtStoppage): in play, the tap asks
               // for the bench and the match plays on to the next stop; a second tap
               // takes the ask back
-              if (R2.subsAtStoppage && !stopNow) {
+              if (R2.subsAtStoppage && !R2.subsQueued && !stopNow) {
                 setSettings(false); setDrawer(false)
                 if (subAsk != null) { setSubAsk(null); return }
                 setSubAsk(cursor)
@@ -826,7 +819,7 @@ export function Live() {
           {/* the touchline at a glance (1.8.0): replacements left and how you
               are kicking, the two things a manager changes mid-match */}
           <div className="match-status">
-            <span data-subs-wait={subAsk != null ? '' : undefined}>⇄ {subAsk != null ? t('mstatus.subsWait') : t('mstatus.subs', { left: usableChanges(game, ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away, ctx.subsUsed), max: MAX_SUBS })}</span>
+            <span data-subs-wait={subAsk != null ? '' : undefined}>⇄ {ctx.subQueue?.length && !done ? t('mstatus.subsQueued', { n: ctx.subQueue.length }) : subAsk != null ? t('mstatus.subsWait') : t('mstatus.subs', { left: usableChanges(game, ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away, ctx.subsUsed + (ctx.subQueue?.length ?? 0)), max: MAX_SUBS })}</span>
             <span>{t(KICK_STYLE_LABEL[game.clubs[ctx.userSideId ?? '']?.tactic.kickStyle ?? 'balanced'] ?? 'tacticsScreen.kickBalanced')}</span>
           </div>
           {/* THE FEED (round 5): a fixed box, newest line at the foot, the

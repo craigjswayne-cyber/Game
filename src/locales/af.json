@@ -1420,6 +1420,9 @@
   "derbyFirst": " Jou eerste een. Wen dit en hulle sing jou naam. Verloor dit en hulle vergeet dit ook nie.",
   "derbyLedger": " Jou rekord teen {club}: ",
   "derbyTag": "{derby}: verwag 'n heksekettel",
+  "queuedHead": "Wag vir 'n skrum, strafskop of lynstaan",
+  "queuedRow": "{on} vir {off}",
+  "queuedCancel": "Kanselleer",
   "doneChanges": {
    "one": "Klaar ({n} verandering gemaak)",
    "other": "Klaar ({n} veranderings gemaak)"
@@ -8388,6 +8391,7 @@
   "injuryDown": "{player} is op die grond en kan nie aangaan nie: {injury_k}.{rush_k}",
   "injuryRushedBack": " Hy is te gou teruggebring.",
   "subComesOn": "{player} kom in sy plek in.{brief_k}",
+  "subCalledOff": "Wissel afgestel: {on} kan nie meer vir {off} inkom nie.",
   "subFromBench": "Vervanging van die bank af: {on} vervang {off}.{brief_k}",
   "subChangeOfPlan": "Planverandering op die kantlyn: {on} kom in plaas van {off} op.{brief_k}",
   "briefImpact": " Hy is op om hulle aan te val.",
@@ -8617,6 +8621,7 @@
   "notInStartingXV": "Daardie speler is nie in die beginspan nie.",
   "inTheBin": "Hy is op die sondebank. Die tien minute moet uitgedien word voor daardie trui kan verander.",
   "notAvailable": "Hy is nie beskikbaar nie.",
+  "subQueued": "{on} kom vir {off} op by die volgende skrum, strafskop of lynstaan.",
   "willComeOn": "{on} gaan vir {off} inkom.",
   "notOnPitch": "Hy is nie op die veld nie.",
   "takesShirtInstead": "{on} vat die trui in plaas van {off}.",
@@ -10313,6 +10318,7 @@
  },
  "mstatus": {
   "subsWaitAria": "Vervangings: die bank maak oop by die volgende onderbreking. Tik weer om te kanselleer.",
+  "subsQueued": "Wissels wat wag: {n}",
   "subsWait": "Wisselings by die volgende onderbreking",
   "subs": "Vervangings {left}/{max}"
  },

@@ -36,11 +36,12 @@
 .ft-pill { font: 700 .78rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: #1b1609;
   background: var(--gold); border-radius: 6px; padding: 3px 8px 2px; }
 .ft-verdict { font: 700 .9rem var(--display); letter-spacing: .04em; color: var(--text-2); text-align: right; }
-.ft-score { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; margin: 6px 0 4px; }
-.ft-team { display: flex; align-items: center; gap: 8px; min-width: 0; font: 700 1.02rem var(--display); letter-spacing: .02em; text-transform: uppercase; }
-.ft-team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-score { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; margin: 6px 0 4px; }
+.ft-team { display: flex; align-items: center; gap: 6px; min-width: 0; font: 700 1.02rem var(--display); letter-spacing: .02em; text-transform: uppercase; }
+/* a long club name takes a second line, never "BEDFO..." (owner, 2.0.3) */
+.ft-team span { min-width: 0; line-height: 1.1; text-wrap: balance; }
 .ft-team.home { color: var(--hc); } .ft-team.away { color: var(--ac); justify-content: flex-end; }
-.ft-team i { flex: none; width: 6px; height: 22px; border-radius: 3px; background: currentColor; }
+.ft-team i { flex: none; width: 4px; height: 22px; border-radius: 3px; background: currentColor; }
 .ft-nums { display: flex; align-items: center; gap: 6px; font-family: var(--display); font-variant-numeric: tabular-nums; }
 .ft-nums b { font-weight: 700; font-size: 2.4rem; line-height: 1; color: var(--text-2); }
 .ft-nums b.won { color: #fff; }

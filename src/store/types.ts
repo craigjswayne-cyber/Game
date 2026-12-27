@@ -235,6 +235,8 @@ export interface Store {
   finishMatch: () => void | Promise<void>
   teamTalk: (kind: import('../game/teamtalk').HtTone) => void
   halfTimeSub: (outId: number, inId: number) => string
+  /** take back a change still waiting for its set piece (2.0.3) */
+  cancelSub: (inId: number) => void
   /** Override the assistant's injury replacement. Free, and only at the moment. */
   injuryCover: (onId: number, inId: number) => string
   /** Send on the manager's choice for an injured man the match is waiting on

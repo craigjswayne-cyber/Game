@@ -42,6 +42,7 @@ export interface MatchStore {
     skipToBreak: () => void
     teamTalk: (k: HtTone) => void
     halfTimeSub: (outId: number, inId: number) => string
+    cancelSub: (inId: number) => void
     injuryCover: (onId: number, inId: number) => string
     injuryPick: (hurtId: number, inId: number | null) => string
     swapPositions: (aId: number, bId: number) => string
@@ -119,6 +120,7 @@ export function storeActions(api: MatchStore): TouchActions {
     injPick: (h, b) => st().injuryPick(h, b),
     swap: (a, b) => st().swapPositions(a, b),
     undo: id => st().undoSub(id),
+    unqueue: id => st().cancelSub(id),
     commit: () => st().commitSubs(),
     tactics: () => st().liveTactics(),
   }
@@ -173,7 +175,9 @@ export function mountGameMatch(o: GameMatchOpts): MatchScreen {
     + '.lite .glass { background: color-mix(in srgb, var(--m3d-tone) 93%, transparent); } .lite .dock { background: var(--m3d-dock-solid); }'
     // Large commentary off (Match settings): 1.9.20's smaller commentary type
     + ':host(.small-text) .card, :host(.small-text) .line { font-size: .875rem; }'
-    + '.no-ad { grid-template-rows: auto 1fr auto auto max(6px, env(safe-area-inset-bottom)); } .no-ad .ad { display: none; }'
+    // (a banner still on its way down is allowed for too: --ad-inset is 0 without one)
+    + '.no-ad { --ad-foot: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--ad-inset, 0px) / var(--zoom, 1));'
+    + ' grid-template-rows: auto 1fr auto auto max(6px, var(--ad-foot)); } .no-ad .ad { display: none; }'
     // HIDDEN MEANS GONE (Craig, 12 Dec, G1: "the play button sits under a bar"). The
     // page-wide rules become :host(...) rules in here, and :host(:not(.wide)) .tl-nudge
     // outranks .tl-nudge[hidden], so the assistant's empty nudge sat over the top of the

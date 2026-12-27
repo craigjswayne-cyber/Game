@@ -1445,6 +1445,9 @@
   "derbyFirst": " Il tuo primo. Vincilo e canteranno il tuo nome. Perdilo e non se lo scorderanno nemmeno.",
   "derbyLedger": " Il tuo bilancio contro {club}: ",
   "derbyTag": "{derby}: preparati a una bolgia",
+  "queuedHead": "In attesa di mischia, punizione o touche",
+  "queuedRow": "{on} per {off}",
+  "queuedCancel": "Annulla",
   "doneChanges": {
    "one": "Fatto ({n} cambio effettuato)",
    "other": "Fatto ({n} cambi effettuati)"
@@ -8431,6 +8434,7 @@
   "injuryRushedBack": " Era stato rimesso in campo troppo presto.",
   "injuryRushedBack_f": " Era stata rimessa in campo troppo presto.",
   "subComesOn": "{player} entra al suo posto.{brief_k}",
+  "subCalledOff": "Cambio annullato: {on} non può più sostituire {off}.",
   "subFromBench": "Cambio dalla panchina: {on} rileva {off}.{brief_k}",
   "subChangeOfPlan": "Piano cambiato a bordo campo: entra {on} al posto di {off}.{brief_k}",
   "briefImpact": " È entrato per caricarli.",
@@ -8641,6 +8645,7 @@
   "notInStartingXV": "Quel giocatore non è nel XV titolare.",
   "inTheBin": "È in sin bin: i dieci minuti vanno scontati prima che quella maglia possa cambiare.",
   "notAvailable": "Non è disponibile.",
+  "subQueued": "{on} entrerà al posto di {off} alla prossima mischia, punizione o touche.",
   "willComeOn": "{on} entrerà al posto di {off}.",
   "notOnPitch": "Non è in campo.",
   "takesShirtInstead": "{on} prende la maglia al posto di {off}.",
@@ -10277,6 +10282,7 @@
  },
  "mstatus": {
   "subsWaitAria": "Cambi: la panchina si apre alla prossima interruzione. Tocca di nuovo per annullare.",
+  "subsQueued": "Cambi in attesa: {n}",
   "subsWait": "Cambi alla prossima interruzione",
   "subs": "Cambi {left}/{max}"
  },

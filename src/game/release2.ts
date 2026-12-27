@@ -42,6 +42,9 @@
  *   fixFloat       M12: the board minds the red, not the float
  *   fixFreeAgent   M13: free agents show £0 wherever a value is listed
  *   fixAcademyStep C1: Academy only drops "Sign a player" from pre-season
+ *   subsQueued     the bench opens at once in play and the change waits for the
+ *                  next scrum, penalty or lineout (owner, 2.0.3). Over
+ *                  subsAtStoppage; off, that rule stands as it was.
  *   subsAtStoppage replacements asked for while the ball is in play wait for the
  *                  next stoppage (Craig, 15 Dec 22:35), on both match screens:
  *                  the button says so, and the bench opens at the stop.
@@ -305,6 +308,7 @@ export interface Release2 {
   fixFreeAgent: boolean
   fixAcademyStep: boolean
   subsAtStoppage: boolean
+  subsQueued: boolean
   portraitLock: boolean
   brand: boolean
   tablesV2: boolean
@@ -364,7 +368,7 @@ export const RELEASE2_PRESETS = {
   full: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
-    subsAtStoppage: true, portraitLock: true,
+    subsAtStoppage: true, subsQueued: true, portraitLock: true,
     brand: true,
     tablesV2: true,
     eliteAccess: true,
@@ -405,7 +409,7 @@ export const RELEASE2_PRESETS = {
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
-    subsAtStoppage: false, portraitLock: false,
+    subsAtStoppage: false, subsQueued: false, portraitLock: false,
     brand: true,
     tablesV2: false,
     eliteAccess: false,
@@ -446,7 +450,7 @@ export const RELEASE2_PRESETS = {
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
-    subsAtStoppage: false, portraitLock: false,
+    subsAtStoppage: false, subsQueued: false, portraitLock: false,
     brand: true,
     tablesV2: false,
     eliteAccess: false,
@@ -487,7 +491,7 @@ export const RELEASE2_PRESETS = {
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
-    subsAtStoppage: true, portraitLock: true,
+    subsAtStoppage: true, subsQueued: true, portraitLock: true,
     brand: true,
     tablesV2: true,
     eliteAccess: true,
@@ -528,7 +532,7 @@ export const RELEASE2_PRESETS = {
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
-    subsAtStoppage: true, portraitLock: true,
+    subsAtStoppage: true, subsQueued: true, portraitLock: true,
     brand: true,
     tablesV2: true,
     eliteAccess: true,

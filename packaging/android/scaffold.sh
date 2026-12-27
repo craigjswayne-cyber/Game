@@ -181,6 +181,29 @@ fi
 echo "==> installing the advert bridge"
 node ../shell/install-ads.mjs android
 
+# ---- THE BANNER AND THE NAVIGATION BAR (2.0.3) ----
+# @capacitor-community/admob 8.1.0, on Android 15 and later, sets its insets
+# listener on the window's DECOR VIEW. A view has one such listener, so that
+# REPLACES Capacitor's SystemBars one (the safe-area variables stop following
+# the bars), and it reads the raw navigation-bar height even where SystemBars
+# has already padded the whole window by it (WebView older than 140): the
+# banner was then lifted twice and lay over the foot of the page. Listening on
+# the banner's own layout instead, it gets the insets as they stand after
+# SystemBars: the bar's height where the page runs under it, 0 where not.
+echo "==> keeping the advert banner clear of the navigation bar"
+node -e '
+  const fs = require("fs")
+  const f = "node_modules/@capacitor-community/admob/android/src/main/java/com/getcapacitor/community/admob/banner/BannerExecutor.java"
+  if (!fs.existsSync(f)) { console.log("!! " + f + " is missing - adverts will not work"); process.exit(1) }
+  let s = fs.readFileSync(f, "utf8")
+  if (s.includes("PHASE: insets on the banner")) { console.log("    already patched"); process.exit(0) }
+  const was = "View rootView = activitySupplier.get().getWindow().getDecorView();"
+  if (!s.includes(was)) { console.log("!! the plugin no longer looks like 8.1.0 - check where the banner reads its insets"); process.exit(1) }
+  s = s.replace(was, "// PHASE: insets on the banner, not the decor view (scaffold.sh)\n                View rootView = mAdViewLayout;\n                rootView.post(rootView::requestApplyInsets);")
+  fs.writeFileSync(f, s)
+  console.log("    banner reads its insets after Capacitor SystemBars")
+'
+
 # ---- THE ADVERTS SDK, PINNED (1.8.18) ----
 # The AdMob plugin asks for play-services-ads '25.4.+' unless the project says
 # otherwise, so two builds a week apart could carry different SDKs - a policy,
