@@ -19,6 +19,7 @@ import { askedToStop, oddsWord, pushOnRetrain, retrainBlock, retrainOdds, retrai
 import { attrRange, fuzzedCa, knowledge, shownCa, paRange, persKnown, reportStage, seenValue, wonderkidKnown } from '../../game/scout'
 import { benchNote, temperRead } from '../../game/temperament'
 import { traitHints } from '../../game/formtraits'
+import { confReport } from '../../game/confidence'
 import { habitHint } from '../../game/habits'
 import { playerStory } from '../../game/stories'
 import { bondsLine } from '../../game/bonds'
@@ -434,6 +435,23 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           <b className={p.morale >= 6 ? 'good' : p.morale >= 5 ? 'gold' : 'bad'}>{moraleWord(p.morale)}</b><span>{t('player.morale')}</span>
         </div>
       </div>
+      {R2.confidence && (() => {
+        const c = confReport(game, p)
+        const tone = c.value >= 58 ? 'good' : c.value > 42 ? 'gold' : 'bad'
+        return (
+          <div className="card pp-groups" data-confidence>
+            <div className="pp-groups-head"><b>{t('conf.title')}</b><b className={tone}>{t(`conf.${c.band}`)}</b></div>
+            <div className="pp-bar"><span>{t('conf.outOf')}</span><i><i style={{ width: `${c.value}%` }} /></i><b>{c.value}</b></div>
+            {c.reasons.map(r => (
+              <div key={r.k} className="meta" data-conf-reason={r.k}>
+                <b className={r.up ? 'good' : 'bad'} aria-hidden="true">{r.up ? '▲' : '▼'}</b> {t(r.k, r.v)}
+              </div>
+            ))}
+            {!c.reasons.length && <div className="meta muted">{t('conf.none')}</div>}
+            <div className="meta muted">{t('conf.note')}</div>
+          </div>
+        )
+      })()}
       <div className="card pp-groups">
         <div className="pp-groups-head"><b>{t('player.attributes')}</b><button onClick={() => setPtab('attrs')}>{t('player.allAttrs')} ›</button></div>
         {ATTR_GROUPS.map(([title, keys]) => {

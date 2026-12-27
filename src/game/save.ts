@@ -901,6 +901,9 @@ function migrateWorldRefs(s: GameState): void {
     p.age = int(p.age, 15, 45, 25)
     p.form = num(p.form, 0, 10, 6)
     p.morale = num(p.morale, 0, 10, 6)
+    for (const k of ['cfSel', 'cfNat', 'cfNatAt', 'debutAt'] as const) {
+      if (p[k] !== undefined && !Number.isFinite(p[k])) delete p[k]
+    }
     p.cond = num(p.cond, 0, 100, 100)
     p.sharp = num(p.sharp, 0, 100, 60)
     // THE REST OF HIS BODY (1.9.4 audit): the weekly recovery reads rust, and

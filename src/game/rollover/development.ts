@@ -1,5 +1,6 @@
 // The season's numbers wiped and the summer review of every young man's
 // ceiling (devproject.ts): the staff's estimate before the summer and after.
+import { confNewSeason } from '../confidence'
 import { markSights, seasonReview, TL } from '../devproject'
 import { tIn } from '../i18n'
 import { loanOutSummerGain } from '../loans'
@@ -54,6 +55,7 @@ export function closeSeasonStats(state: GameState): { sightsBefore: Map<number, 
     p.bans = 0
     p.rust = 0
     p.natSquad = false
+    confNewSeason(p)
     if (p.onLoan) {
       // back from a season of first-team rugby elsewhere
       p.onLoan = false

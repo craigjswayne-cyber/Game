@@ -271,6 +271,15 @@
  *                  hurt. Normal, the default, is exactly the game without it.
  *                  Off: no choice on screen and a saved one is not read.
  *
+ *  CONFIDENCE AND THE SOCIAL FEED (2.0.3), on in step3 and full:
+ *   confidence     each player's confidence from form, selection and call-ups,
+ *                  shown with its reasons on his profile; selection and country
+ *                  move his match day a little (confidence.ts). Moves results.
+ *                  Off: nothing written or read.
+ *   socialFeed     invented writers and supporters post about what happened in
+ *                  the save (social.ts), a tab in the press room. Words only.
+ *                  Off: no tab, and no debut noted on a player.
+ *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
  * a chosen philosophy is kept and simply not charged). The migrations in
@@ -334,6 +343,8 @@ export interface Release2 {
   finalWarn203: boolean
   writingFix203: boolean
   campLoad202: boolean
+  confidence: boolean
+  socialFeed: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -389,7 +400,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: true,
     matchFix202: true,
     finalWarn203: true,
-    writingFix203: true, campLoad202: true,
+    writingFix203: true, campLoad202: true, confidence: true, socialFeed: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -430,7 +441,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false,
+    writingFix203: false, campLoad202: false, confidence: false, socialFeed: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -471,7 +482,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false,
+    writingFix203: false, campLoad202: false, confidence: false, socialFeed: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -512,7 +523,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: true,
     matchFix202: true,
     finalWarn203: true,
-    writingFix203: true, campLoad202: true,
+    writingFix203: true, campLoad202: true, confidence: true, socialFeed: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -553,7 +564,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false,
+    writingFix203: false, campLoad202: false, confidence: false, socialFeed: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

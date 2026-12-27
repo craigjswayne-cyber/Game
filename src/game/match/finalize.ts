@@ -4,7 +4,7 @@
 import { noteClashPlayed } from '../philclash'
 import { possShare } from './stats'
 import type { Fixture, GameState, MatchEvent, Player } from '../model'
-import { addGrudge, fmtMoney, tieWinner } from '../model'
+import { absWeek, addGrudge, fmtMoney, tieWinner } from '../model'
 import { updateNatRank } from '../natrank'
 import { closeTestLedger, noteTestCap, openTestLedger } from '../nattest'
 import { talkMorale } from '../teamtalk'
@@ -15,6 +15,7 @@ import { clamp, gauss } from '../rng'
 import { rememberDebut } from '../memory'
 import { buildEvidence } from '../evidence'
 import { availablePlayers, teamShort } from './selection'
+import { noteGame, noteSelection } from '../confidence'
 import { minutesPlayed } from './field'
 import { visitsTo22 } from './stats'
 import { noteTryRun } from '../alerts'
@@ -227,6 +228,7 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
       // by both, rather than the screen doing its own (the class of bug behind
       // the coach market and the bench tank as well). See SideCtx.finalR.
       ;(side.finalR ??= new Map()).set(pid, r)
+      if (ctx.fx.compId !== 'fr') noteGame(p, r)
       const friendly = ctx.fx.compId === 'fr'
       if (isNation) {
         // a Test match: another cap, and the milestones are forever
@@ -278,7 +280,10 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
           : clamp(Math.max(p.cond - (14 + Math.floor(rng() * 10)) + toll, 48), 20, 100)
         p.sharp = clamp(p.sharp + 12, 0, 100)
       } else if (!isNation) {
-        if (p.debutPending) { debutants.push({ p, r, kind: p.debutPending }); p.debutPending = null }
+        if (p.debutPending) {
+          if (R2.socialFeed && p.clubId === state.userClubId) p.debutAt = absWeek(state.season, state.week)
+          debutants.push({ p, r, kind: p.debutPending }); p.debutPending = null
+        }
         p.stats.apps += 1
         // WHO STARTED AND HOW LONG HE PLAYED, as it happened. This read the
         // lineup at full time and credited a flat 75 or 25, and the lineup is
@@ -373,6 +378,13 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
     fx.motm = motmId
   }
   ctx.motmId = motmId
+  // confidence (2.0.3): who started, sat on the bench, or was left out
+  if (fx.compId !== 'fr') {
+    for (const side of [home, away]) {
+      if (state.clubs[side.teamId]) noteSelection(state, side.teamId, new Set([...(side.starters ?? side.lineup.slice(0, 15))].filter((id): id is number => id != null)), new Set([...side.ratings.keys(), ...side.lineup.filter((id): id is number => id != null)]))
+    }
+  }
+
   // what this match added to each man's season, filed under its competition
   // (1.9.21, compstats.ts): the cup's boards read the cup
   bankCompStats(state, ctx)
