@@ -687,3 +687,8 @@ html.still .story > .notice { animation: none; }
 .sting.yc .card-big { background: #f2c94c; } .sting.rc .card-big { background: #e5484d; }
 :where(html.wide) .sting.cardband b { font-size: 1.7rem; letter-spacing: .04em; animation-name: trackSoft; }
 .puck:disabled { opacity: .4; cursor: default; }
+/* too narrow for five full pucks (large text on a 360 phone, touchline.ts) */
+.match.narrow .controls { margin-left: 6px; margin-right: 6px; }
+.match.narrow .dock { padding-left: 6px; padding-right: 6px; }
+.match.narrow .puck { width: 44px; height: 44px; }
+.match.narrow .puck.play { width: 58px; height: 58px; }
