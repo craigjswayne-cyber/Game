@@ -11474,5 +11474,24 @@
     "tempo_down": "Ce plan joue beaucoup plus lentement que votre philosophie ne le demande ({style_k}).",
     "aggression_up": "Ce plan est beaucoup plus physique que votre philosophie ne le demande ({style_k}).",
     "aggression_down": "Ce plan est beaucoup plus tendre que votre philosophie ne le demande ({style_k})."
+  },
+  "devTarget": {
+    "label": "Objectif de progression",
+    "count": "{n} titularisations sur {of}",
+    "startsMet": "Objectif atteint. Côté temps de jeu, son été sera le meilleur possible. Les amicaux ne comptent pas.",
+    "startsMid": "Encore {n} cette saison pour son meilleur été. Les amicaux ne comptent pas.",
+    "startsFew": "Encore {n} pour son meilleur été. Avec {few} titularisations ou moins, sa progression est freinée. Les amicaux ne comptent pas.",
+    "weekPlayed": "Il a joué ces deux dernières semaines, l'entraînement rentre mieux.",
+    "weekIdle": "Aucun match depuis au moins cinq semaines, son entraînement en pâtit. Faites-le jouer.",
+    "weekKeep": "Un match au moins tous les quinze jours aide l'entraînement à rentrer.",
+    "heavy": "Il est titulaire presque à chaque fois. Reposez-le de temps en temps, le risque de blessure monte.",
+    "pastStarts": "À son âge, le nombre de titularisations ne change plus sa vitesse de progression.",
+    "addPlan": "Un programme individuel ajoute un point pendant l'été, s'il a encore de la marge.",
+    "onPlan": "Son programme individuel ajoute un point pendant l'été tant qu'il a de la marge.",
+    "loanFull": "Prêté. Laissez-le jusqu'à l'été et il devrait revenir nettement meilleur.",
+    "loanHalf": "Prêté. Une demi-saison ailleurs lui vaudra un petit progrès cet été.",
+    "loanShort": "Prêté, mais trop tard dans la saison pour ajouter à sa progression estivale.",
+    "academy": "Joueur de l'académie. Les titularisations en senior ne comptent pas encore. La salle, le terrain d'entraînement et le centre d'excellence donnent le rythme.",
+    "acadLast": "Dernière année à l'académie. Faites-lui signer un contrat professionnel avant l'été, sinon il part."
   }
 }

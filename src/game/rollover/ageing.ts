@@ -19,6 +19,10 @@ import { activePlan } from '../season/training'
 // file applies it (the no-minutes drag scaled by benchDrag since 1.8.0), and
 // on the 2026-27 squads that mean was -0.0100. Re-centred by that much.
 export const MINUTES_CENTRE = 0.005
+/** Senior starts for the minutes term's two ends (devFactor below; the player
+ *  page reads them as his target, devtarget.ts). */
+export const TARGET_STARTS = 10
+export const FEW_STARTS = 2
 import { RIFT_DEV, riftDrag } from '../staffrift'
 import { forget } from './registry'
 
@@ -96,7 +100,7 @@ export function devFactor(state: GameState, p: Player): number {
   // MINUTES_CENTRE: every gap between the three bands is what it always was,
   // and the u24 growth mean is back where it was.
   if (!p.acad && p.age <= 23 && p.lastStarts != null) {
-    f += (p.lastStarts >= 10 ? 0.10 : p.lastStarts <= 2 ? -0.10 * benchDrag(p) : -0.012) - MINUTES_CENTRE
+    f += (p.lastStarts >= TARGET_STARTS ? 0.10 : p.lastStarts <= FEW_STARTS ? -0.10 * benchDrag(p) : -0.012) - MINUTES_CENTRE
   }
   if (p.clubId === state.userClubId) {
     const pair = (state.mentors ?? []).find(mp => mp.kid === p.id)

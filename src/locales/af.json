@@ -2556,7 +2556,7 @@
   "FB": "Heelagter"
  },
  "transfers": {
-   "colPot": "Plaf.",
+  "colPot": "Plaf.",
   "budget": "Begroting",
   "wageRoom": "Beskikbare salaris",
   "windowClosed": "Venster gesluit · gaan oop {date}",
@@ -10333,8 +10333,8 @@
   "perVisit": "Punte per besoek"
  },
  "search": {
-   "potHint": "Potensiaal geld vir spelers van 23 en jonger, gelees uit die middel van jou verkenners se skatting. Onverkende spelers val uit.",
-   "potLabel": "Minste potensiaal",
+  "potHint": "Potensiaal geld vir spelers van 23 en jonger, gelees uit die middel van jou verkenners se skatting. Onverkende spelers val uit.",
+  "potLabel": "Minste potensiaal",
   "attrsLabel": "Eienskappe",
   "attrsHint": "'n Speler moet dit haal op elke eienskap wat gemerk is.",
   "persLabel": "Persoonlikheid",
@@ -11263,5 +11263,24 @@
   "tempo_down": "Hierdie plan speel baie stadiger as wat jou filosofie vra ({style_k}).",
   "aggression_up": "Hierdie plan is baie meer fisiek as wat jou filosofie vra ({style_k}).",
   "aggression_down": "Hierdie plan is baie sagter as wat jou filosofie vra ({style_k})."
+ },
+ "devTarget": {
+  "label": "Ontwikkelingsdoel",
+  "count": "{n} van {of} beginbeurte",
+  "startsMet": "Doelwit bereik. Wat speeltyd betref wag sy beste somer. Vriendskaplikes tel nie.",
+  "startsMid": "Nog {n} vanjaar vir sy beste somer. Vriendskaplikes tel nie.",
+  "startsFew": "Nog {n} vir sy beste somer. Met {few} beginbeurte of minder word sy groei teruggehou. Vriendskaplikes tel nie.",
+  "weekPlayed": "Hy het die afgelope twee weke gespeel, so oefening sit beter.",
+  "weekIdle": "Vyf weke of langer sonder 'n wedstryd, en sy oefening ly. Kry hom op die veld.",
+  "weekKeep": "'n Wedstryd minstens elke twee weke help die oefening vassit.",
+  "heavy": "Hy begin amper elke wedstryd. Laat hom soms rus: die beseringsrisiko is hoër.",
+  "pastStarts": "Op sy ouderdom verander die aantal beginbeurte nie meer hoe vinnig hy groei nie.",
+  "addPlan": "'n Persoonlike plan voeg oor die somer 'n ekstra punt by, as hy nog kan groei.",
+  "onPlan": "Sy persoonlike plan voeg oor die somer 'n ekstra punt by solank hy kan groei.",
+  "loanFull": "Op leen. Los hom daar tot die somer en hy behoort 'n goeie tree beter terug te kom.",
+  "loanHalf": "Op leen. 'n Halwe seisoen weg bring hom hierdie somer 'n klein tree vorentoe.",
+  "loanShort": "Op leen, maar te laat in die seisoen om by sy somergroei te voeg.",
+  "academy": "Akademiespeler. Senior beginbeurte tel nog nie: die gim, oefenveld en Sentrum van Uitnemendheid bepaal sy pas.",
+  "acadLast": "Laaste akademiejaar. Gee hom voor die somer 'n professionele kontrak, anders vertrek hy."
  }
 }

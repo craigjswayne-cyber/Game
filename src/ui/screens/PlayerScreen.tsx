@@ -16,6 +16,7 @@ import { nationName } from '../../game/nations'
 import { Flag } from '../flags'
 import { effAt, fineAttr, firstProWage } from '../../game/attributes'
 import { askedToStop, oddsWord, pushOnRetrain, retrainBlock, retrainOdds, retrainOf, retrainProgress, retrainTargets, retrainWeeks, startRetrain, stopRetrain } from '../../game/retrain'
+import { devTarget } from '../../game/devtarget'
 import { attrRange, fuzzedCa, knowledge, shownCa, paRange, persKnown, reportStage, seenValue, wonderkidKnown } from '../../game/scout'
 import { benchNote, temperRead } from '../../game/temperament'
 import { traitHints } from '../../game/formtraits'
@@ -422,6 +423,23 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
 
       </>}
       {ptab === 'profile' && <>
+      {/* WHAT HE NEEDS FROM YOU (2.0.3, devtarget.ts): your own young men only */}
+      {!natOnly && (() => {
+        const tg = devTarget(game, p)
+        if (!tg) return null
+        return (
+          <div className="card dev-target" data-dev-target>
+            <div className="fact-label">{t('devTarget.label')}</div>
+            {tg.starts && (
+              <div className="dt-bar">
+                <i><i style={{ width: `${Math.min(100, Math.round(tg.starts.n / tg.starts.of * 100))}%` }} /></i>
+                <b>{t('devTarget.count', tg.starts)}</b>
+              </div>
+            )}
+            {tg.lines.map(l => <div key={l.k} className={`meta${l.tone ? ` dt-${l.tone}` : ''}`}>{t(l.k, l.v)}</div>)}
+          </div>
+        )
+      })()}
       <div className="card pp-gauges">
         <div title={t('player.fitnessTitle')}>
           <b className={p.cond >= 90 ? 'good' : p.cond >= 72 ? 'gold' : 'bad'}>{Math.round(p.cond)}</b><span>{t('player.fitness')}</span>

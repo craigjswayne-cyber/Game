@@ -11219,5 +11219,24 @@
   "tempo_down": "This plan plays far slower than your philosophy asks for ({style_k}).",
   "aggression_up": "This plan is far more physical than your philosophy asks for ({style_k}).",
   "aggression_down": "This plan is far softer than your philosophy asks for ({style_k})."
+ },
+ "devTarget": {
+  "label": "Development target",
+  "count": "{n} of {of} starts",
+  "startsMet": "Target met. That gives him his best summer for game time. Friendlies don't count.",
+  "startsMid": "{n} more this season for his best summer. Friendlies don't count.",
+  "startsFew": "{n} more for his best summer. On {few} starts or fewer his growth is held back. Friendlies don't count.",
+  "weekPlayed": "He has played in the last fortnight, so training is sticking better.",
+  "weekIdle": "No match for five weeks or more, and his training is suffering. Get him on the pitch.",
+  "weekKeep": "A match at least every fortnight helps his training stick.",
+  "heavy": "He is starting nearly everything. Rest him now and then: the injury risk is up.",
+  "pastStarts": "At his age, the number of starts no longer changes how fast he grows.",
+  "addPlan": "A personal plan adds an extra point over the summer, if he still has room to grow.",
+  "onPlan": "His personal plan adds an extra point over the summer while he has room to grow.",
+  "loanFull": "Out on loan. Leave him there until the summer and he should come back a good step up.",
+  "loanHalf": "Out on loan. Half a season away earns him a small step up this summer.",
+  "loanShort": "Out on loan, but too late in the season to add to his summer growth.",
+  "academy": "Academy player. Senior starts don't count yet: the gym, paddock and Centre of Excellence set his pace.",
+  "acadLast": "Last academy year. Give him a professional contract before the summer or he leaves."
  }
 }

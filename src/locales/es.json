@@ -2596,7 +2596,7 @@
   "FB": "Zaguero"
  },
  "transfers": {
-   "colPot": "Techo",
+  "colPot": "Techo",
   "budget": "Presupuesto",
   "wageRoom": "Margen salarial",
   "windowClosed": "Mercado cerrado · abre el {date}",
@@ -10219,8 +10219,8 @@
   "perVisit": "Puntos por visita"
  },
  "search": {
-   "potHint": "El potencial es para jugadores de 23 años o menos, tomado del centro de la estimación de tus ojeadores. Los no observados quedan fuera.",
-   "potLabel": "Potencial mínimo",
+  "potHint": "El potencial es para jugadores de 23 años o menos, tomado del centro de la estimación de tus ojeadores. Los no observados quedan fuera.",
+  "potLabel": "Potencial mínimo",
   "attrsLabel": "Atributos",
   "attrsHint": "Un jugador debe alcanzar este nivel en cada atributo marcado.",
   "persLabel": "Personalidad",
@@ -11214,5 +11214,24 @@
   "tempo_down": "Este plan juega mucho más lento de lo que pide tu filosofía ({style_k}).",
   "aggression_up": "Este plan es mucho más físico de lo que pide tu filosofía ({style_k}).",
   "aggression_down": "Este plan es mucho más blando de lo que pide tu filosofía ({style_k})."
+ },
+ "devTarget": {
+  "label": "Objetivo de desarrollo",
+  "count": "{n} de {of} titularidades",
+  "startsMet": "Objetivo cumplido. Por minutos, le espera su mejor verano. Los amistosos no cuentan.",
+  "startsMid": "Le faltan {n} esta temporada para su mejor verano. Los amistosos no cuentan.",
+  "startsFew": "Le faltan {n} para su mejor verano. Con {few} titularidades o menos, su progresión se frena. Los amistosos no cuentan.",
+  "weekPlayed": "Ha jugado en las últimas dos semanas y el entrenamiento le cunde más.",
+  "weekIdle": "Lleva cinco semanas o más sin jugar y el entrenamiento le cunde menos. Dale minutos.",
+  "weekKeep": "Un partido al menos cada dos semanas ayuda a que el entrenamiento cunda.",
+  "heavy": "Es titular casi siempre. Dale descanso de vez en cuando: sube el riesgo de lesión.",
+  "pastStarts": "A su edad, el número de titularidades ya no cambia su ritmo de progresión.",
+  "addPlan": "Un plan individual le suma un punto en verano, si aún tiene margen.",
+  "onPlan": "Su plan individual le suma un punto en verano mientras tenga margen.",
+  "loanFull": "Cedido. Déjalo hasta el verano y debería volver bastante mejor.",
+  "loanHalf": "Cedido. Media temporada fuera le dará una pequeña mejora este verano.",
+  "loanShort": "Cedido, pero demasiado tarde para que sume en su mejora de verano.",
+  "academy": "Jugador de la academia. Las titularidades sénior aún no cuentan: el gimnasio, el campo de entrenamiento y el centro de excelencia marcan su ritmo.",
+  "acadLast": "Último año en la academia. Dale un contrato profesional antes del verano o se irá."
  }
 }
