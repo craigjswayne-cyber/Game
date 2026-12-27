@@ -46,7 +46,7 @@
 .flat-pitch .fc-disc > span {
   position: absolute; left: 0; right: 0; top: 9px; text-align: center; line-height: 16px;
   font-family: var(--cond); font-weight: 800; font-size: 0.8125rem; color: var(--on-hero);
-  text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 1), 0 0 2px rgba(0, 0, 0, 1), 0 0 3px rgba(0, 0, 0, 1);
 }
 .flat-pitch .fc-ca, .flat-pitch .fc-badge { position: absolute; top: 2px; line-height: 14px; font-family: var(--cond); font-weight: 800; font-size: 0.75rem; }
 .flat-pitch .fc-ca { left: calc(100% + 1px); color: var(--on-hero); text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }

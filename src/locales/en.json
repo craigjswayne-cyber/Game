@@ -11250,8 +11250,8 @@
   "level": "Steady",
   "low": "Low",
   "veryLow": "Very low",
-  "formUp": "Good recent form: {r} average over the last {n} matches.",
-  "formDown": "Poor recent form: {r} average over the last {n} matches.",
+  "formUp": "Good recent form: {r} average rating.",
+  "formDown": "Poor recent form: {r} average rating.",
   "selUp": "Starting regularly.",
   "selDown": "Left out of the matchday squad lately.",
   "natUp": "Called up by {nationThe_k}.",
@@ -11288,7 +11288,7 @@
   "motmF1": "Somebody buy {player} a drink.",
   "redJ": "Red card for {player}. A costly moment.",
   "redF": "Oh {player}. Not like that.",
-  "hattrickJ": "{tries} tries for {player}. A day to keep the ball.",
+  "hattrickJ": "{player} scores {tries}. A day to keep the ball.",
   "hattrickF": "{player} with {tries}! I will be telling people I was there.",
   "starJ": "{player} marked at {rating}. Outstanding from start to finish.",
   "starF": "{player} was unreal. Unreal.",
@@ -11303,7 +11303,7 @@
   "firstCapJ": "A first Test cap for {player}.",
   "firstCapF": "{player} is a Test player. Never gets old.",
   "capsJ": "Cap number {n} for {player}. Some shift.",
-  "capsF": "{n} caps, {player}. Take a bow."
+  "capsF": "Cap number {n}, {player}. Take a bow."
  },
  "devTarget": {
   "startsMet_f": "Target met. That gives her the best summer for game time. Friendlies don't count.",
