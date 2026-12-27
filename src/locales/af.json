@@ -2200,11 +2200,11 @@
  "tacticsScreen": {
   "badgeC": "K",
   "badgeVC": "OK",
-  "badgeK": "S",
+  "badgeK": "D",
   "chipFigures": "gradering {ca}, fiksheid {fit}%",
   "chipCaptain": "kaptein",
   "chipVice": "onderkaptein",
-  "chipKicker": "stellerskopper",
+  "chipKicker": "doelskopper",
   "goalKickers": "Doelskoppers",
   "tabRoles": "Rolle",
   "tabSetPiece": "Vaste spel",

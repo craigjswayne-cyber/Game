@@ -11507,7 +11507,7 @@
     "veryLow": "Très basse",
     "formUp": "Bonne forme récente : note moyenne de {r}.",
     "formDown": "Forme récente décevante : note moyenne de {r}.",
-    "selUp": "Titulaire régulièrement.",
+    "selUp": "Régulièrement titulaire.",
     "selDown": "Hors du groupe de match ces derniers temps.",
     "natUp": "Appel en sélection : {nationThe_k}.",
     "natDown": "Absence de la liste en sélection : {nationThe_k}.",
@@ -11577,7 +11577,7 @@
     "academy_f": "Joueuse de l'académie. Les titularisations en senior ne comptent pas encore. La salle, le terrain d'entraînement et le centre d'excellence donnent le rythme.",
     "acadLast_f": "Dernière année à l'académie. Faites-lui signer un contrat professionnel avant l'été, sinon elle part.",
     "label": "Objectif de progression",
-    "count": "{n} titularisations sur {of}",
+    "count": "Titularisations : {n} sur {of}",
     "startsMet": "Objectif atteint. Côté temps de jeu, son été sera le meilleur possible. Les amicaux ne comptent pas.",
     "startsMid": "Encore {n} cette saison pour son meilleur été. Les amicaux ne comptent pas.",
     "startsFew": "Encore {n} pour son meilleur été. Avec {few} titularisations ou moins, sa progression est freinée. Les amicaux ne comptent pas.",
@@ -11595,7 +11595,7 @@
     "acadLast": "Dernière année à l'académie. Faites-lui signer un contrat professionnel avant l'été, sinon il part."
   },
   "bulk": {
-    "open": "Prolonger les contrats en fin ({n})",
+    "open": "Prolonger les fins de contrat ({n})",
     "title": "Prolonger des contrats",
     "sub": "Cochez qui vous voulez, fixez les conditions et proposez-les en une fois.",
     "allLength": "Durée pour les cochés",
