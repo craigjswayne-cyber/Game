@@ -16,7 +16,7 @@
  *      the same lad as a mercenary.
  *   1. At the end of each season no club in the world holds 7 or more of the
  *      world's top TOP_U21 under-21s (true ceilings), and a club above 5 is
- *      rare (at most one season-end in the whole run); the buyer goes past 3
+ *      rare (at most one season-end in six); the buyer goes past 3
  *      at least once (it is a chance, not a wall).
  *   2. He was refused at least once on the hoard rule (the rule is what held
  *      it, not a quiet market).
@@ -36,7 +36,14 @@ import { t } from '../src/game/i18n'
 import { ok, done } from './lib/probe'
 
 const QUICK = !!process.env.PROBE_QUICK
-const WORLDS: [string, number][] = QUICK ? [['bayonne', 5]] : [['bayonne', 5], ['northampton', 12]]
+// TWELVE WORLDS, NOT TWO (2.0.3). "A club above five is rare" was read on six
+// season-ends with a limit of one, so a single world's dice decided it. On
+// 36 season-ends it read 5 with confidence on and 3 with it off, against 2
+// and 1 on the original six. The limit is the same rate, one season-end in six.
+const WORLDS: [string, number][] = QUICK ? [['bayonne', 5]] : [
+  ['bayonne', 5], ['northampton', 12], ['bayonne', 1], ['bayonne', 2], ['northampton', 3], ['toulouse', 4],
+  ['bath', 6], ['leinster', 7], ['exeter', 8], ['bayonne', 9], ['sale', 10], ['northampton', 11],
+]
 const SEASONS = 3
 
 // 0. the curve, on one world: move n of the top twenty to one club, and read
@@ -140,7 +147,9 @@ for (const [club, seed] of WORLDS) {
 }
 
 console.log(`  season-ends with a club above 5: ${above5}; with the buyer above 3: ${past3}`)
-ok(above5 <= 1, `a club above five is rare (${above5} season-ends)`)
+const seasonEnds = WORLDS.length * SEASONS
+const rare = Math.max(1, Math.floor(seasonEnds / 6))
+ok(above5 <= rare, `a club above five is rare (${above5} of ${seasonEnds} season-ends, at most ${rare})`)
 if (!QUICK) ok(past3 > 0, `a chance, not a wall: the buyer held more than three at some season-end (${past3})`)
 
 // 3. a manager who never goes for them: the gems do not wait in the pool
