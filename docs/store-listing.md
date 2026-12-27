@@ -1,7 +1,7 @@
-# Store listing, word for word (2.0.2)
+# Store listing, word for word (2.0.3)
 
 Current fields only. Counts were taken by script (characters including line
-breaks; keywords in UTF-8 bytes). Recount if you edit. Paste only when 2.0.2 is
+breaks; keywords in UTF-8 bytes). Recount if you edit. Paste only when 2.0.3 is
 the live build. French, Spanish, Italian, Japanese and Afrikaans are
 translations that still need a native speaker. Old text is in
 `docs/archive/store-listing-history.md`.
@@ -98,14 +98,16 @@ PHASE: Rugby Manager is an unofficial, independent game. It is not affiliated wi
 ```
 Eighty minutes. No excuses.
 
-Version 2.0.2
-- New: choose how hard your international camp trains. Too light and they are undercooked, too hard and they tire.
-- New help if you are new to rugby, and a sound switch in Settings.
-- A final warning before you lose your club job over results.
-- A salary cap warning when an academy signing would break it.
-- Fixes to match rules, saves, purchases, screens and wording.
+Version 2.0.3
+- New: player confidence, driven by form, selection and call-ups.
+- New: a social feed in the press room.
+- Ask for a change in open play: the bench opens at once and it happens at the next stoppage.
+- Young players get development targets.
+- Renew expiring contracts together and search transfers by potential.
+- More match stats.
+- Fixes to the advert banner, team names and match screen.
 ```
-*(413)*
+*(433)*
 
 ### Tags
 
@@ -250,14 +252,16 @@ PHASE: Rugby Manager est un jeu non officiel et indépendant. Il n'est affilié 
 ```
 Quatre-vingts minutes. Aucune excuse.
 
-Version 2.0.2
-- Nouveau : choisissez l'intensité de vos stages en sélection. Trop léger, l'équipe manque de préparation ; trop dur, elle fatigue.
-- Une aide pour découvrir le rugby et un réglage du son.
-- Un dernier avertissement avant d'être licencié de votre club pour vos résultats.
-- Une alerte quand un contrat espoir dépasse le plafond salarial.
-- Corrections des règles, sauvegardes, achats, écrans et textes.
+Version 2.0.3
+- Nouveau : la confiance des joueurs, selon la forme, les titularisations et les sélections.
+- Nouveau : un fil « Réseaux » en salle de presse.
+- Le banc s'ouvre en plein jeu ; le changement se fait au prochain arrêt.
+- Objectifs de progression pour les jeunes.
+- Prolongations groupées et recherche par potentiel.
+- Plus de statistiques de match.
+- Corrections : bannière publicitaire, noms d'équipe, écran de match.
 ```
-*(455)*
+*(470)*
 
 ### Nom (30 max)
 
@@ -359,14 +363,16 @@ PHASE: Rugby Manager es un juego no oficial e independiente. No está afiliado a
 ```
 Ochenta minutos. Sin excusas.
 
-Versión 2.0.2
-- Novedad: elige la dureza de las concentraciones con tu selección. Poco y llegan cortos de preparación; demasiado y se cansan.
-- Más ayuda si el rugby es nuevo para ti y un ajuste de sonido.
-- Un último aviso antes de perder el puesto en tu club por los resultados.
-- Aviso si un contrato de la cantera supera el tope salarial.
-- Arreglos en reglas, partidas guardadas, compras, pantallas y textos.
+Versión 2.0.3
+- Novedad: la confianza de los jugadores, según su forma, titularidades y convocatorias.
+- Novedad: «Redes» en la sala de prensa.
+- El banquillo se abre en pleno juego y el cambio entra en la siguiente parada.
+- Objetivos de desarrollo para los jóvenes.
+- Renueva varios contratos a la vez y busca fichajes por potencial.
+- Más estadísticas de partido.
+- Arreglos en el anuncio, los nombres de equipo y la pantalla de partido.
 ```
-*(444)*
+*(471)*
 
 ### Nombre (30 max)
 
@@ -468,14 +474,16 @@ PHASE: Rugby Manager è un gioco non ufficiale e indipendente. Non è affiliato 
 ```
 Ottanta minuti. Nessuna scusa.
 
-Versione 2.0.2
-- Novità: scegli l'intensità dei raduni in nazionale. Troppo leggeri e la squadra non è pronta, troppo duri e si stanca.
-- Un aiuto per chi è nuovo al rugby e un'opzione per l'audio.
-- Un ultimo avvertimento prima di perdere il posto nel club per i risultati.
-- Un avviso se un contratto del vivaio supera il tetto salariale.
-- Correzioni a regole, salvataggi, acquisti, schermate e testi.
+Versione 2.0.3
+- Novità: la fiducia dei giocatori, legata a forma, scelte e convocazioni.
+- Novità: i social in sala stampa.
+- La panchina si apre a gioco in corso e il cambio avviene alla prima interruzione.
+- Obiettivi di crescita per i giovani.
+- Rinnovi di più contratti insieme e ricerca per potenziale.
+- Più statistiche partita.
+- Correzioni a banner pubblicitario, nomi delle squadre e schermata partita.
 ```
-*(436)*
+*(444)*
 
 ### Nome (30 max)
 
@@ -577,14 +585,16 @@ PHASE: Rugby Managerは非公式の独立系ゲームです。いかなる選手
 ```
 80分間。言い訳はなし。
 
-バージョン2.0.2
-- 新機能：代表合宿の強度を選べます。軽すぎると仕上がらず、きつすぎると疲れが出ます。
-- ラグビー初心者向けのヘルプと、サウンド設定を追加。
-- 成績不振でクラブを解任される前に、最後通告が届きます。
-- アカデミー契約がサラリーキャップを超える場合は警告します。
-- 試合のルール、セーブ、購入、画面、文章を修正。
+バージョン2.0.3
+- 新機能：選手の自信。調子、起用、代表招集で変化します。
+- 新機能：会見画面にSNS欄。
+- プレー中でもベンチがすぐ開き、交代は次の中断時に行われます。
+- 若手に育成目標を追加。
+- 契約の一括更新と、ポテンシャルでの選手検索。
+- 試合スタッツを追加。
+- 広告バナー、チーム名、試合画面を修正。
 ```
-*(184)*
+*(178)*
 
 ### 名前 (30 max)
 
@@ -688,14 +698,16 @@ PHASE: Rugby Manager is 'n nie-amptelike, onafhanklike spel. Dit is nie geaffili
 ```
 Tagtig minute. Geen verskonings.
 
-Weergawe 2.0.2
-- Nuut: kies hoe hard jou toetskamp oefen. Te lig en hulle is nie gereed nie, te hard en hulle word moeg.
-- Nuwe hulp as rugby vir jou nuut is, en 'n klankinstelling.
-- 'n Finale waarskuwing voor jy jou klubpos oor uitslae verloor.
-- 'n Waarskuwing as 'n akademiekontrak die salarisperk oorskry.
-- Regstellings aan reëls, gestoorde speletjies, aankope, skerms en teks.
+Weergawe 2.0.3
+- Nuut: spelers se selfvertroue, volgens vorm, keuring en oproepe.
+- Nuut: 'n sosiale voer in die perskamer.
+- Die bank maak dadelik oop; die ruiling gebeur by die volgende onderbreking.
+- Ontwikkelingsdoelwitte vir jong spelers.
+- Hernu verskeie kontrakte saam en soek volgens potensiaal.
+- Meer wedstrydstatistieke.
+- Regstellings aan die advertensiebalk, spanname en wedstrydskerm.
 ```
-*(417)*
+*(433)*
 
 ---
 
