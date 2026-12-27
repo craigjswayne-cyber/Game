@@ -20,17 +20,40 @@
  */
 import { stepTick, resolveDecision, openDressingRoom, type LiveCtx } from '../../game/matchEngine'
 import type { GameState } from '../../game/model'
+import { matchStats } from '../../game/match/stats'
 
 export type Stop = 'decision' | 'inj' | 'HT' | 'BRK' | 'FT'
 /** the tackles and possession each side had after each tick, for the stats; and
  *  the penalties each has conceded in a row and the momentum (ctx.momo), for the
  *  scoreboard, so it reads them as the story stands rather than as the engine does */
-export interface Snap { ev: number; h: number; a: number; ph: number; pa: number; ch?: number; ca?: number; mo?: number }
+export interface Snap { ev: number; h: number; a: number; ph: number; pa: number; ch?: number; ca?: number; mo?: number; st?: Sheet }
+
+/** the stats sheet's counts as they stood, [home, away] (match/stats.ts, the
+ *  classic screen's and the full-time card's own figures) */
+export interface Sheet {
+  scrumsWon: [number, number]; scrumsLost: [number, number]
+  lineoutsWon: [number, number]; lineoutsLost: [number, number]
+  turnoversWon: [number, number]; penaltiesConceded: [number, number]; metres: [number, number]
+}
+/** a copy, so the snapshot holds still while the engine plays on. A read only */
+const sheetOf = (ctx: LiveCtx): Sheet => {
+  const s = matchStats(ctx)
+  return { scrumsWon: s.scrumsWon, scrumsLost: s.scrumsLost, lineoutsWon: s.lineoutsWon, lineoutsLost: s.lineoutsLost,
+    turnoversWon: s.turnoversWon, penaltiesConceded: s.penaltiesConceded, metres: s.metres }
+}
 
 /** the snapshot of a side pair after a tick (both runners take the same one) */
 export function snapOf(ctx: LiveCtx): Snap {
   return { ev: ctx.events.length, h: tklOf(ctx.home), a: tklOf(ctx.away), ph: ctx.home.poss, pa: ctx.away.poss,
-    ch: ctx.home.consPens, ca: ctx.away.consPens, mo: ctx.momo }
+    ch: ctx.home.consPens, ca: ctx.away.consPens, mo: ctx.momo, st: sheetOf(ctx) }
+}
+
+/** the last snapshot whose lines have all been told by the time the story
+ *  reaches event i: what the stats read, so they never run ahead of play */
+export function snapAt(tkl: readonly Snap[], i: number): Snap {
+  let t = tkl[0]
+  for (const x of tkl) { if (x.ev <= i + 1) t = x; else break }
+  return t
 }
 
 export interface Runner {

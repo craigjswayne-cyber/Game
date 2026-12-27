@@ -58,7 +58,7 @@ import { flowHtml, FLOW_CSS } from './flow'
 import { createWalkout, previewIntl, pointsOf, type Walkout } from './walkout'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natcolours'
 import type { LiveCtx } from '../../game/matchEngine'
-import type { Runner } from './runner'
+import { snapAt, type Runner } from './runner'
 import { createTouchline, type Touchline, type TouchActions } from './touchline'
 import { isHighlight } from '../../game/highlights'
 import { R2 } from '../../game/release2'
@@ -174,8 +174,10 @@ const INTL_PREVIEW = !!INTL_CODES
 let LOOK = (q.get('look') ?? '') as LightLook
 const TKL = runner.tkl
 /** tackles each side had made by the time the story reaches event i */
-const tickTo = (i: number) => { let t = TKL[0]; for (const x of TKL) { if (x.ev <= i + 1) t = x; else break } return t }
+const tickTo = (i: number) => snapAt(TKL, i)
 const tacklesTo = (i: number) => { const t = tickTo(i); return [t.h, t.a] as const }
+/** the stats sheet as it stood by the time the story reaches event i, never ahead of it */
+const sheetTo = (i: number) => tickTo(i).st
 /** each side's share of the ball by the time the story reaches event i (50/50 before a tick is played) */
 // on the same curve as the stats panel (match/stats.ts possShare)
 const possessionTo = (i: number) => { const t = tickTo(i), tot = t.ph + t.pa; if (!tot) return [50, 50] as const; const h = Math.round(possShare({ home: { poss: t.ph }, away: { poss: t.pa } } as never, { poss: t.ph }) * 100); return [h, 100 - h] as const }
@@ -993,16 +995,16 @@ function showFlow(upTo: number) {
   flowAt = upTo
 }
 /** the flow as a panel for the touchline sheets: the strip with its minutes and the sides,
- *  and possession and tackles as they stand (touchline.ts, half time and the hour) */
+ *  and possession and the stats sheet as they stand (touchline.ts, half time and the hour) */
 function flowPanel(): string {
   const upTo = Math.max(0, shownTo)
   const [h, a] = flowSides()
-  const [ph, pa] = possessionTo(upTo), [th, ta] = tacklesTo(upTo)
-  const row = (label: string, x: number, y: number, pct = false) => {
-    const tot = x + y || 1
-    return `<div class="fp-row"><b>${x}${pct ? '%' : ''}</b><span>${esc(label)}</span><b>${y}${pct ? '%' : ''}</b><i style="--h:${h.colour};--a:${a.colour};--w:${((x / tot) * 100).toFixed(1)}%"></i></div>`
+  const [ph, pa] = possessionTo(upTo), seen = events.slice(0, upTo + 1)
+  const row = (label: string, { v: [x, y], text }: StatCell) => {
+    const w = x + y ? (x / (x + y)) * 100 : 50
+    return `<div class="fp-row"><b>${text?.[0] ?? x}</b><span>${esc(label)}</span><b>${text?.[1] ?? y}</b><i style="--h:${h.colour};--a:${a.colour};--w:${w.toFixed(1)}%"></i></div>`
   }
-  return `<div class="fp">${flowHtml(events, upTo, h, a, FLOW_WORDS, true)}<div class="fp-rows">${row(tr('matchday.stPossession'), ph, pa, true)}${row(tr('matchday.stTackles'), th, ta)}</div></div>`
+  return `<div class="fp">${flowHtml(events, upTo, h, a, FLOW_WORDS, true)}<div class="fp-rows">${row(tr('matchday.stPossession'), { v: [ph, pa], text: [`${ph}%`, `${pa}%`] })}${sheetRows.map(([label, count]) => row(label, count(seen, upTo))).join('')}</div></div>`
 }
 /** THE CLOSE FINISH ON THE SCOREBUG: "3 points in it" (or all square) beside a
  *  bigger clock, and the crowd up on its feet, in the last ten minutes of a
@@ -1257,16 +1259,37 @@ function enterStory() {
   }
   up()
 }
-// counted from the events, or (tackles) read off the engine's own count
-type StatRow = [string, (seen: MatchEvent[], upTo: number) => readonly [number, number]]
-const byType = (test: (e: MatchEvent) => boolean) => (seen: MatchEvent[]) =>
-  [seen.filter(e => test(e) && e.teamId === mfx.homeId).length, seen.filter(e => test(e) && e.teamId !== mfx.homeId).length] as const
+// counted from the events, or read off the engine's own counts as they stood at that line.
+// A row is what each side's bar is drawn from, and how each reads when that is not the number
+type StatCell = { v: readonly [number, number]; text?: readonly [string, string] }
+type StatRow = [string, (seen: MatchEvent[], upTo: number) => StatCell]
+const byType = (test: (e: MatchEvent) => boolean) => (seen: MatchEvent[]): StatCell =>
+  ({ v: [seen.filter(e => test(e) && e.teamId === mfx.homeId).length, seen.filter(e => test(e) && e.teamId !== mfx.homeId).length] })
+const counted = (k: 'metres' | 'turnoversWon' | 'penaltiesConceded') => (_s: MatchEvent[], upTo: number): StatCell =>
+  ({ v: sheetTo(upTo)?.[k] ?? [0, 0] })
+/** won/total on its own throw or feed, the bar the rate (as the classic screen, Stats.tsx) */
+const setPiece = (won: 'scrumsWon' | 'lineoutsWon', lost: 'scrumsLost' | 'lineoutsLost') => (_s: MatchEvent[], upTo: number): StatCell => {
+  const sheet = sheetTo(upTo)
+  const w = sheet?.[won] ?? [0, 0], l = sheet?.[lost] ?? [0, 0]
+  const tot = [w[0] + l[0], w[1] + l[1]]
+  return { v: [tot[0] ? w[0] / tot[0] : 0, tot[1] ? w[1] / tot[1] : 0], text: [`${w[0]}/${tot[0]}`, `${w[1]}/${tot[1]}`] }
+}
+/** the rows the story panel and the tablet's sheets share */
+const sheetRows: StatRow[] = [
+  [tr('matchday.stMetres'), counted('metres')],
+  [tr('matchday.stTackles'), (_s, upTo) => ({ v: tacklesTo(upTo) })],
+  [tr('matchday.stScrums'), setPiece('scrumsWon', 'scrumsLost')],
+  [tr('matchday.stLineouts'), setPiece('lineoutsWon', 'lineoutsLost')],
+  [tr('matchday.stTurnovers'), counted('turnoversWon')],
+  [tr('matchday.stPenalties'), counted('penaltiesConceded')],
+]
 const statRows: StatRow[] = [
-  [tr('matchday.stTries'), byType(e => e.type === 'TRY')],
+  // a try the TMO ruled out is not a try (the classic screen's own test)
+  [tr('matchday.stTries'), byType(e => e.type === 'TRY' && e.fx !== 'TMO' && e.fx !== 'NOTRY')],
   [tr('world.stCons'), byType(e => e.type === 'CON')],
   [tr('world.stPens'), byType(e => e.type === 'PEN')],
   [tr('world.stDrops'), byType(e => e.type === 'DG')],
-  [tr('matchday.stTackles'), (_s, upTo) => tacklesTo(upTo)],
+  ...sheetRows,
 ]
 /** HOW THE ROOM TOOK THE PRE-MATCH TALK (1.9.20 parity, TalkReactions.tsx): in the
  *  stats' place for the opening twenty minutes, until he waves it away or the first
@@ -1292,12 +1315,12 @@ function story(upTo: number) {
   showReactions(upTo)
   const seen = events.slice(0, upTo + 1)
   $('.st-rows').innerHTML = statRows.map(([label, count]) => {
-    const [h, a] = count(seen, upTo)
+    const { v: [h, a], text } = count(seen, upTo)
     const share = h + a ? (h / (h + a)) * 100 : 50
     // each side's own colour for the bars (kit.ts statColours, or a Test's shirts with their edges)
     const bar = TC ? `class="edged" style="--h:${share}%;--hc:${TC.home.fill};--ac:${TC.away.fill};--he:${TC.home.edge};--ae:${TC.away.edge}"`
       : `style="--h:${share}%;--hc:${SC.home};--ac:${SC.away}"`
-    return `<div class="st-row"><b>${h}</b><span>${label}<i ${bar}></i></span><b>${a}</b></div>`
+    return `<div class="st-row"><b>${text?.[0] ?? h}</b><span>${label}<i ${bar}></i></span><b>${text?.[1] ?? a}</b></div>`
   }).join('')
   showPossession(upTo)
   shownTo = -1; showLines(upTo)

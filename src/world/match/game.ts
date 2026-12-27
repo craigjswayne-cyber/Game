@@ -103,6 +103,8 @@ export function storeRunner(api: MatchStore): Runner {
       for (let guard = 0; guard < 8 && ctx.seg < 3 && !ctx.injWait?.length; guard++) {
         if (ctx.awaiting) st().startSecondHalf()
         st().skipToBreak()
+        // skipped ticks are counted too, or the stats would stay where Skip left them
+        snap()
       }
       ver++
     },
