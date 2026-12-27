@@ -8,6 +8,7 @@ import { tIn } from '../i18n'
 import { clamp } from '../rng'
 import { clutchKick } from '../habits'
 import { teamShort } from './selection'
+import { confKick } from '../confidence'
 import { describeRestart } from './commentary'
 import { incRng } from './day'
 import { goalKicker } from './field'
@@ -38,14 +39,14 @@ import { type LiveCtx, clockOnly, pushLine } from './live'
  * Measured after: 72% of the world's tries converted, against 83% before and
  * about 73% in the professional club game.
  */
-export function kickChance(_state: GameState, kicker: Player | null, base: number, div: number, goalPenalty: number, side: SideCtx): number {
+export function kickChance(state: GameState, kicker: Player | null, base: number, div: number, goalPenalty: number, side: SideCtx): number {
   if (!kicker) return 0.5 - goalPenalty + side.goalBonus
   const skill = base + kicker.a.goa / div
   const formF = (kicker.form - 6) * 0.012      // ±5% across the form range
   const confF = (kicker.morale - 6.5) * 0.008  // nerves show from the tee
   const traitB = kicker.trait === 'Siege Gun' ? 0.03 : 0
   const floor = kicker.trait === 'Metronome' ? 0.45 : 0.38
-  return clamp(skill + formF + confF - goalPenalty + side.goalBonus + traitB, floor, 0.90)
+  return clamp(skill + formF + confF - goalPenalty + side.goalBonus + traitB + confKick(state, kicker), floor, 0.90)
 }
 
 /** Count a kick at goal on the side, and log it against the commentary. */

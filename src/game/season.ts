@@ -1,3 +1,4 @@
+import { confWeek } from './confidence'
 import { moralePreseason, moraleWeek } from './moraledrift'
 import { freeAgentPoolWeek } from './fapool'
 import { testNoise } from './natnoise'
@@ -2586,6 +2587,7 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   }
   // morale finds its level (moraledrift.ts, release2 moraleDrift)
   moraleWeek(state)
+  confWeek(state)
   // advance
   if (state.week >= SEASON_WEEKS) {
     // the summer cap audit happens on the old season's wage bill, before the

@@ -19,6 +19,7 @@
 // desk lives in is the world as it was.
 import type { GameState, Player } from './model'
 import { clamp, hashString } from './rng'
+import { natCalled, natLeft, natOmitted } from './confidence'
 import { closeNatTenure } from './model'
 import { tIn } from './i18n'
 import { natRankOrder } from './natrank'
@@ -151,6 +152,14 @@ export function announceSquad(state: GameState, eligibleTop: Player[]): NatWin['
   const bigOut = omitted.some(id => caps(state.players[id]) >= 30)
   const tone: 'bold' | 'experience' | 'shock' | 'settled' =
     debuts.length >= 5 ? 'bold' : bigOut ? 'shock' : recalls.length >= 3 ? 'experience' : 'settled'
+  // confidence (2.0.3): now the sheet is public. Everybody left out who was
+  // in the last squad, or was named here as a surprise omission, feels it
+  if (w.nat !== 'LIO') {
+    const named = new Set(squad)
+    natOmitted(state, w.nat, named, q => couldPick(q.id))
+    for (const id of omitted) { const p = state.players[id]; if (p) natLeft(state, p) }
+    for (const id of squad) { const p = state.players[id]; if (p) natCalled(state, p) }
+  }
   w.announced = true
   w.reveal = { debuts, recalls, omitted, tone, seen: false }
   const v = { nat: nationNameIn('en', w.nat), nat_n: w.nat, n: squad.length, debuts: debuts.length, recalls: recalls.length, omitted: omitted.length, tone_k: `natwin.tone_${tone}` }

@@ -9,6 +9,7 @@ import { NAT_DEPTH, NAT_SQUAD_FLOOR, NAT_SQUAD_SIZE, squadSizeOf, homeBased, clu
 import { isMyClub } from '../model'
 import { clamp, hashString, mulberry32, type Rng } from '../rng'
 import { tIn } from '../i18n'
+import { natCalled, natOmitted } from '../confidence'
 import { natStrength } from '../natrank'
 import { openNatWindow, reviewNatWindow } from '../natwin'
 import { natFormReport } from '../natform'
@@ -323,6 +324,12 @@ export function callUps(state: GameState, w: Window, _rng: Rng): void {
         if (old && !staying.has(id)) old.natSquad = false
       }
       state.natSquads[nat] = travelling.map(p => p.id)
+      // confidence (2.0.3): the last squad's men left at home feel it, the
+      // men named are lifted. Not the Isles party: nobody expects that call
+      if (nat !== 'LIO') {
+        natOmitted(state, nat, staying, q => !!q.clubId && !q.onLoan && homeBased(state, q, nat))
+        for (const p of travelling) natCalled(state, p)
+      }
       for (const p of travelling) {
         p.natSquad = true
         p.morale = clamp(p.morale + 0.5, 1, 10) // the proudest phone call in rugby
