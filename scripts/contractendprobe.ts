@@ -3,7 +3,7 @@
  *
  * Social feedback: "maybe make players more affordable". Owner: "Will they not
  * damage the game and lose the challenge aspect?" transferRules.askingPrice now
- * takes a quarter off the fee for a man in the final year of his contract (CONTRACT_END_F),
+ * takes a discount off the fee for a man in the final year of his contract (CONTRACT_END_F),
  * for every buyer. This probe holds the two things that could go wrong:
  *
  *   THE WORLD  AI clubs buy at the same prices. Over several seasons the
