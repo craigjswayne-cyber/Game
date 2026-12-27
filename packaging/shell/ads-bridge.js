@@ -173,9 +173,15 @@
   // The page may not have a document element yet: this script runs before the
   // game and, injected by a test, before the page itself, so every DOM touch
   // is deferred to the moment there is a DOM to touch.
+  // A GAP ABOVE THE BANNER (2.0.3). AdMob's policy is that a banner never
+  // sits on or against anything tappable, and the plugin reports the banner's
+  // own height only. So the room asked of the page is that height plus a gap.
+  // The banner itself stands above the home indicator or navigation bar, which
+  // is why everything that reads --ad-inset adds the safe area to it.
+  var AD_GAP = 8
   function setInset(px) {
     var root = document.documentElement
-    if (root) root.style.setProperty('--ad-inset', (px > 0 ? px : 0) + 'px')
+    if (root) root.style.setProperty('--ad-inset', (px > 0 ? px + AD_GAP : 0) + 'px')
   }
   function whenDom(fn) {
     if (document.documentElement && document.body) fn()

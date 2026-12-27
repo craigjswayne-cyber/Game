@@ -18,7 +18,15 @@
 html, body, #root { height: 100%; }
 body { background: #1a201e; color: var(--text); font-family: var(--body); overflow: hidden; -webkit-font-smoothing: antialiased; }
 
-.match { position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr auto auto 50px; overflow: hidden; }
+.match { position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr auto auto var(--ad-row); overflow: hidden;
+  /* THE ADVERT'S ROOM (2.0.3, owner: "Advert sitting over the play button"). The
+     native banner stands ON TOP of the web view, above the home indicator, and
+     is taller than 50 px on most phones; the old fixed 50 px at the very foot
+     left it lying across the dock. The row is now the safe area plus the room
+     the bridge asks for (--ad-inset: banner and gap), never less than a banner's
+     usual 50 and gap, so the controls do not move when the advert arrives. */
+  --ad-row: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + max(58px, var(--ad-inset, 0px) / var(--zoom, 1)));
+  --ad-foot: var(--ad-row); }
 .sky { position: absolute; inset: 0; transition: background 1.2s ease; }
 .world { position: absolute; inset: 0; }
 .world canvas { width: 100%; height: 100%; display: block; }
@@ -320,7 +328,7 @@ html.still .line, html.still .card, html.still .sb-needle, html.still .sb-terr {
 /* ON ITS SIDE: html.wide, set by main.ts when the phone itself is turned, not
    whenever the page is briefly wider than tall (a keyboard, the viewer's bars) */
 :where(html.wide) .match { --side: clamp(292px, 35vw, 340px);
-    grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: auto minmax(0, 1fr) 50px; }
+    grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: auto minmax(0, 1fr) var(--ad-row); }
 :where(html.wide) .scorebug { grid-column: 1; grid-row: 1; justify-self: start; width: min(360px, calc(100% - 24px));
     margin: max(8px, env(safe-area-inset-top)) 0 0 max(12px, env(safe-area-inset-left)); padding: 7px 12px 8px; }
 :where(html.wide) .sb-team { font-size: 1rem; gap: 6px; }
@@ -515,11 +523,12 @@ html.still .story > .notice { animation: none; }
    the foot of the pitch, the controls float at the bottom right, and the stats
    come up over the middle at a stoppage. The squad is a pop-up from the left
    (touchline.ts place). */
-:where(html.wide) .match { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 50px; }
+:where(html.wide) .match { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) var(--ad-row); }
 :where(html.wide) .scorebug { position: relative; z-index: 5; width: min(320px, 34%); }
 :where(html.wide) .side { grid-column: 1; grid-row: 1 / 3; position: relative; z-index: 4; display: block; padding: 0; pointer-events: none; }
 :where(html.wide) .side > * { pointer-events: auto; }
 :where(html.wide) .feed { position: absolute; left: 50%; bottom: 10px; transform: translateX(-60%); width: min(520px, 46%); height: auto; margin: 0; }
+:where(html.wide) .feed { bottom: calc(var(--ad-foot) + 10px); }
 :where(html.wide) .feed > .card { min-height: 0; border-radius: 14px; padding: 10px 16px; box-shadow: 0 6px 22px rgba(0, 0, 0, .35); }
 :where(html.wide) .controls { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: 8px; margin: 0; }
 :where(html.wide) .story { position: absolute; left: 50%; top: 50%; width: min(440px, 46%); max-height: 76%; margin: 0; transform: translate(-50%, -46%); }
@@ -535,7 +544,7 @@ html.still .story > .notice { animation: none; }
 /* the big moment's caption (a try, a card, a kick at goal: crest, word, who and
    when) comes up where the commentary is, along the foot of the pitch, and the
    commentary steps aside for it (Craig, 21 Dec: "Copy the commentary on this") */
-:where(html.wide) .moment { top: auto; bottom: 10px; left: 50%; right: auto; width: min(560px, 50%); transform: translateX(-60%); }
+:where(html.wide) .moment { top: auto; bottom: calc(var(--ad-foot) + 10px); left: 50%; right: auto; width: min(560px, 50%); transform: translateX(-60%); }
 :where(html.wide) .moment > * { width: 100%; max-width: none; }
 :where(html.wide) .match:has(.moment > *) .feed { opacity: 0; }
 :where(html.wide) .sting { background: rgba(247, 248, 246, .97); border-color: rgba(0, 0, 0, .08); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }

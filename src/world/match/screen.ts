@@ -841,6 +841,8 @@ if (document.fonts) {
 // coming back from another app (some phones report the turn before the new size)
 {
   const ro = new ResizeObserver(fitSoon); ro.observe(host); ro.observe($('.controls')); ro.observe($('.scorebug'))
+  // the advert's row grows when the banner arrives: the pitch is framed again
+  const adRow = root.querySelector('.ad'); if (adRow) ro.observe(adRow)
   undo.push(() => ro.disconnect())
   on(window, 'resize', fitSoon)
   if (visualViewport) on(visualViewport, 'resize', fitSoon)
