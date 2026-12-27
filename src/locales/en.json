@@ -11253,5 +11253,19 @@
   "loanShort": "Out on loan, but too late in the season to add to his summer growth.",
   "academy": "Academy player. Senior starts don't count yet: the gym, paddock and Centre of Excellence set his pace.",
   "acadLast": "Last academy year. Give him a professional contract before the summer or he leaves."
+ },
+ "bulk": {
+  "open": "Renew expiring contracts ({n})",
+  "title": "Renew contracts",
+  "sub": "Tick who you want, set the terms and offer them together.",
+  "allLength": "Length for all ticked",
+  "now": "Now {now} · asks {asks}",
+  "length": "Contract length",
+  "wage": "Weekly wage offer",
+  "room": "Wage room after",
+  "adds": "Adds {amount}",
+  "over": "Over the wage budget by {amount}. Lower an offer or untick someone.",
+  "offer": "Offer terms ({n})",
+  "close": "Close"
  }
 }

@@ -11324,5 +11324,19 @@
   "loanShort": "In prestito, ma troppo tardi in stagione per incidere sulla crescita estiva.",
   "academy": "Giocatore del vivaio. Le presenze in prima squadra non contano ancora: palestra, campo di allenamento e centro d'eccellenza dettano il ritmo.",
   "acadLast": "Ultimo anno nel vivaio. Fagli firmare un contratto da professionista prima dell'estate o se ne va."
+ },
+ "bulk": {
+  "open": "Rinnova i contratti in scadenza ({n})",
+  "title": "Rinnova i contratti",
+  "sub": "Spunta chi vuoi, fissa le condizioni e proponile insieme.",
+  "allLength": "Durata per gli spuntati",
+  "now": "Ora {now} · chiede {asks}",
+  "length": "Durata del contratto",
+  "wage": "Stipendio settimanale offerto",
+  "room": "Margine stipendi residuo",
+  "adds": "Aggiunge {amount}",
+  "over": "Sfori il budget stipendi di {amount}. Abbassa un'offerta o togli una spunta.",
+  "offer": "Proponi le condizioni ({n})",
+  "close": "Chiudi"
  }
 }

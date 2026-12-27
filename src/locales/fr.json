@@ -11508,5 +11508,19 @@
     "loanShort": "Prêté, mais trop tard dans la saison pour ajouter à sa progression estivale.",
     "academy": "Joueur de l'académie. Les titularisations en senior ne comptent pas encore. La salle, le terrain d'entraînement et le centre d'excellence donnent le rythme.",
     "acadLast": "Dernière année à l'académie. Faites-lui signer un contrat professionnel avant l'été, sinon il part."
+  },
+  "bulk": {
+    "open": "Prolonger les contrats en fin ({n})",
+    "title": "Prolonger des contrats",
+    "sub": "Cochez qui vous voulez, fixez les conditions et proposez-les en une fois.",
+    "allLength": "Durée pour les cochés",
+    "now": "Actuel {now} · demande {asks}",
+    "length": "Durée du contrat",
+    "wage": "Salaire hebdomadaire proposé",
+    "room": "Marge salariale restante",
+    "adds": "Ajoute {amount}",
+    "over": "Budget salarial dépassé de {amount}. Baissez une offre ou décochez un nom.",
+    "offer": "Proposer ({n})",
+    "close": "Fermer"
   }
 }

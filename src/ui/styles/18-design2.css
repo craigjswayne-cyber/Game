@@ -260,3 +260,28 @@ html.slim .wknd-row .side.right { flex-direction: column-reverse; }
 .dev-target .meta + .meta { margin-top: 3px; }
 .dev-target .meta.dt-good { color: var(--text-positive); }
 .dev-target .meta.dt-warn { color: var(--text-negative); }
+
+/* renewing several at once (2.0.3, screens/BulkRenew.tsx): the list scrolls,
+   the wage room and the button stay in sight */
+.modal.bulk-sheet { display: flex; flex-direction: column; overflow: hidden; }
+.bulk-sheet .bulk-all { display: flex; align-items: center; gap: 6px; padding: 4px 14px 8px; font-size: 0.8125rem; }
+.bulk-sheet .bulk-all > span { flex: 1; min-width: 0; color: var(--text-muted); }
+.bulk-sheet .bulk-all .btn { flex: none; width: auto; min-height: 36px; padding: 0 10px; }
+.bulk-sheet .bulk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid var(--border); }
+.bulk-row { padding: 6px 14px; border-bottom: 1px solid var(--border); }
+.bulk-who { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.bulk-who input { width: 20px; height: 20px; flex: none; }
+.bulk-who > span:last-child { min-width: 0; display: flex; flex-direction: column; }
+.bulk-who small { color: var(--text-muted); font-size: 0.75rem; }
+.bulk-terms { display: flex; gap: 8px; padding: 4px 0 2px 30px; }
+.bulk-terms .inline-input { flex: 1; min-width: 0; margin: 0; }
+.bulk-said { color: var(--text-negative); padding-left: 30px; white-space: normal; }
+.bulk-said.ok { color: var(--text-positive); }
+.bulk-foot { flex: none; padding: 8px 14px 4px; border-top: 1px solid var(--border-strong); }
+.bulk-room { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.bulk-room > span { font-size: 0.8125rem; color: var(--text-muted); }
+.bulk-room > b { font-size: 1.125rem; color: var(--text-positive); }
+.bulk-room.bad > b, .bulk-warn { color: var(--text-negative); }
+.bulk-room > small { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); }
+.bulk-foot .btn-row { margin: 8px 0 0; }
+.bulk-open { margin: 8px 14px 0; width: calc(100% - 28px); }

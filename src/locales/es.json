@@ -11248,5 +11248,19 @@
   "loanShort": "Cedido, pero demasiado tarde para que sume en su mejora de verano.",
   "academy": "Jugador de la academia. Las titularidades sénior aún no cuentan: el gimnasio, el campo de entrenamiento y el centro de excelencia marcan su ritmo.",
   "acadLast": "Último año en la academia. Dale un contrato profesional antes del verano o se irá."
+ },
+ "bulk": {
+  "open": "Renovar contratos que acaban ({n})",
+  "title": "Renovar contratos",
+  "sub": "Marca a quien quieras, fija las condiciones y ofrécelas a la vez.",
+  "allLength": "Duración para los marcados",
+  "now": "Ahora {now} · pide {asks}",
+  "length": "Duración del contrato",
+  "wage": "Sueldo semanal ofrecido",
+  "room": "Margen salarial restante",
+  "adds": "Suma {amount}",
+  "over": "Te pasas del presupuesto salarial en {amount}. Baja una oferta o desmarca a alguien.",
+  "offer": "Ofrecer condiciones ({n})",
+  "close": "Cerrar"
  }
 }

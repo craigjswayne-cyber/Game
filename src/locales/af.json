@@ -11297,5 +11297,19 @@
   "loanShort": "Op leen, maar te laat in die seisoen om by sy somergroei te voeg.",
   "academy": "Akademiespeler. Senior beginbeurte tel nog nie: die gim, oefenveld en Sentrum van Uitnemendheid bepaal sy pas.",
   "acadLast": "Laaste akademiejaar. Gee hom voor die somer 'n professionele kontrak, anders vertrek hy."
+ },
+ "bulk": {
+  "open": "Hernu verstrykende kontrakte ({n})",
+  "title": "Hernu kontrakte",
+  "sub": "Merk wie jy wil hê, stel die voorwaardes en bied hulle saam aan.",
+  "allLength": "Termyn vir almal gemerk",
+  "now": "Nou {now} · vra {asks}",
+  "length": "Kontraktermyn",
+  "wage": "Weeklikse loonaanbod",
+  "room": "Loonruimte daarna",
+  "adds": "Voeg {amount} by",
+  "over": "{amount} oor die loonbegroting. Verlaag 'n aanbod of ontmerk iemand.",
+  "offer": "Bied voorwaardes aan ({n})",
+  "close": "Sluit"
  }
 }
