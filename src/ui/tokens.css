@@ -95,6 +95,8 @@
   --danger: #f27a71;
   --danger-fill: #ff9d8f;
   --danger-tint: #3a1f1d;
+  /* a good figure drawn on grass or the hero, the same in day and night */
+  --positive-fill: #4ed88c;
 
   /* informational - comparison screens, analyst notes, links. Info vs
      gold encodes player A vs player B so primary never encodes identity. */
@@ -899,6 +901,14 @@
   --m3d-sheet-go: #34c46e; --m3d-sheet-go-lit: #2f8f58; --m3d-sheet-go-deep: #1d5c39; --m3d-sheet-go-ink: #fff;
 }
 .app:not(.night) .m3d { --m3d-tone: var(--surface-1); }
+/* the touchline sheet stays the dark glass by day (touchline.css), and so does
+   the dock without a skin, so both keep the night inks; the day's dark ink on
+   them could not be read */
+.app:not(.night) .m3d {
+  --m3d-dark-text: #f0f4f2; --m3d-dark-text-2: #b3bdb9; --m3d-dark-line: rgba(240, 244, 242, .1);
+  --m3d-dark-action: #34c06f; --m3d-dark-value: #e9be68; --m3d-dark-danger: #f27a71;
+}
+.app:not(.night):not([class*="skin-"]) .m3d { --m3d-dock-ink: #f0f4f2; }
 .app[class*="skin-"] .m3d {
   --m3d-dock: color-mix(in srgb, var(--m3d-tone) 55%, transparent);
   --m3d-dock-solid: color-mix(in srgb, var(--m3d-tone) 92%, transparent);

@@ -26,7 +26,7 @@ import comm1921Css from './comm1921.css?inline'
 import type { GameState, Fixture } from '../../game/model'
 import type { LiveCtx } from '../../game/matchEngine'
 import type { HtTone } from '../../game/teamtalk'
-import { snapOf, type Runner, type Snap, type Stop } from './runner'
+import { snapOf, type Runner, type Snap, type Stop, menOf } from './runner'
 import type { TouchActions } from './touchline'
 import { mountMatchScreen, type MatchScreen } from './screen'
 import { feel } from '../../ui/audio'
@@ -70,7 +70,7 @@ export function shadowCss(css: string): string {
 export function storeRunner(api: MatchStore): Runner {
   const st = () => api.getState()
   const ctx = st().liveMatch!.ctx
-  const tkl: Snap[] = [{ ev: 0, h: 0, a: 0, ph: 0, pa: 0 }]
+  const tkl: Snap[] = [{ ev: 0, h: 0, a: 0, ph: 0, pa: 0, men: ctx.tick > 0 ? undefined : menOf(ctx) }]
   // a match already under way (switched to from the classic screen): the counts as
   // they stand, so the stats and the possession carry on rather than start at nothing
   if (ctx.tick > 0) tkl.push({ ...snapOf(ctx), ev: Math.max(0, ctx.events.length - 1) })
@@ -170,6 +170,12 @@ export function mountGameMatch(o: GameMatchOpts): MatchScreen {
     // default skin resolves to the very values screen.css names.
     + ':host { --glass: var(--m3d-glass); --glass-line: var(--m3d-line); --text: var(--m3d-text); --text-2: var(--m3d-text-2);'
     + ' --green: var(--m3d-action); --gold: var(--m3d-value); --red: var(--m3d-danger); --blue: var(--m3d-info); }'
+    // by day the sheet, the dock, the moments and a wide screen's top bar are still dark:
+    // their inks stay the night's (tokens.css)
+    + '.tl, .moment, .flowbar, :host(.wide) .scorebug { --text: var(--m3d-dark-text, var(--m3d-text)); --text-2: var(--m3d-dark-text-2, var(--m3d-text-2));'
+    + ' --glass-line: var(--m3d-dark-line, var(--m3d-line)); --green: var(--m3d-dark-action, var(--m3d-action));'
+    + ' --gold: var(--m3d-dark-value, var(--m3d-value)); --red: var(--m3d-dark-danger, var(--m3d-danger)); color: var(--text); }'
+    + '.dock, .status { --text: var(--m3d-dock-ink, var(--m3d-text)); color: var(--text); }'
     + '.glass { -webkit-backdrop-filter: blur(var(--m3d-blur)) saturate(1.1); backdrop-filter: blur(var(--m3d-blur)) saturate(1.1); }'
     + '.dock { background: var(--m3d-dock); -webkit-backdrop-filter: blur(var(--m3d-blur)); backdrop-filter: blur(var(--m3d-blur)); }'
     + '.puck.play { background: radial-gradient(circle at 50% 38%, var(--m3d-play-lit) 0%, var(--m3d-play-deep) 75%); }'

@@ -339,6 +339,10 @@
   background: var(--surface-1);
   box-shadow: 0 4px 8px -7px rgba(0, 0, 0, .55);
 }
+/* too short to pin them: they scroll away and the table gets the screen */
+html.shortpage .sticky-controls { position: static; }
+html.shortpage .sticky-controls ~ .tblwrap .dtable th { top: 0; }
+
 
 /* a section's own action, on the section's own heading row */
 .section-title .sect-act { margin-left: auto; }

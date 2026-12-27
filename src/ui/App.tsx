@@ -423,6 +423,8 @@ function useTextScale(tablet: boolean, match = false) {
       const cl = document.documentElement.classList
       cl.toggle('slim', w < 330)
       cl.toggle('xslim', w < 300)
+      // and the height: large text on a small phone, where pinned controls fill the screen
+      cl.toggle('shortpage', window.innerHeight / z < 560)
     }
     f()
     window.addEventListener('resize', f)

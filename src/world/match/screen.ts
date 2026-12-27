@@ -58,7 +58,7 @@ import { flowHtml, FLOW_CSS } from './flow'
 import { createWalkout, previewIntl, pointsOf, type Walkout } from './walkout'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natcolours'
 import type { LiveCtx } from '../../game/matchEngine'
-import { snapAt, type Runner } from './runner'
+import { snapAt, toldCtx, type Runner } from './runner'
 import { createTouchline, type Touchline, type TouchActions } from './touchline'
 import { isHighlight } from '../../game/highlights'
 import { R2 } from '../../game/release2'
@@ -151,6 +151,8 @@ export interface MatchScreen {
   /** hold or release play (a sheet of the host's is open) */
   pause: (p: boolean) => void
   paused: () => boolean
+  /** the match as far as the story has told it (runner.ts toldCtx) */
+  told: () => LiveCtx | null
   /** stop every loop and listener and let the world go */
   dispose: () => void
 }
@@ -766,6 +768,9 @@ const fit = () => {
   fitNames()
   const sb = $('.scorebug').getBoundingClientRect()
   const top = Math.round(sb.bottom - box.top + 6)
+  // the boxes above are drawn pixels; a CSS length under a zoom is the page's own.
+  // Unscaled, large text pushed the low banner up over the team names
+  const match = $('.match'), z = match.offsetHeight > 0 ? match.getBoundingClientRect().height / match.offsetHeight : 1
   let band: [number, number, number, number]
   if (wide) {
     // THE WHOLE PITCH FROM ABOVE (2.0.0, Craig, 21 Dec 2026, tablet landscape: "Only
@@ -781,9 +786,10 @@ const fit = () => {
     // pitch (screen.css .feed), so the camera frames the whole pitch above its top edge
     const feedTop = $('.feed').getBoundingClientRect().top - box.top
     band = [top, Math.round(h - feedTop + 4), 0, 0]
-    $('.match').style.setProperty('--pitch-foot', `${Math.round(h - feedTop + 6)}px`)
+    // never so high that the banner (about 96 tall) climbs into the scorebug
+    match.style.setProperty('--pitch-foot', `${Math.round(Math.min((h - feedTop + 6) / z, (h - top) / z - 96))}px`)
   }
-  $('.match').style.setProperty('--pitch-top', `${Math.round(sb.bottom - box.top + 6)}px`)
+  match.style.setProperty('--pitch-top', `${Math.round(top / z)}px`)
   const key = `${w}x${h} ${wide} ${band.join(',')}`
   if (key === fitKey) return
   fitKey = key
@@ -1994,6 +2000,7 @@ if (o.probe) {
 return {
   pause: (p: boolean) => { held = p },
   paused: () => paused || held || !!touch?.busy(),
+  told: () => toldCtx(TKL, ctx, shownTo),
   dispose: () => {
     if (!alive) return
     alive = false
