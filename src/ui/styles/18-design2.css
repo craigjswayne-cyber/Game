@@ -251,3 +251,30 @@ html.slim .wknd-row .side.right { flex-direction: column-reverse; }
   main.content > .card > .btn.block, main.content > .card > .btn-row { margin-left: 0; margin-right: 0; width: 100%; }
   main.content > .card.fb-row > :is(h3, h4, b, .section-title) { padding-left: 0; margin-left: 0; }
 }
+
+/* ---- 2.0.3: the Store in gold, Become a Pro Manager, locked save slots ----
+   Gold is the Store's colour everywhere else (.store-card); the Pro row is the
+   action colour, filled, so the two are never mistaken for each other. */
+.more-sheet .submenu-item.is-store, .side-nav .side-item.is-store {
+  color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); border-radius: 10px;
+}
+.more-sheet .submenu-item.is-store { padding-left: 10px; padding-right: 10px; margin-top: 4px; }
+.more-sheet .submenu-item.is-store .mico, .side-nav .side-item.is-store .mico { color: var(--gold); }
+.more-sheet .submenu-item.more-pro, .side-nav .side-item.more-pro {
+  position: sticky; top: 0; z-index: 3; flex: none;
+  background: var(--primary); color: var(--on-primary); border: 0; border-radius: 10px; font-weight: 700;
+  /* covers the strip above it, where rows would otherwise show as they scroll by */
+  box-shadow: 0 -8px 0 var(--surface-1), 0 4px 0 var(--surface-1);
+}
+.more-sheet .submenu-item.more-pro { padding-left: 12px; padding-right: 12px; margin-top: 2px; }
+.more-sheet .submenu-item.more-pro .mico, .side-nav .side-item.more-pro .mico { color: var(--on-primary); }
+.speech-tile.slot-pro, .card.slot-pro {
+  background: color-mix(in srgb, var(--gold) 14%, var(--surface-1)); border: 1.5px solid var(--gold);
+}
+.speech-tile.slot-pro b, .speech-tile.slot-pro .d, .card.slot-pro h3, .card.slot-pro .meta { color: var(--gold); }
+.card.slot-pro-card { display: block; width: calc(100% - 28px); text-align: left; font: inherit; min-height: 56px; cursor: pointer; }
+.card.slot-pro-card h3 { font-size: 0.875rem; }
+.pro-slots { padding: 0 4px 4px; }
+.pro-slots h3 { font-size: 1.125rem; margin: 2px 14px 8px; color: var(--gold); }
+.pro-slots-line { margin: 0 14px 6px; }

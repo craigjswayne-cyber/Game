@@ -127,6 +127,18 @@ If storage cannot be written (private mode, full disk) the card does not open
 at all, because a device that cannot remember a card would show it on every
 visit.
 
+### Doors the player taps himself (2.0.3)
+
+Not prompts: nothing opens until it is tapped, and they sit outside the funnel.
+Both show only where `canBuy()` is true (a store, and Pro not owned).
+
+* **Become a Pro Manager**, pinned at the top of the More sheet (and the tablet
+  side nav). Opens the Store.
+* **Save slots B, C and D** in gold when the free career is taken (Save slots,
+  New career, International coach). A tap says Pro opens more slots and offers
+  the Store in the same sheet, so the wizard keeps its choices
+  (`ui/ProSlots.tsx`). A slot holding a career is never locked.
+
 ## 4. Purchase state
 
 | State | What the player sees | What is granted |

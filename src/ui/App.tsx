@@ -16,7 +16,7 @@ import { natSquadHold } from '../game/country'
 import { natFixtureThisWeek } from '../game/season'
 import { TOUR_WEEKS } from '../game/schedule'
 import { islesCoach } from '../game/isles'
-import { tillOpen } from '../game/monetise'
+import { canBuy, tillOpen } from '../game/monetise'
 import { IcoClipboard, IcoGlobe, IcoHome, IcoInbox, IcoMore } from './icons'
 import { Glyph } from './glyphs'
 import Menu from './screens/Menu'
@@ -1083,6 +1083,14 @@ export default function App() {
       {menu && (
         <Veil onClose={() => setMenu(null)} className="submenu-veil more-veil" boxClassName="submenu more-sheet" label={t('nav.more')}>
           <div className="more-grip" aria-hidden="true" />
+          {/* BECOME A PRO MANAGER, first and pinned while the list scrolls
+              (2.0.3). canBuy: gone once Pro is owned, and never on a build
+              with no purchase door */}
+          {canBuy() && (
+            <button className="submenu-item more-pro" data-become-pro onClick={() => { setMenu(null); go('supporter') }}>
+              <span className="mico"><Glyph name="star" /></span><span className="mlbl">{t('groups.becomePro')}</span>
+            </button>
+          )}
           {moreGroups.map(grp => (
             <section key={grp.id} className="more-group" data-group={grp.id}>
               <h2 className="more-head">{grp.title}</h2>
@@ -1093,7 +1101,7 @@ export default function App() {
                     <span className="mico">{it.ico}</span><span className="mlbl">{it.label}</span>
                   </a>
                 ) : (
-                  <button key={it.label} className="submenu-item"
+                  <button key={it.label} className={`submenu-item${it.screen === 'supporter' ? ' is-store' : ''}`}
                     onClick={() => { setMenu(null); if (it.action) it.action(); else go(it.screen) }}>
                     <span className="mico">{it.ico}</span><span className="mlbl">{it.label}</span>
                     {it.badge ? <span className="mbadge">{it.badge > 9 ? '9+' : it.badge}</span> : null}
@@ -1155,6 +1163,11 @@ function SideNav({ club, game, cur, menus, primary, groups, firstWeeks }: {
         <CrestT g={g} teamId={club.id} size={34} mr={0} />
         <span className="sb-txt"><b>{club.short}</b><span>{game.managerName}</span></span>
       </button>
+      {canBuy() && (
+        <button className="side-item more-pro" data-become-pro onClick={() => go('supporter')}>
+          <span className="mico"><Glyph name="star" /></span><span className="slbl">{t('groups.becomePro')}</span>
+        </button>
+      )}
       <div className="side-primary">{primary}</div>
       {groups.map(id => (
         <section key={id} className="side-group" data-group={id}>
@@ -1164,7 +1177,7 @@ function SideNav({ club, game, cur, menus, primary, groups, firstWeeks }: {
               <span className="mico">{it.ico}</span><span className="slbl">{it.label}</span>
             </a>
           ) : (
-            <button key={it.label} className={`side-item${on(it) ? ' on' : ''}`} aria-current={on(it) ? 'page' : undefined}
+            <button key={it.label} className={`side-item${on(it) ? ' on' : ''}${it.screen === 'supporter' ? ' is-store' : ''}`} aria-current={on(it) ? 'page' : undefined}
               onClick={() => { if (it.action) it.action(); else go(it.screen) }}>
               <span className="mico">{it.ico}</span><span className="slbl">{it.label}</span>
               {id === 'hub' && firstWeeks && FIRST_JOBS.has(it.screen) ? <span className="mstart">{t('groups.startHere')}</span> : null}

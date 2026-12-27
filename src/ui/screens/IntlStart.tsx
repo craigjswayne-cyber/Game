@@ -9,6 +9,7 @@ import { Flag } from '../flags'
 import { endingText } from '../purchase'
 import { OverwriteConfirm, SLOTS as SAVE_SLOTS, SavesUnread, slotName, useSaveList } from './Saves'
 import { cleanName, MANAGER_NAME_MAX, normaliseName } from '../nameCase'
+import { ProSlotSheet, slotLocked } from '../ProSlots'
 
 /**
  * ---- START AS AN INTERNATIONAL COACH (1.9.16, game/intlstart.ts) ----
@@ -41,6 +42,9 @@ export default function IntlStart() {
   // a used slot asks first, as New career does (2.0.2, C1-01)
   const [askOver, setAskOver] = useState(false)
   const [pickSlot, setPickSlot] = useState<string | null>(null)
+  // a locked slot was tapped (ProSlots.tsx); a purchase bumps tick, which unlocks them
+  const [proGate, setProGate] = useState(false)
+  useStore(s => s.tick)
 
   const nations = startNations(newGender)
   const usedSlots = new Set((saves ?? []).map(sv => sv.slot))
@@ -126,10 +130,13 @@ export default function IntlStart() {
             <div className="speech-grid" style={{ padding: 0 }}>
               {pickSlots.map(sl => {
                 const sv = saves.find(x => x.slot === sl)
+                const locked = slotLocked(sl, saves)
                 return (
-                  <button key={sl} className={`speech-tile${pickSlot === sl ? ' sel' : ''}`} disabled={!sv} onClick={() => setPickSlot(sl)}>
+                  <button key={sl} className={`speech-tile${pickSlot === sl ? ' sel' : ''}${locked ? ' slot-pro' : ''}`} disabled={!sv && !locked}
+                    data-locked={locked || undefined} onClick={() => locked ? setProGate(true) : setPickSlot(sl)}>
                     <b>{slotName(sl)}</b>
                     {sv && <span className="d">{sv.managerName} · {sv.club} · {seasonLabel(sv.season)}</span>}
+                    {locked && <span className="d">{t('store.removeAds')}</span>}
                   </button>
                 )
               })}
@@ -146,6 +153,7 @@ export default function IntlStart() {
           {busy ? t('till.asking') : t(owned ? 'intl.start' : 'intl.buyStart')}
         </button>
       </div>
+      {proGate && <ProSlotSheet onClose={() => setProGate(false)} />}
       {askOver && targetSlot && (() => {
         const meta = (saves ?? []).find(sv => sv.slot === targetSlot)
         return meta ? <OverwriteConfirm slot={targetSlot} meta={meta} onNo={() => setAskOver(false)} onYes={() => void go()} /> : null

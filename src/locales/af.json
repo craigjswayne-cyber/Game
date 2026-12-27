@@ -73,7 +73,13 @@
   "unemployed": "Werkloos",
   "wire": "Nuus"
  },
+ "slotPro": {
+  "line": "Word ’n Pro-bestuurder om meer stoorplekke oop te maak.",
+  "store": "Gaan na die Winkel",
+  "later": "Nie nou nie"
+ },
  "groups": {
+  "becomePro": "Word ’n Pro-bestuurder",
   "youAndGame": "Jy en die spel",
   "club": "Klub",
   "scouting": "Talentsoek",

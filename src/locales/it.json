@@ -76,7 +76,13 @@
   "offers_f": "Offerte per le tue giocatrici",
   "player_f": "Profilo giocatrice"
  },
+ "slotPro": {
+  "line": "Diventa Pro Manager per aprire altri slot di salvataggio.",
+  "store": "Vai al Negozio",
+  "later": "Non ora"
+ },
  "groups": {
+  "becomePro": "Diventa Pro Manager",
   "youAndGame": "Tu e il gioco",
   "club": "Club",
   "scouting": "Osservatori",

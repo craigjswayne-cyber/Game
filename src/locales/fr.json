@@ -76,7 +76,13 @@
     "offers_f": "Offres pour vos joueuses",
     "player_f": "Fiche de la joueuse"
   },
+  "slotPro": {
+    "line": "Devenez Pro Manager pour ouvrir plus d’emplacements de sauvegarde.",
+    "store": "Aller à la Boutique",
+    "later": "Pas maintenant"
+  },
   "groups": {
+    "becomePro": "Devenez Pro Manager",
     "youAndGame": "Vous et le jeu",
     "club": "Club",
     "scouting": "Recrutement",

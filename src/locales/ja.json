@@ -73,7 +73,13 @@
   "unemployed": "無所属",
   "wire": "ニュース"
  },
+ "slotPro": {
+  "line": "Pro Managerになると、使えるセーブスロットが増える。",
+  "store": "ストアへ",
+  "later": "今はやめる"
+ },
  "groups": {
+  "becomePro": "Pro Managerになる",
   "youAndGame": "監督とゲーム",
   "club": "クラブ",
   "scouting": "スカウト",

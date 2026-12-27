@@ -15,6 +15,7 @@ import { Glyph } from '../glyphs'
 import { SUPPORTER_SKU, buyOwnable, proChallengesOpen, saveSlotLimit } from '../../game/monetise'
 import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId } from '../../game/prochallenge'
 import { OverwriteConfirm, SLOTS as SAVE_SLOTS, SavesUnread, slotName, useSaveList } from './Saves'
+import { ProSlotSheet, slotLocked } from '../ProSlots'
 import { rowNav } from '../rowNav'
 import { setBackHandler } from '../backStack'
 import { acc } from '../accent'
@@ -92,6 +93,9 @@ export default function NewGame() {
   const activeSlot = useStore(s => s.saveSlot)
   const { saves, failed: savesFailed, refresh } = useSaveList()
   const [pickSlot, setPickSlot] = useState<string | null>(null)
+  // a locked slot was tapped (ProSlots.tsx); a purchase bumps tick, which unlocks them
+  const [proGate, setProGate] = useState(false)
+  useStore(s => s.tick)
   const usedSlots = new Set((saves ?? []).map(sv => sv.slot))
   // a new career that takes a used slot asks first, naming the career it
   // deletes (Craig, 12 Dec night, M3)
@@ -490,10 +494,13 @@ export default function NewGame() {
                 <div className="speech-grid" style={{ padding: 0 }}>
                   {pickSlots.map(sl => {
                     const sv = saves.find(x => x.slot === sl)
+                    const locked = slotLocked(sl, saves)
                     return (
-                      <button key={sl} className={`speech-tile${pickSlot === sl ? ' sel' : ''}`} disabled={!sv} onClick={() => setPickSlot(sl)}>
+                      <button key={sl} className={`speech-tile${pickSlot === sl ? ' sel' : ''}${locked ? ' slot-pro' : ''}`} disabled={!sv && !locked}
+                        data-locked={locked || undefined} onClick={() => locked ? setProGate(true) : setPickSlot(sl)}>
                         <b>{slotName(sl)}</b>
                         {sv && <span className="d">{sv.managerName} · {sv.club} · {seasonLabel(sv.season)}</span>}
+                        {locked && <span className="d">{t('store.removeAds')}</span>}
                       </button>
                     )
                   })}
@@ -540,6 +547,7 @@ export default function NewGame() {
           {step === 3 ? t('wizard.startCareer') : t('wizard.confirm')}
         </button>
       </div>
+      {proGate && <ProSlotSheet onClose={() => setProGate(false)} />}
       {askOver && targetSlot && (() => {
         const meta = (saves ?? []).find(sv => sv.slot === targetSlot)
         return meta ? <OverwriteConfirm slot={targetSlot} meta={meta} onNo={() => setAskOver(false)} onYes={next} /> : null

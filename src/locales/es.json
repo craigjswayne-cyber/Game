@@ -76,7 +76,13 @@
   "offers_f": "Ofertas por tus jugadoras",
   "player_f": "Perfil de la jugadora"
  },
+ "slotPro": {
+  "line": "Hazte Pro Manager para abrir más ranuras de guardado.",
+  "store": "Ir a la Tienda",
+  "later": "Ahora no"
+ },
  "groups": {
+  "becomePro": "Hazte Pro Manager",
   "youAndGame": "Tú y el juego",
   "club": "Club",
   "scouting": "Ojeo",

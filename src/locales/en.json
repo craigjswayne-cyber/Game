@@ -73,7 +73,13 @@
   "unemployed": "Unemployed",
   "wire": "News"
  },
+ "slotPro": {
+  "line": "Become a Pro Manager to open more save slots.",
+  "store": "Go to the Store",
+  "later": "Not now"
+ },
  "groups": {
+  "becomePro": "Become a Pro Manager",
   "youAndGame": "You and game",
   "club": "Club",
   "scouting": "Scouting",

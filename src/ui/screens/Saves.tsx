@@ -10,6 +10,7 @@ import { canShareNatively, shareSaveNatively } from '../../game/nativeshare'
 import { saveSlotLimit } from '../../game/monetise'
 import { acc } from '../accent'
 import { Veil } from '../Veil'
+import { ProSlotSheet, slotLocked } from '../ProSlots'
 
 export const SLOTS = ['slot1', 'slot2', 'slot3', 'slot4']
 /* keys, not words - t()d wherever a slot is named */
@@ -139,6 +140,8 @@ export default function Saves() {
   const game = useStore(s => s.game)!
   const saveSlot = useStore(s => s.saveSlot)
   const { setGame } = useStore.getState()
+  const [proGate, setProGate] = useState(false)
+  useStore(s => s.tick)
   const { saves: listed, failed, refresh } = useSaveList()
   const saves = listed ?? []
   const [msg, setMsg] = useState<string | null>(null)
@@ -327,13 +330,20 @@ export default function Saves() {
 
       <SectionTitle>{t('world.svSaveSlots')}</SectionTitle>
       {slotLimit < SLOTS.length && (
-        <div className="meta" style={{ margin: '0 0 8px' }}>{t('world.svFreeLimit')}</div>
+        <div className="meta" style={{ margin: '0 14px 8px' }}>{t('world.svFreeLimit')}</div>
       )}
       {failed && <SavesUnread onRetry={() => void refresh()} />}
       {/* nothing is offered over a slot until the list has been read */}
       {listed && SLOTS.map(slot => {
         const meta = saves.find(s => s.slot === slot)
         const isCurrent = slot === saveSlot
+        // the whole card is the button: an empty slot Pro Manager opens
+        if (!isCurrent && slotLocked(slot, saves)) return (
+          <button key={slot} type="button" className="card slot-pro slot-pro-card" data-locked onClick={() => setProGate(true)}>
+            <h3>{slotName(slot)}</h3>
+            <div className="meta">{t('store.removeAds')}</div>
+          </button>
+        )
         return (
           <div key={slot} className="card" style={isCurrent ? { ...acc('var(--club1)') } : undefined}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -411,6 +421,7 @@ export default function Saves() {
         </>
       )}
       <div className="spacer" />
+      {proGate && <ProSlotSheet onClose={() => setProGate(false)} />}
       {confirmDel && (() => {
         const meta = saves.find(sv => sv.slot === confirmDel)
         if (!meta) return null
