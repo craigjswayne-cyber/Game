@@ -65,7 +65,6 @@ import { R2 } from '../../game/release2'
 import { defMomentAt, siegeMomentAt } from '../../game/defmoments'
 import { defLineFor, siegeLineFor } from '../../ui/highlight/defline'
 import { refFor } from '../../game/match/referee'
-import { shortNamer } from '../../game/surname'
 import { isStoppage } from '../../game/stoppage'
 import { finalePace, FINALE_LINE, momentHold, skipStop, SKIP_CONFIRM_MS } from './finale'
 
@@ -534,39 +533,39 @@ function showDiscipline(upTo: number) {
   terr.hidden = fld == null
   if (fld != null) terr.style.left = `${Math.max(2, Math.min(98, fld))}%`
 }
-/** CARDS ON THE SCOREBOARD (1.9.20 parity, 1.9.17's sb-cards): who is in the bin and
- *  the minutes he has left, and who has been sent off, under his side's name. Read off
- *  the lines the story has told, so it never runs ahead of the commentary. */
-/** a short name for the scorebug: the surname, or initial and surname where two
- *  on the pitch share it (QA MIN-4: "Smith 10'" beside another Smith) */
-const pitchShort = shortNamer([
-  ...[...ctx.home.lineup, ...ctx.away.lineup].map(id => (id != null ? g.players[id]?.name ?? '' : '')),
-  ...events.map(e => (e.playerId != null ? g.players[e.playerId]?.name ?? e.playerName ?? '' : e.playerName ?? '')),
-])
+/** CARDS ON THE SCOREBOARD (1.9.20 parity, 1.9.17's sb-cards): one tiny card for
+ *  each man in the bin now or sent off. No name and no clock (owner, 2.0.3: the
+ *  words squeezed the team names to "B..."; "yellow cards should just be a tiny
+ *  yellow card"). Who and how long are in the commentary and the squad sheet. */
 function showCards(upTo: number) {
   const min = events[upTo]?.min ?? 0
   const over = upTo >= ftLine()
   const cards = (teamId: string) => {
-    const out: { id: number; who: string; red: boolean; left: number }[] = []
+    const out: { id: number; red: boolean }[] = []
     for (let k = 0; k <= upTo && k < events.length; k++) {
       const e = events[k]
       if (e.teamId !== teamId || e.playerId == null || (e.type !== 'YC' && e.type !== 'RC')) continue
-      const who = pitchShort(g.players[e.playerId]?.name ?? e.playerName ?? '')
       const i = out.findIndex(c => c.id === e.playerId)
       if (i >= 0) out.splice(i, 1)
-      if (e.type === 'RC') out.push({ id: e.playerId, who, red: true, left: 0 })
-      else if (!over && e.min + 10 > min) out.push({ id: e.playerId, who, red: false, left: e.min + 10 - min })
+      if (e.type === 'RC') out.push({ id: e.playerId, red: true })
+      else if (!over && e.min + 10 > min) out.push({ id: e.playerId, red: false })
     }
-    return out.map(c => `<span class="sb-card ${c.red ? 'rc' : 'yc'}" title="${tr(c.red ? 'matchday.sentOff' : 'matchday.inTheBin')}"><i role="img" aria-label="${tr(c.red ? 'matchday.sentOff' : 'matchday.inTheBin')}"></i>${c.who}${c.red ? '' : ` <b>${c.left}'</b>`}</span>`).join('')
+    return out.map(c => {
+      const what = tr(c.red ? 'matchday.sentOff' : 'matchday.inTheBin')
+      return `<span class="sb-card ${c.red ? 'rc' : 'yc'}" title="${what}"><i role="img" aria-label="${what}"></i></span>`
+    }).join('')
   }
   const h = cards(mfx.homeId), a = cards(mfx.awayId)
-  // in the clock's row, either side of it, so a card never makes the scorebug taller
+  // in the team's own row, so a card never makes the scorebug taller
   // (the camera's band is measured from it)
   const box = $('.sb-mid')
   if (box.dataset.k === h + '|' + a) return
   box.dataset.k = h + '|' + a
   $('.sb-cards.h').innerHTML = h
   $('.sb-cards.a').innerHTML = a
+  // the names are fitted to what the cards leave them
+  namesAt = -1
+  fitNames()
 }
 $('.sb-bar b').style.background = TC ? TC.home.fill : SC.home
 $('.sb-bar i').style.background = TC ? TC.away.fill : SC.away

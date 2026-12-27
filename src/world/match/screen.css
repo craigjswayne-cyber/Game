@@ -95,7 +95,7 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .sb-clock { display: flex; justify-content: center; gap: 8px; text-align: center; color: var(--text-2); font-family: var(--display); font-weight: 700; font-size: 1rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
 /* the clock's row, with a side's cards either side of it, under its name (1.9.20 sb-cards) */
 .sb-mid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
-.sb-cards { display: flex; gap: 8px; min-width: 0; overflow: hidden; margin-top: 4px; }
+.sb-cards { display: flex; gap: 3px; min-width: 0; overflow: hidden; margin-top: 4px; }
 .sb-cards.a { justify-content: flex-end; }
 .sb-card { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font: 700 .75rem/1.2 var(--display); color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sb-card b { color: var(--text); font-weight: 700; }
