@@ -105,9 +105,9 @@ Version 2.0.3
 - Young players get development targets.
 - Renew expiring contracts together and search transfers by potential.
 - More match stats.
-- Fixes to the advert banner, team names and match screen.
+- Fixes to the advert banner, team names, large text and match screen.
 ```
-*(433)*
+*(445)*
 
 ### Tags
 
@@ -259,9 +259,9 @@ Version 2.0.3
 - Objectifs de progression pour les jeunes.
 - Prolongations groupées et recherche par potentiel.
 - Plus de statistiques de match.
-- Corrections : bannière publicitaire, noms d'équipe, écran de match.
+- Corrections : bannière publicitaire, noms d'équipe, grand texte, écran de match.
 ```
-*(470)*
+*(483)*
 
 ### Nom (30 max)
 
@@ -370,9 +370,9 @@ Versión 2.0.3
 - Objetivos de desarrollo para los jóvenes.
 - Renueva varios contratos a la vez y busca fichajes por potencial.
 - Más estadísticas de partido.
-- Arreglos en el anuncio, los nombres de equipo y la pantalla de partido.
+- Arreglos en el anuncio, los nombres de equipo, el texto grande y la pantalla de partido.
 ```
-*(471)*
+*(488)*
 
 ### Nombre (30 max)
 
@@ -481,9 +481,9 @@ Versione 2.0.3
 - Obiettivi di crescita per i giovani.
 - Rinnovi di più contratti insieme e ricerca per potenziale.
 - Più statistiche partita.
-- Correzioni a banner pubblicitario, nomi delle squadre e schermata partita.
+- Correzioni a banner pubblicitario, nomi delle squadre, testo grande e schermata partita.
 ```
-*(444)*
+*(458)*
 
 ### Nome (30 max)
 
@@ -592,9 +592,9 @@ PHASE: Rugby Managerは非公式の独立系ゲームです。いかなる選手
 - 若手に育成目標を追加。
 - 契約の一括更新と、ポテンシャルでの選手検索。
 - 試合スタッツを追加。
-- 広告バナー、チーム名、試合画面を修正。
+- 広告バナー、チーム名、大きな文字表示、試合画面を修正。
 ```
-*(178)*
+*(186)*
 
 ### 名前 (30 max)
 
@@ -705,9 +705,9 @@ Weergawe 2.0.3
 - Ontwikkelingsdoelwitte vir jong spelers.
 - Hernu verskeie kontrakte saam en soek volgens potensiaal.
 - Meer wedstrydstatistieke.
-- Regstellings aan die advertensiebalk, spanname en wedstrydskerm.
+- Regstellings aan die advertensiebalk, spanname, groot teks en wedstrydskerm.
 ```
-*(433)*
+*(445)*
 
 ---
 
@@ -717,15 +717,18 @@ Weergawe 2.0.3
 ones.** Two older tables used to sit here: a "No ads / nothing collected" one
 for the pre-advert build, and a v1.1.0 draft for rewarded ads only. Both were
 wrong for every build since adverts landed and are removed so nobody copies
-them. The source of truth is `docs/ADS-STEP-BY-STEP.md`, Step 7, and
-`docs/launch/STORE-DECLARATIONS.md`; this table repeats it.
+them. Updated 27 December 2026 from
+https://developers.google.com/admob/android/privacy/play-data-disclosure.
+The same answers are in `docs/ADS-STEP-BY-STEP.md`, Step 7.
 
 | Question | Answer |
 |---|---|
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | Yes |
 | Do you provide a way for users to request that their data is deleted? | Yes: the advertising identifier is reset or deleted in the phone's own settings; the app holds no account data. Link `https://phaserugbymanager.com/privacy.html#delete` |
-| Data types | **Device or other IDs** only: collected **and** shared, not ephemeral, users can choose (consent form, and Pro Manager removes all adverts), purpose Advertising or marketing |
+| Data types | **Approximate location** (from the IP address), **App interactions**, **Crash logs**, **Diagnostics**, **Device or other IDs**. For each: collected **and** shared, not ephemeral |
+| Required or optional | **Required** (our reading: Google allows "optional" only if every user, in every region, can opt in or out) |
+| Purposes (each type, collected and shared) | Advertising or marketing; Analytics; Fraud prevention, security and compliance |
 | Everything else | No |
 | Third-party SDKs | Google AdMob (`@capacitor-community/admob` 8.1.0) and Google's consent SDK, in the Android and iOS apps only |
 | Ads | **Contains ads**: a banner at the foot of most career screens, optional rewarded spots; Pro Manager removes all adverts |

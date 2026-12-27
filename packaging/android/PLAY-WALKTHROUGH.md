@@ -63,7 +63,7 @@ installs the purchase plugin, adds Play Billing to Gradle, sets the version
 Play will see, makes it portrait, installs the advert bridge and its ids
 (`packaging/shell/`), and copies the icons and splash in. It ends by
 printing the version code. **Read that number.** It must be higher than
-anything Play has accepted before (15). It comes from `version.json` in this
+anything Play has accepted before (88 for 2.0.3). It comes from `version.json` in this
 folder.
 
 ### 4. Open it
@@ -101,6 +101,9 @@ correct. Purchases are tested in Part 2.
 ---
 
 ## Part 2. Every release
+
+For 2.0.3 follow `docs/upload-tonight.md`: it builds from the branch
+`release/2.0.3-rc`, not `main`, and the version code is already set.
 
 ### 6. Version
 

@@ -1,8 +1,17 @@
 # 2.0.3 release notes (paste into Play Console and App Store Connect)
 
-- Make your substitution any time. It happens at the next stoppage.
-- Player confidence: form and selection now affect how your players turn up.
-- A social feed reacts to what happens at your club.
-- Renew several contracts at once.
-- More match stats, and a potential filter for transfers.
-- Fixes for adverts covering buttons, team names and large text.
+This is the English text. The other five languages are under "What's new" in
+`docs/store-listing.md`.
+
+```
+Eighty minutes. No excuses.
+
+Version 2.0.3
+- New: player confidence, driven by form, selection and call-ups.
+- New: a social feed in the press room.
+- Ask for a change in open play: the bench opens at once and it happens at the next stoppage.
+- Young players get development targets.
+- Renew expiring contracts together and search transfers by potential.
+- More match stats.
+- Fixes to the advert banner, team names, large text and match screen.
+```

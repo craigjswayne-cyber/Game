@@ -411,6 +411,10 @@ The answers people get wrong:
 
 ## Phase 4 — Send it to Apple
 
+For 2.0.3 follow `docs/upload-tonight.md`: it builds from the branch
+`release/2.0.3-rc`, not `main`. It also covers the two age rating questions
+Apple added in November 2026 (https://developer.apple.com/news/?id=yxkh08us).
+
 ### 17b. Refresh the content the app will ship
 
 **Do this every single time, before anything else in this phase.** The iOS

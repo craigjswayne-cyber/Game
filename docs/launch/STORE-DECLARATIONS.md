@@ -61,8 +61,7 @@ and test fixes. No new SDK, permission, data, advert placement or product.
 - [ ] **Advertising ID:** Yes, the app uses an advertising ID. Purpose:
       Advertising or marketing.
 - [ ] **Data safety:** use the table in `docs/ADS-STEP-BY-STEP.md`, Step 7
-      (Device or other IDs: collected and shared, for advertising, users can
-      choose). Ignore the older "No" table at the top of the Data safety
+      (five data types from AdMob, updated 27 December 2026). Ignore the older "No" table at the top of the Data safety
       section in `docs/store-listing.md`: it describes the build before adverts.
 - [ ] **Content rating (IARC):** answers as in `docs/store-listing.md`
       ("Play Content rating"). Digital purchases: **Yes**. Users can interact:

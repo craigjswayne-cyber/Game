@@ -237,13 +237,15 @@ them, and not before:
   | Does your app collect or share any of the required user data types? | Yes |
   | Is all of the user data collected by your app encrypted in transit? | Yes |
   | Do you provide a way for users to request that their data is deleted? | Yes, and the explanation is: the advertising identifier is reset or deleted in the phone's own settings; the app holds no account data |
-  | Data types → Device or other IDs → **Device or other IDs** | tick |
-  | Device or other IDs → Is this data collected, shared, or both? | Collected **and** Shared |
-  | Is this data processed ephemerally? | No |
-  | Is this data required, or can users choose? | Users can choose (the Remove all ads purchase and the consent form) |
-  | Why is this user data collected? | Advertising or marketing |
-  | Why is this user data shared? | Advertising or marketing |
-  | Everything else (location, personal info, financial, messages, photos, files, activity, browsing, contacts, calendar, health) | No, unchanged |
+  | Data types to tick | Location → **Approximate location**; App activity → **App interactions**; App info and performance → **Crash logs** and **Diagnostics**; **Device or other IDs** |
+  | For each: collected, shared, or both? | Collected **and** Shared |
+  | For each: processed ephemerally? | No |
+  | For each: required, or can users choose? | Required (our reading: Google allows "optional" only if every user, in every region, can opt in or out) |
+  | For each: why collected, and why shared? | Advertising or marketing; Analytics; Fraud prevention, security and compliance |
+  | Everything else | No |
+
+  Source, updated 27 December 2026:
+  https://developers.google.com/admob/android/privacy/play-data-disclosure
 
 * **Advertising ID** (a separate question under App content) → Yes, the app
   uses an advertising ID → purpose: Advertising or marketing.
