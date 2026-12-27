@@ -389,6 +389,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // the units have earned without moving the season's scoring
     const contest = resolveContest(side, opp, state.players, rng, side === home ? ctx.hfa : 1 / ctx.hfa)
     // the rugby this side plays in the tick, before what it comes to
+    // the stats sheet's metres: a count, never a draw (stats.ts)
+    if (contest) { side.carryM = (side.carryM ?? 0) + contest.metres; side.carryN = (side.carryN ?? 0) + 1 }
     describePlay(state, ctx, side, opp, contest)
     // THE CALLED MOVE (1.8.1, moves.ts): what this tick was launched from,
     // and the move called for it. Null for a side with no call there, which

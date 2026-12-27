@@ -1376,6 +1376,9 @@
     "dialSpreadDef": "défense étalée"
   },
   "matchday": {
+    "stMetres": "Mètres gagnés",
+    "stTurnovers": "Ballons récupérés",
+    "stPenalties": "Pénalités concédées",
     "penMarkEasy_f": "Un coup de pied qu'elle doit réussir.",
     "refLabel": "Arbitre",
     "warnPromise": "{player} s'est vu promettre une titularisation et ne figure pas dans le XV.",
@@ -1824,8 +1827,8 @@
     "yourRatings": "Les notes de vos joueurs",
     "yourTestXV": "Votre XV international",
     "yourXV": "Votre XV",
-    "stScrums": "Mêlées G-P",
-    "stLineouts": "Touches G-P",
+    "stScrums": "Mêlées gagnées",
+    "stLineouts": "Touches gagnées",
     "stTackles": "Plaquages",
     "bogeyRest_f": " : vous ne les avez jamais battus, et les joueuses le savent. Mettez-y fin aujourd'hui.",
     "crisisNote_f": "Crise : il n'y a pas quinze joueuses valides dans le groupe. L'adjoint bouchera les trous avec celles qui tiennent debout.",

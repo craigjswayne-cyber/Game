@@ -1373,6 +1373,9 @@
   "dialSpreadDef": "defensa abierta"
  },
  "matchday": {
+  "stMetres": "Metros ganados",
+  "stTurnovers": "Balones recuperados",
+  "stPenalties": "Golpes concedidos",
   "refLabel": "Árbitro",
   "warnPromise": "Prometiste la titularidad a {player} y no está en el XV.",
   "adviceCard": "{player} camina por la cuerda floja: una infracción más y es roja.",
@@ -1824,8 +1827,8 @@
   "yourRatings": "Las notas de tus jugadores",
   "yourTestXV": "Tu XV del Test",
   "yourXV": "Tu XV",
-  "stScrums": "Melés G-P",
-  "stLineouts": "Touches G-P",
+  "stScrums": "Melés ganadas",
+  "stLineouts": "Touches ganados",
   "stTackles": "Placajes",
   "clubSameDay": "TU CLUB, ESE MISMO SÁBADO",
   "assistantTakes": "{home} - {away} es la tarde de tu ayudante. Él elige el equipo y redacta el informe; lo tuyo es el Test.",

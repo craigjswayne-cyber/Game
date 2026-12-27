@@ -1336,6 +1336,9 @@
   "dialSpreadDef": "広めの防御"
  },
  "matchday": {
+  "stMetres": "獲得メートル",
+  "stTurnovers": "ターンオーバー獲得",
+  "stPenalties": "与えたペナルティ",
   "refLabel": "レフリー",
   "warnPromise": "{player}に先発を約束しているが、先発15人に入っていない。",
   "adviceCard": "{player}は綱渡り状態。あと1回の反則でレッドだ。",
@@ -1758,8 +1761,8 @@
   "yourRatings": "選手採点",
   "yourTestXV": "あなたの代表XV",
   "yourXV": "あなたのXV",
-  "stScrums": "スクラム 勝-敗",
-  "stLineouts": "ラインアウト 勝-敗",
+  "stScrums": "スクラム獲得",
+  "stLineouts": "ラインアウト獲得",
   "stTackles": "タックル",
   "clubSameDay": "同じ土曜、あなたのクラブは",
   "assistantTakes": "{home} 対 {away}はアシスタントに任せる午後だ。メンバー選びも報告書も彼の仕事。あなたの仕事はテストマッチだ。",

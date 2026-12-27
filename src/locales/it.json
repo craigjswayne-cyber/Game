@@ -1369,6 +1369,9 @@
   "dialSpreadDef": "difesa larga"
  },
  "matchday": {
+  "stMetres": "Metri guadagnati",
+  "stTurnovers": "Palloni recuperati",
+  "stPenalties": "Falli concessi",
   "refLabel": "Arbitro",
   "warnPromise": "A {player} è stata promessa una maglia da titolare, ma non è nel XV.",
   "adviceCard": "{player} cammina sul filo: un altro fallo ed è rosso.",
@@ -1818,8 +1821,8 @@
   "yourRatings": "I voti dei tuoi",
   "yourTestXV": "Il tuo XV del Test",
   "yourXV": "Il tuo XV",
-  "stScrums": "Mischie V-P",
-  "stLineouts": "Touche V-P",
+  "stScrums": "Mischie vinte",
+  "stLineouts": "Touche vinte",
   "stTackles": "Placcaggi",
   "clubSameDay": "IL TUO CLUB, LO STESSO SABATO",
   "assistantTakes": "{home} v {away} è il pomeriggio del tuo vice. Sceglie lui la squadra e firma il rapporto: a te tocca il Test.",

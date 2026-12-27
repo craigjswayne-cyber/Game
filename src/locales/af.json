@@ -1350,6 +1350,9 @@
   "dialSpreadDef": "gespreide verdediging"
  },
  "matchday": {
+  "stMetres": "Meters gewen",
+  "stTurnovers": "Omkere gewen",
+  "stPenalties": "Strafskoppe afgestaan",
   "penMarkEasy_f": "'n Skop wat sy behoort oor te sit.",
   "refLabel": "Skeidsregter",
   "warnPromise": "{player} is 'n beginplek belowe en is nie in die XV nie.",
@@ -1774,8 +1777,8 @@
   "yourRatings": "Jou spelerpunte",
   "yourTestXV": "Jou toets-XV",
   "yourXV": "Jou XV",
-  "stScrums": "Skrums W-V",
-  "stLineouts": "Lynstane W-V",
+  "stScrums": "Skrums gewen",
+  "stLineouts": "Lynstane gewen",
   "stTackles": "Duikslae",
   "clubSameDay": "JOU KLUB, DIESELFDE SATERDAG",
   "assistantTakes": "{home} vs {away} is jou assistent se middag. Hy kies die span en lewer sy verslag, en joune is die toets.",

@@ -27,6 +27,15 @@ function visitStats(shown: MatchEvent[], homeId: string, home: boolean): [number
 
 const perVisit = (p: number, v: number) => v ? Math.round((p / v) * 10) / 10 : 0
 
+/** A set piece as won/total on its own throw or feed. The bar is the rate, so
+ *  6 from 6 beats 7 from 10. */
+function setPiece(won: [number, number], lost: [number, number]) {
+  const tot: [number, number] = [won[0] + lost[0], won[1] + lost[1]]
+  const rate: [number, number] = [tot[0] ? won[0] / tot[0] : 0, tot[1] ? won[1] / tot[1] : 0]
+  const text: [string, string] = [`${won[0]}/${tot[0]}`, `${won[1]}/${tot[1]}`]
+  return { rate, text }
+}
+
 /**
  * THE SCORING ROWS READ THE TICKER, NOT THE ENGINE (1.8.0). The engine plays a
  * tick ahead of the lines on screen (and further when a highlight looks
@@ -86,6 +95,7 @@ export function LiveStats({ shown }: { shown: MatchEvent[] }) {
   const [hv, hp] = visitStats(shown, homeId, true), [av, ap] = visitStats(shown, homeId, false)
   const shownSt = shownStats(live, shown, homeId, st.goalKicks)
   const [gk0, gk1] = shownSt.kicks
+  const scr = setPiece(st.scrumsWon, st.scrumsLost), lo = setPiece(st.lineoutsWon, st.lineoutsLost)
   // a row: the label, the two numbers the bar splits, and how each side reads
   type Row = [string, [number, number], ((i: 0 | 1) => string)?]
   const pct = (v: [number, number]) => (i: 0 | 1) => `${v[i]}%`
@@ -97,9 +107,12 @@ export function LiveStats({ shown }: { shown: MatchEvent[] }) {
     [t('matchday.stPerVisit'), [perVisit(hp, hv), perVisit(ap, av)], i => (i ? perVisit(ap, av) : perVisit(hp, hv)).toFixed(1)],
     // the bar is the success rate, so 4 from 4 beats 5 from 9
     [t('matchday.stGoalKicks'), [gk0[1] ? gk0[0] / gk0[1] : 0, gk1[1] ? gk1[0] / gk1[1] : 0], i => `${(i ? gk1 : gk0)[0]}/${(i ? gk1 : gk0)[1]}`],
+    [t('matchday.stMetres'), st.metres],
     [t('matchday.stTackles'), st.tackles],
-    [t('matchday.stScrums'), st.scrumsWon],
-    [t('matchday.stLineouts'), st.lineoutsWon],
+    [t('matchday.stScrums'), scr.rate, i => scr.text[i]],
+    [t('matchday.stLineouts'), lo.rate, i => lo.text[i]],
+    [t('matchday.stTurnovers'), st.turnoversWon],
+    [t('matchday.stPenalties'), st.penaltiesConceded],
     [t('matchday.stCards'), shownSt.cards],
   ]
   return (
@@ -141,6 +154,7 @@ export function StatsPanel() {
   const [hv, hp] = visitStats(shown, homeId, true), [av, ap] = visitStats(shown, homeId, false)
   const shownSt = shownStats(live, shown, homeId, st.goalKicks)
   const [gk0, gk1] = shownSt.kicks
+  const scr = setPiece(st.scrumsWon, st.scrumsLost), lo = setPiece(st.lineoutsWon, st.lineoutsLost)
   const kits = kitColours(pageSpares(tokenColor), sideKit(game, homeId), sideKit(game, live.fixture.awayId))
   const colour = (id: string) => (id === homeId ? kits.home : kits.away)[0]
   // Each row carries a split bar in the two clubs' colours, and the bars fill
@@ -151,7 +165,7 @@ export function StatsPanel() {
     const share = v[0] + v[1] > 0 ? v[0] / (v[0] + v[1]) : 0.5
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '5px 0', borderBottom: '1px solid var(--border)', fontSize: '0.8125rem' }}>
-        <b style={{ width: 34, textAlign: 'right', fontFamily: 'var(--cond)', fontSize: '1rem' }}>{text ? text[0] : `${v[0]}${pct ? '%' : ''}`}</b>
+        <b style={{ width: 40, textAlign: 'right', fontFamily: 'var(--cond)', fontSize: '1rem' }}>{text ? text[0] : `${v[0]}${pct ? '%' : ''}`}</b>
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
           <span style={{ textAlign: 'center', color: 'var(--text-muted)', fontFamily: 'var(--cond)', textTransform: 'uppercase', letterSpacing: 1, fontSize: '0.75rem' }}>{label}</span>
           <span className="stat-bar" style={{ '--d': `${150 + n++ * 110}ms` } as CSSProperties}>
@@ -159,7 +173,7 @@ export function StatsPanel() {
             <i className="a" style={{ transform: `scaleX(${(1 - share).toFixed(3)})`, background: colour(live.fixture.awayId) }} />
           </span>
         </span>
-        <b style={{ width: 34, fontFamily: 'var(--cond)', fontSize: '1rem' }}>{text ? text[1] : `${v[1]}${pct ? '%' : ''}`}</b>
+        <b style={{ width: 40, fontFamily: 'var(--cond)', fontSize: '1rem' }}>{text ? text[1] : `${v[1]}${pct ? '%' : ''}`}</b>
       </div>
     )
   }
@@ -170,8 +184,11 @@ export function StatsPanel() {
       </h3>
       {row(t('matchday.stPossession'), st.possession, true)}
       {row(t('matchday.stTries'), shownSt.tries)}
-      {row(t('matchday.stScrums'), [st.scrumsWon[0], st.scrumsWon[1]])}
-      {row(t('matchday.stLineouts'), [st.lineoutsWon[0], st.lineoutsWon[1]])}
+      {row(t('matchday.stMetres'), st.metres)}
+      {row(t('matchday.stScrums'), scr.rate, false, scr.text)}
+      {row(t('matchday.stLineouts'), lo.rate, false, lo.text)}
+      {row(t('matchday.stTurnovers'), st.turnoversWon)}
+      {row(t('matchday.stPenalties'), st.penaltiesConceded)}
       {row(t('matchday.stTackles'), st.tackles)}
       {row(t('matchday.st22'), [hv, av])}
       {row(t('matchday.stPerVisit'), [perVisit(hp, hv), perVisit(ap, av)], false, [perVisit(hp, hv).toFixed(1), perVisit(ap, av).toFixed(1)])}

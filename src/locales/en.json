@@ -1352,6 +1352,9 @@
   "dialSpreadDef": "spread defence"
  },
  "matchday": {
+  "stMetres": "Metres gained",
+  "stTurnovers": "Turnovers won",
+  "stPenalties": "Penalties conceded",
   "penMarkEasy_f": "She'd expect to kick this.",
   "refLabel": "Referee",
   "warnPromise": "{player} was promised a start and is not in the XV.",
@@ -1776,8 +1779,8 @@
   "yourRatings": "Your player ratings",
   "yourTestXV": "Your Test XV",
   "yourXV": "Your XV",
-  "stScrums": "Scrums W-L",
-  "stLineouts": "Lineouts W-L",
+  "stScrums": "Scrums won",
+  "stLineouts": "Lineouts won",
   "stTackles": "Tackles",
   "clubSameDay": "YOUR CLUB, THE SAME SATURDAY",
   "assistantTakes": "{home} v {away} is your assistant's afternoon. He picks the side and files his report. Yours is the Test.",
