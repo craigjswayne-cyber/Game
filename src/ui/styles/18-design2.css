@@ -307,8 +307,8 @@ html.slim .wknd-row .side.right { flex-direction: column-reverse; }
 /* renewing several at once (2.0.3, screens/BulkRenew.tsx): the list scrolls,
    the wage room and the button stay in sight */
 .modal.bulk-sheet { display: flex; flex-direction: column; overflow: hidden; }
-.bulk-sheet .bulk-all { display: flex; align-items: center; gap: 6px; padding: 4px 14px 8px; font-size: 0.8125rem; }
-.bulk-sheet .bulk-all > span { flex: 1; min-width: 0; color: var(--text-muted); }
+.bulk-sheet .bulk-all { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 14px 8px; font-size: 0.8125rem; }
+.bulk-sheet .bulk-all > span { flex: 1 0 100%; min-width: 0; color: var(--text-muted); }
 .bulk-sheet .bulk-all .btn { flex: none; width: auto; min-height: 36px; padding: 0 10px; }
 .bulk-sheet .bulk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid var(--border); }
 .bulk-row { padding: 6px 14px; border-bottom: 1px solid var(--border); }
