@@ -313,12 +313,25 @@ try {
   const MANAGER = ['Manager Profile', 'Press Room', 'Manager Legacy', "The Manager's Handbook", 'Save / Load Game']
   const WORLD = ['Competitions', 'Job Centre', 'International Rugby', 'Team of the Week', 'Scouting Agency', 'Roll of Honour']
 
+  // A SACKING CAN LAND JUST AS A SWEEP STARTS (2.0.3): its veil covers every
+  // screen until it is answered and closed, as the main loop does
+  async function closeSacking() {
+    for (let c = 0; c < 4 && await page.locator('.sack-veil').count() > 0; c++) {
+      const said = page.locator('.sack-box .btn.ghost')
+      const n = await said.count()
+      if (n) await said.nth(sackAnswers++ % n).click({ timeout: 2000 }).catch(() => {})
+      else await page.click('.sack-box .btn.gold', { timeout: 2000 }).catch(() => {})
+      await page.waitForTimeout(200)
+    }
+  }
+
   async function sweepScreens(tag) {
     // A manager can be sacked, and this run's fifth season is where that first
     // happened: the board went, the fixtures stopped, and the rail swapped the
     // Hub button for a Jobs button - correctly, because there is no squad to
     // look at any more. The sweep did not know that and reported all ten Hub
     // screens as unreachable. Read the rail instead of assuming a club.
+    await closeSacking()
     const employed = await page.locator('.bottom-nav button[title="Team"]').count() > 0
     if (!employed) {
       console.log(`  .. ${tag}: out of work, sweeping the rail a sacked manager actually has`)
@@ -346,6 +359,7 @@ try {
             await page.locator('.celebrate-veil').click({ position: { x: 5, y: 5 }, timeout: 2000 }).catch(() => {})
             await page.waitForTimeout(150)
           }
+          await closeSacking()
           await page.click(`.bottom-nav button[title="${group}"]`, { timeout: 4000 })
           await page.waitForSelector('.submenu-item', { timeout: 4000 })
           const has = await page.locator(`.submenu-item >> text=${item}`).count()
