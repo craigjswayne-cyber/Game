@@ -391,6 +391,6 @@
 /* the bench, one man to a full-width row, tall enough to tap (owner, 2.0.3) */
 .sheet-row.bench { min-height: 46px; }
 .sheet-row .sh-q { color: var(--gold); font-weight: 700; }
-.sheet-queued { display: grid; gap: 4px; padding: 8px 10px; margin-bottom: 8px; border-radius: var(--radius, 12px); border: 1px solid var(--gold); }
+.sheet-queued { display: grid; gap: 4px; padding: 8px 10px; margin-bottom: 8px; border-radius: 12px; border: 1px solid var(--gold); }
 .sheet-queued > div:not(.fact-label) { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sheet-queued .btn { min-height: 44px; flex: none; }

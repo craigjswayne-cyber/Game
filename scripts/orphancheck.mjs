@@ -27,6 +27,7 @@ const SCRIPTS = join(ROOT, 'scripts')
 const TOOLS = new Set([
   // the 2.0.0 release audit's tools (16 to 18 Dec 2026): run by hand, never in CI
   'scripts/lib/r2sets.ts',          // sets of release2 switches the results checks turn off together
+  'scripts/lib/kickoff.mjs',          // shared walk to Kick off, imported by adoverlap and subsqueueprobe
   'scripts/qa-ui/arrows120.ts',     // table movement arrows on every league, from a 1.9.20 career
   'scripts/qa-ui/match.mjs',        // before-and-after shots of the 3D match fixes
   'scripts/qa-ui/o1reload.mjs',     // an imported 1.9.21 career reloaded mid-week

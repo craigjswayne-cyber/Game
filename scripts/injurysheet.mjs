@@ -127,7 +127,7 @@ const sheet = () => page.evaluate(() => {
   return {
     head: cols[1]?.querySelector('.fact-label')?.textContent ?? '',
     text: s.textContent ?? '',
-    bench: benchRows.map(r => ({ pos: r.querySelector('.sh-num')?.textContent, on: !r.disabled })),
+    bench: benchRows.map(r => ({ pos: r.querySelector('.sh-pos')?.textContent, on: !r.disabled })),
     armed: s.querySelector('.sheet-row.armed .sh-name')?.textContent ?? null,
     goldOn: !!gold && !gold.disabled,
     goldText: gold?.textContent ?? '',
