@@ -159,6 +159,8 @@ const start = med(ai(g).map(c => c.balance))
 const meanStart = ai(g).reduce((t, c) => t + c.balance, 0) / ai(g).length
 let peakRed = 0
 let listedPeak = 0
+let brokeMen = 0
+const withReason: string[] = []
 
 for (let s = 0; s < SEASONS; s++) {
   while (g.season === s) processWeekAndAdvance(g)
@@ -167,6 +169,14 @@ for (let s = 0; s < SEASONS; s++) {
   peakRed = Math.max(peakRed, red)
   const listed = Object.values(g.players).filter(p => p.transferListed && p.clubId && p.clubId !== g.userClubId).length
   listedPeak = Math.max(listedPeak, listed)
+  // every season end, not only the last: see the discount check below
+  const broke = clubs.filter(c => c.balance < 0)
+  brokeMen += broke.length
+  withReason.push(...broke.flatMap(c => c.players
+    .map(id => g.players[id])
+    .filter(p => !!p)
+    .slice(0, 3)
+    .map(p => sellerWillingness(g, p!).reasons.map(r => r.k).join(' | '))))
 }
 
 const clubs = ai(g)
@@ -225,17 +235,14 @@ ok(peakRed <= 70, `but the world is not insolvent (peak ${peakRed}/${clubs.lengt
 ok(listedPeak >= 3, `and clubs in trouble put men on the market (peak ${listedPeak})`)
 
 // AND THE DISCOUNT IS REACHABLE, which is the mechanism a manager actually feels.
+// Sampled at all ten season ends of the first world (2.0.3). It was read at the
+// last one alone, where that world can hold no broke club at all: it did with
+// every 2.0 switch off too, and "0 of 0 men" says nothing about the discount.
 {
-  const broke = clubs.filter(c => c.balance < 0)
   // the reasons are keys now, not sentences - the player profile renders them
   // through t(), so grepping the English would only work in one language
-  const withReason = broke.flatMap(c => c.players
-    .map(id => g.players[id])
-    .filter(p => !!p)
-    .slice(0, 3)
-    .map(p => sellerWillingness(g, p!).reasons.map(r => r.k).join(' | ')))
   const fires = withReason.filter(r => r.includes('player.sellInRed')).length
-  console.log(`  cash-strapped     ${fires} of ${withReason.length} sampled men carry the "in the red" reason`)
+  console.log(`  cash-strapped     ${fires} of ${withReason.length} sampled men carry the "in the red" reason (${brokeMen} broke club-seasons)`)
   ok(fires > 0, 'a club in the red really does come down on its asking price')
 }
 
