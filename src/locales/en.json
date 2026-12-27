@@ -2558,6 +2558,7 @@
   "FB": "Full-back"
  },
  "transfers": {
+  "colPot": "Pot.",
   "budget": "Budget",
   "wageRoom": "Wage room",
   "windowClosed": "Window closed · opens {date}",
@@ -10290,6 +10291,8 @@
   "perVisit": "Points per visit"
  },
  "search": {
+  "potHint": "Potential is for players 23 and under, read off the middle of your scouts' band. Unscouted players are left out.",
+  "potLabel": "Potential at least",
   "attrsLabel": "Attributes",
   "attrsHint": "A player must reach this on every attribute ticked.",
   "persLabel": "Personality",

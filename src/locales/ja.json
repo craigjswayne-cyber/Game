@@ -2494,6 +2494,7 @@
   "FB": "フルバック"
  },
  "transfers": {
+   "colPot": "潜在",
   "budget": "予算",
   "wageRoom": "給与枠の余裕",
   "windowClosed": "移籍期間外・{date}に開幕",
@@ -9817,6 +9818,8 @@
   "perVisit": "侵入1回あたりの得点"
  },
  "search": {
+   "potHint": "ポテンシャルは23歳以下が対象で、スカウトの予想幅の中央値で判定します。未調査の選手は表示されません。",
+   "potLabel": "最低ポテンシャル",
   "attrsLabel": "能力",
   "attrsHint": "チェックしたすべての能力でこの数値以上の選手を表示。",
   "persLabel": "性格",

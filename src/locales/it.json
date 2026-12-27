@@ -2602,6 +2602,7 @@
   "FB": "Estremo"
  },
  "transfers": {
+   "colPot": "Pot.",
   "budget": "Budget",
   "wageRoom": "Margine ingaggi",
   "windowClosed": "Mercato chiuso · apre {date}",
@@ -10296,6 +10297,8 @@
   "perVisit": "Punti per visita"
  },
  "search": {
+   "potHint": "Il potenziale vale per i giocatori fino a 23 anni, letto a metà della stima dei tuoi osservatori. Chi non è stato osservato resta fuori.",
+   "potLabel": "Potenziale minimo",
   "attrsLabel": "Attributi",
   "attrsHint": "Un giocatore deve raggiungere questo livello in ogni attributo selezionato.",
   "persLabel": "Personalità",

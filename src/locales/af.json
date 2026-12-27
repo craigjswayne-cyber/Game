@@ -2556,6 +2556,7 @@
   "FB": "Heelagter"
  },
  "transfers": {
+   "colPot": "Plaf.",
   "budget": "Begroting",
   "wageRoom": "Beskikbare salaris",
   "windowClosed": "Venster gesluit · gaan oop {date}",
@@ -10332,6 +10333,8 @@
   "perVisit": "Punte per besoek"
  },
  "search": {
+   "potHint": "Potensiaal geld vir spelers van 23 en jonger, gelees uit die middel van jou verkenners se skatting. Onverkende spelers val uit.",
+   "potLabel": "Minste potensiaal",
   "attrsLabel": "Eienskappe",
   "attrsHint": "'n Speler moet dit haal op elke eienskap wat gemerk is.",
   "persLabel": "Persoonlikheid",

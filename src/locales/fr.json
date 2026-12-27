@@ -2612,6 +2612,7 @@
     "FB": "Arrière"
   },
   "transfers": {
+    "colPot": "Plaf.",
     "budget": "Budget",
     "wageRoom": "Marge salariale",
     "windowClosed": "Mercato fermé · ouvre le {date}",
@@ -10466,6 +10467,8 @@
     "perVisit": "Points par incursion"
   },
   "search": {
+    "potHint": "Le potentiel concerne les joueurs de 23 ans et moins, lu au milieu de l'estimation de vos recruteurs. Les joueurs non observés sont écartés.",
+    "potLabel": "Potentiel minimum",
     "attrsLabel": "Attributs",
     "attrsHint": "Un joueur doit atteindre ce niveau sur chaque attribut coché.",
     "persLabel": "Personnalité",

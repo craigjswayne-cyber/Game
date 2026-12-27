@@ -166,6 +166,17 @@ export function paRange(state: GameState, p: Player): [number, number] | null {
   return [lo, clamp(Math.max(lo, c + m), 1, 99)]
 }
 
+/** POTENTIAL IS A YOUNG MAN'S FIGURE: shown, searched and sorted on only at
+ *  this age and under (his page has always drawn the line here). */
+export const POT_MAX_AGE = 23
+
+/** What a search may know of his potential: the scouts' band for a man of
+ *  POT_MAX_AGE or under, null when he is older or has not been read. It is
+ *  paRange and nothing else, so the true number is never on the list. */
+export function seenPotential(state: GameState, p: Player): [number, number] | null {
+  return p.age <= POT_MAX_AGE ? paRange(state, p) : null
+}
+
 /**
  * One number for "how high could he go", as far as the club knows: the middle
  * of the band, or with no band at all a generic projection from what can be
