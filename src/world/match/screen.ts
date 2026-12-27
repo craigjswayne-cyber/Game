@@ -779,6 +779,7 @@ const fit = () => {
     // pitch (screen.css .feed), so the camera frames the whole pitch above its top edge
     const feedTop = $('.feed').getBoundingClientRect().top - box.top
     band = [top, Math.round(h - feedTop + 4), 0, 0]
+    $('.match').style.setProperty('--pitch-foot', `${Math.round(h - feedTop + 6)}px`)
   }
   $('.match').style.setProperty('--pitch-top', `${Math.round(sb.bottom - box.top + 6)}px`)
   const key = `${w}x${h} ${wide} ${band.join(',')}`
@@ -1226,6 +1227,11 @@ function enterClip(i: number, from = clips[i].at) {
   const e = events[clips[i].at]
   // (the side with the ball: a held-up line is the defence's, the moment the attack's)
   const side = sideName(clips[i].spec.kind === 'heldup' || ((R2.defHighlights || R2.goalSiege) && clips[i].spec.kind === 'attack') ? sideIdOf(clips[i].spec.attackHome) : e?.teamId === mfx.homeId ? mfx.homeId : mfx.awayId)
+  // NEVER OVER THE END THAT IS BEING ATTACKED (owner, 2.0.3: "when a try or a key
+  // moment shows and the team are attacking up, you can't see what happens"). The
+  // upright camera sees x = 100 at the foot of the screen and x = 0 at the head, so
+  // a side going left is going up: its band, notice and tag go to the foot.
+  $('.match').classList.toggle('moment-low', !wideNow && !attacksRight(clips[i].spec))
   // every moment says what it is, so two kicks in a row never look like one kick twice;
   // a goal-line siege says so, with its count of phases (release2 goalSiege)
   const sgm = R2.goalSiege && (clips[i].spec.kind === 'attack' || clips[i].spec.kind === 'try') ? siegeMomentAt(events, clips[i].at, mfx.homeId) : null
