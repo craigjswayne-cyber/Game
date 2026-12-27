@@ -844,8 +844,13 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     // but it's full time"): no words, no badge, and the puck is put out
     const over = !!d.over?.()
     const puck = match.querySelector<HTMLButtonElement>('[data-act=squad]')
-    if (puck) puck.disabled = over
-    if (!mine || over) { if (subs) subs.textContent = ''; if (badge) badge.hidden = true; if (over) nudge.hidden = true; return }
+    // THE LAST FOUR MINUTES ARE PLAYED IN ONE: once the engine has blown the
+    // whistle no change can be taken, however far the story has to run, so the
+    // puck goes out as the classic screen's squad button does
+    const played = over || (ctx.seg === 3 && !ctx.injWait?.length)
+    if (puck) puck.disabled = played
+    if (played) nudge.hidden = true
+    if (!mine || over) { if (subs) subs.textContent = ''; if (badge) badge.hidden = true; return }
     if (badge) badge.hidden = false
     const queued = ctx.seg === 3 ? 0 : ctx.subQueue?.length ?? 0
     const left = Math.max(0, usableChanges(g, mine, ctx.subsUsed + queued))
