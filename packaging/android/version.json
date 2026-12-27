@@ -121,12 +121,13 @@
     "85 IS 2.0.0 (14 Dec 2026): the next store update after 1.9.21 (84). 1.9.22 does not ship on its own (owner, 14 Dec): its changes are in 2.0.0. 2.0.0 is 1.9.22 as it looks and plays, plus 2.0's 3D match and its rules (weather, wind, the day through the match, pitch inspections and rearranged games), the club's 3D grounds on Infrastructure, and fixes: a named warning before a save goes over another career, a seeded starting condition, the philosophy clash, the board minding the red rather than the float, free agents at £0 and Academy only without the signing step. Check the Console's highest accepted code is 84 before building.",
     "86 IS 2.0.1 (24 Dec 2026): 2.0.0 plus fixes from the break tests (sponsor deals after a job move, Back during a live match, delete-save confirm, damaged saves), screen fixes at large text, language corrections in six languages and corrected store and privacy wording. Assumes 85 was accepted in testing: check the Console before building.",
     "87 IS 2.0.2 (26 Dec 2026): international camp training load, new player help, a final warning before a sacking over results, academy cap warning, fixes to match laws, saves, purchases, screens and all six languages.",
+    "88 IS 2.0.3 (27 Dec 2026): substitutions at the next stoppage, player confidence, social feed, bulk renewals, match stats, advert and large text fixes.",
     "versionName comes from the root package.json.",
     "billingLibrary is the Play Billing Library version PhaseBilling.java is",
     "written against. Play refuses anything below 8.0.0 (learned 4 Sep 2026).",
     "reviewLibrary is the Play In-App Review library behind PhaseBilling.review() (1.9.3)."
   ],
-  "versionCode": 87,
+  "versionCode": 88,
   "billingLibrary": "8.0.0",
   "reviewLibrary": "2.0.2"
 }
