@@ -594,7 +594,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     if (m.mustDecide && !M.settled && !M.waitP) html += `<p class="tl-log warn">${esc(t('matchday.mustDecide'))}</p>`
     const fromBoard = stack.length > 0
     html += `<div class="tl-foot">${!fromBoard && !m.mustDecide && isClubMatch() ? `<button type="button" class="tl-pill" data-act="tactics">${esc(t('matchday.tacticsBtn'))}</button>` : ''}
-      <button type="button" class="tl-go" data-act="done"${M.settled ? '' : ' disabled'}>${esc(sq.made ? t('matchday.doneChanges', { n: sq.made }) : t(M.settled ? 'matchday.backToMatch' : 'matchday.nameFirst'))}</button></div>`
+      <button type="button" class="tl-go" data-act="done"${M.settled ? '' : ' disabled'}>${esc(sq.made > M.queued.length ? t('matchday.doneChanges', { n: sq.made - M.queued.length }) : t(M.settled ? 'matchday.backToMatch' : 'matchday.nameFirst'))}</button></div>`
     // the team on the left, the tactics on the right, on a tablet on its side (2.0.0)
     if (isWide() && !m.mustDecide) {
       const tac = tacticsHtml()

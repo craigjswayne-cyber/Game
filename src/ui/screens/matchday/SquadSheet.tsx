@@ -396,7 +396,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
           <button className="btn ghost" onClick={onTactics}>{t('matchday.tacticsBtn')}</button>
         )}
         <button className="btn gold" style={{ flex: 1.6 }} disabled={!settled} onClick={close}>
-          {made ? t('matchday.doneChanges', { n: made })
+          {made > queued.length ? t('matchday.doneChanges', { n: made - queued.length })
             : t(settled ? 'matchday.backToMatch' : 'matchday.nameFirst')}
         </button>
       </div>

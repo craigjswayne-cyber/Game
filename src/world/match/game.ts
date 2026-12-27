@@ -42,6 +42,7 @@ export interface MatchStore {
     skipToBreak: () => void
     teamTalk: (k: HtTone) => void
     halfTimeSub: (outId: number, inId: number) => string
+    cancelSub: (inId: number) => void
     injuryCover: (onId: number, inId: number) => string
     injuryPick: (hurtId: number, inId: number | null) => string
     swapPositions: (aId: number, bId: number) => string
