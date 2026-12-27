@@ -15,6 +15,10 @@
 // A tap at a dead ball may open the bench at once (that is the rule), so each
 // check reads the last line told before judging.
 //
+// 2.0.3: this is the rule with release2 subsQueued OFF. With it on (the build
+// default) the bench opens at once: scripts/subsqueueprobe.mjs. To run this one,
+// set subsQueued false in the step3 preset for the build.
+//
 // Run: VITE_RELEASE2=step3 npx vite build && node scripts/subsstopprobe.mjs
 //      (ORIGIN=http://localhost:PORT to use a server already up)
 import { chromium } from 'playwright-core'
