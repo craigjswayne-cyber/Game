@@ -427,12 +427,16 @@ button.chip::before, .preset-chip::before { content: ''; position: absolute; ins
    label is its own placeholder. */
 .filter-line > .filter-btn { flex: 1 1 0; min-width: 0; text-align: center; cursor: pointer; font-weight: 600; }
 .filter-line > .filter-btn.on { background: var(--primary-tint); border-color: var(--primary); color: var(--primary); }
-.filter-sheet { padding: 0 16px calc(var(--safe-area-inset-bottom) + 12px); }
+.filter-sheet { padding: 0 16px; }
+/* .modal's own foot padding (06-sheets) left a strip under the stuck buttons
+   where the filters showed through */
+.modal.filter-sheet { padding-bottom: 0; }
 .filter-sheet h3 { margin: 2px 0 10px; }
 .fs-grid .inline-input { margin: 0; width: 100%; min-width: 0; }
 .filter-sheet .btn-row {
-  margin: 12px 0 0; padding: 10px 0 2px;
-  /* Show stays in reach however tall the sheet gets */
+  margin: 12px 0 0; padding: 10px 0 calc(var(--safe-area-inset-bottom) + 14px);
+  /* the foot's room is the row's own, so no filter shows under the buttons.
+     Show stays in reach however tall the sheet gets */
   position: sticky; bottom: 0; background: var(--canvas);
 }
 @media (orientation: landscape) and (max-height: 560px) {

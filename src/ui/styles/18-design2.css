@@ -330,3 +330,11 @@ html.slim .wknd-row .side.right { flex-direction: column-reverse; }
 .bulk-room > small { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); }
 .bulk-foot .btn-row { margin: 8px 0 0; }
 .bulk-open { margin: 8px 14px 0; width: calc(100% - 28px); }
+/* with the keyboard up the fixed head and foot took the whole sheet and the
+   box being typed in was not on screen: short screens scroll it as one page */
+@media (max-height: 560px) {
+  .modal.bulk-sheet { display: block; overflow-y: auto;
+    max-height: calc(100vh - var(--safe-area-inset-top) - 8px);
+    max-height: calc(100dvh / var(--zoom, 1) - var(--safe-area-inset-top) - 8px); }
+  .bulk-sheet .bulk-list { overflow: visible; }
+}
