@@ -1,7 +1,7 @@
 // Live control: the whistles, the manager's talks, substitutions, shirts and
 // tactics changes mid-match. Split out of matchEngine.ts, which re-exports the
 // public parts.
-import type { GameState, Player } from '../model'
+import type { GameState, MatchEvent, Player } from '../model'
 import { trustFactor } from '../model'
 import { standing } from '../authority'
 import { R2 } from '../release2'
@@ -66,10 +66,21 @@ function flushAsk(state: GameState, ctx: LiveCtx): void {
 }
 
 export function stepTick(state: GameState, ctx: LiveCtx): 'play' | 'HT' | 'BRK' | 'FT' {
-  if (ctx.tick >= 20) return 'FT'
+  if (ctx.tick >= 20) { ctx.subQueue = []; return 'FT' }
   // nobody may play on while a man is down and unanswered: a caller that
   // steps on anyway (skip to the break, a harness) gets the assistant's pick
   for (const w of [...(ctx.injWait ?? [])]) coverInjury(state, ctx, w.hurtId, null)
+  // the changes he has waiting go in now, ahead of the block of play they
+  // join; their lines are told at its first scrum, penalty or lineout
+  const n0 = ctx.events.length
+  const waiting = flushSubQueue(state, ctx)
+  const r = playTick(state, ctx)
+  for (const w of waiting) tellAtSetPiece(ctx, n0, w)
+  if (ctx.tick >= 20) ctx.subQueue = []
+  return r
+}
+
+function playTick(state: GameState, ctx: LiveCtx): 'play' | 'HT' | 'BRK' | 'FT' {
   // play has resumed: the last substitution has now been played and cannot be
   // taken back (16B), and no whistle is waiting on anything
   ctx.lastSub = null
@@ -284,8 +295,102 @@ export function applyTeamTalk(state: GameState, ctx: LiveCtx, kind: HtTone): str
   return talkLine(state, ctx, kind, 'ht', roomVerdict(reads))
 }
 
-/** Substitution for the user's side (MAX_SUBS tactical subs), any time play is stopped. */
-export function makeSubstitution(state: GameState, ctx: LiveCtx, outId: number, inId: number): string {
+/**
+ * ---- A CHANGE CALLED FROM THE TOUCHLINE (2.0.3, release2 subsQueued) ----
+ *
+ * Owner: the bench opens as soon as it is asked for, but the change only
+ * happens at the next scrum, penalty or lineout. The pick waits on
+ * ctx.subQueue. If the ball is dead at one of those already (or at an
+ * interval, a kick at goal or a man down) it is made at once. Otherwise it
+ * goes in at the next step of the engine, the same moment a change made at a
+ * stoppage has always taken effect, and its line is told at that block's
+ * first set piece. A side whose manager queues nothing plays exactly as before.
+ */
+const SET_PIECE = /^comm\.(pen|off_|scrum|lineout|kickTouch)/
+export function isSetPiece(e: MatchEvent | undefined): boolean {
+  return !!e && (e.type === 'PEN' || e.fx === 'SCRUM' || e.fx === 'LINEOUT' || SET_PIECE.test(e.k ?? ''))
+}
+
+export const subsGoNow = (ctx: LiveCtx): boolean => {
+  const last = ctx.events[ctx.events.length - 1]
+  return ctx.tick === 0 || !!ctx.awaiting || !!ctx.decision || !!ctx.injWait?.length || last?.type === 'HT' || last?.type === 'BRK' || isSetPiece(last)
+}
+
+/** Make the change now if the ball is dead, or hold it for the next set piece.
+ *  Returns the words for the manager; a refused change queues nothing. */
+export function requestSubstitution(state: GameState, ctx: LiveCtx, outId: number, inId: number): string {
+  return subsGoNow(ctx) ? makeSubstitution(state, ctx, outId, inId) : queueSubstitution(state, ctx, outId, inId)
+}
+
+/** Hold the change for the next step. A replayed record calls this one, so a
+ *  change that waited when he made it waits again. */
+export function queueSubstitution(state: GameState, ctx: LiveCtx, outId: number, inId: number): string {
+  const no = subRefusal(state, ctx, outId, inId)
+  if (no) return no
+  const q = ctx.subQueue ?? []
+  if (q.some(x => x.outId === outId || x.inId === inId)) return t('touch.notAvailable')
+  if (ctx.subsUsed + q.length >= MAX_SUBS) return t('touch.allSubsUsed', { n: MAX_SUBS })
+  ctx.subQueue = [...q, { outId, inId }]
+  return t('touch.subQueued', { on: state.players[inId].name, off: state.players[outId].name })
+}
+
+/** Take a waiting change back, named by the man who was to come on. */
+export function cancelQueuedSub(ctx: LiveCtx, inId: number): void {
+  ctx.subQueue = (ctx.subQueue ?? []).filter(x => x.inId !== inId)
+}
+
+/** Every waiting change, made or dropped; the lines each one wrote. */
+function flushSubQueue(state: GameState, ctx: LiveCtx): { inId: number; lines: MatchEvent[] }[] {
+  const q = ctx.subQueue ?? []
+  ctx.subQueue = []
+  const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away
+  return q.map(({ outId, inId }) => {
+    const n = ctx.events.length
+    // injured, binned, sent off or already replaced since he was picked
+    if (subRefusal(state, ctx, outId, inId)) {
+      pushLine(state, ctx, Math.min(79, Math.max(1, ctx.lastMin)), 'SUB', mine, 'comm.subCalledOff',
+        { on: state.players[inId]?.name ?? '', off: state.players[outId]?.name ?? '' })
+    } else makeSubstitution(state, ctx, outId, inId)
+    return { inId, lines: ctx.events.slice(n) }
+  })
+}
+
+/** Move a queued change's lines from the head of the new block to just after
+ *  its first scrum, penalty or lineout (never after the new man is first
+ *  named, or after the whistle). Words and their order only. */
+function tellAtSetPiece(ctx: LiveCtx, n0: number, w: { inId: number; lines: MatchEvent[] }): void {
+  const evs = ctx.events
+  const len = w.lines.length
+  const from = len ? evs.indexOf(w.lines[0]) : -1
+  if (from < 0) return
+  let to = from + len
+  for (; to < evs.length; to++) {
+    const e = evs[to]
+    if (e.playerId === w.inId || e.type === 'HT' || e.type === 'BRK' || e.type === 'FT') break
+    if (to >= n0 && isSetPiece(e)) { to++; break }
+  }
+  if (to === from + len) return
+  const moved = evs.splice(from, len)
+  to -= len
+  const before = evs[to - 1]
+  for (const e of moved) {
+    if (before) { e.min = Math.max(e.min, before.min); e.homeScore = before.homeScore; e.awayScore = before.awayScore; e.fld = before.fld }
+    delete e.mo
+    delete e.moSnap
+  }
+  evs.splice(to, 0, ...moved)
+  // the places the engine keeps in the commentary move up with their lines
+  const up = (i: number) => i > from && i <= to + len - 1 ? i - len : i
+  for (const x of ctx.injWait ?? []) x.at = up(x.at)
+  for (const side of [ctx.home, ctx.away]) {
+    if (side.lastInj) side.lastInj.upTo = up(side.lastInj.upTo)
+    if (side.hia?.upTo != null) side.hia.upTo = up(side.hia.upTo)
+  }
+  for (const k of ctx.kickLog ?? []) k[0] = up(k[0])
+}
+
+/** Why this change cannot be made, or '' when it can. */
+function subRefusal(state: GameState, ctx: LiveCtx, outId: number, inId: number): string {
   const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away
   if (ctx.seg === 3) return t('touch.matchOver')
   if (ctx.subsUsed >= MAX_SUBS) return t('touch.allSubsUsed', { n: MAX_SUBS })
@@ -324,6 +429,18 @@ export function makeSubstitution(state: GameState, ctx: LiveCtx, outId: number, 
   if (slotIn < 15 || pin.bans > 0 || (pin.natSquad && !!state.clubs[mine.teamId])) return t('touch.notAvailable')
   // shirts 1 to 3 take a trained front-rower while there is one on the bench
   if (!isFrontRower(pin) && needsFrontRower(state, mine, outId)) return t('touch.frontRowOnly')
+  return ''
+}
+
+/** Substitution for the user's side (MAX_SUBS tactical subs), any time play is stopped. */
+export function makeSubstitution(state: GameState, ctx: LiveCtx, outId: number, inId: number): string {
+  const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away
+  const no = subRefusal(state, ctx, outId, inId)
+  if (no) return no
+  const slotOut = mine.lineup.indexOf(outId)
+  const slotIn = mine.lineup.indexOf(inId)
+  const pin = state.players[inId]
+  const pout = state.players[outId]
   mine.lineup[slotOut] = inId
   if (slotIn >= 0) mine.lineup[slotIn] = outId
   mine.onPitch.delete(outId)

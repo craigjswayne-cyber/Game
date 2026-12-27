@@ -91,13 +91,18 @@ b.green, .nrg.green { background: var(--green); } b.amber, .nrg.amber { backgrou
 .tl-hint { font-size: .8125rem; line-height: 1.35; color: var(--text-2); }
 .tl-hint.small { font-size: .8125rem; }
 .tl-cols { display: grid; grid-template-columns: 1fr; gap: 10px; }
-/* the bench under the XV, two to a row (owner, 6 Dec 19:12) */
-.tl-col.tl-bench { grid-template-columns: 1fr 1fr; column-gap: 6px; }
-.tl-col.tl-bench > :not(.tl-row) { grid-column: 1 / -1; }
+/* the bench under the XV, one man to a row, in one list that scrolls (owner, 2.0.3:
+   "should be scroll and listed not 2 at a time") */
 .tl-col { display: grid; gap: 3px; align-content: start; min-width: 0; }
 .tl-row { display: grid; grid-template-columns: 18px 22px minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px; min-height: 34px; padding: 3px 6px; border-radius: 8px;
   border: 1px solid transparent; background: rgba(255,255,255,.04); color: var(--text); font: 400 .8125rem var(--body); text-align: left; cursor: pointer; }
-.tl-row.bench { grid-template-columns: 22px minmax(0, 1fr) auto auto; }
+.tl-row.bench { grid-template-columns: 20px 28px minmax(0, 1fr) auto auto auto; gap: 6px; min-height: 46px; padding: 4px 8px; font-size: .9rem; }
+/* changes waiting for their set piece */
+.tl-queued { display: grid; gap: 4px; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(233,190,104,.45); }
+.tl-queued em { font: 700 .75rem var(--display); letter-spacing: .06em; text-transform: uppercase; font-style: normal; color: var(--gold); }
+.tl-queued div { display: flex; align-items: center; gap: 8px; justify-content: space-between; font-size: .875rem; }
+.tl-queued button { min-height: 44px; flex: none; }
+.tl-row .flag.q { color: var(--gold); font-weight: 700; }
 .tl-row .fl { display: inline-flex; align-items: center; gap: 4px; }
 .tl-row .flag.brief { display: inline-flex; color: var(--text-2); }
 .tl-row .flag.brief svg { width: 13px; height: 13px; color: var(--text-2); }

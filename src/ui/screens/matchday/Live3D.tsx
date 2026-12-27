@@ -148,7 +148,8 @@ export function Live3D({ onFail }: { onFail: () => void }) {
           keyMoments: () => useStore.getState().liveMatch?.mode === 'highlights',
           preTalkMsg: lm.preTalkMsg,
           ownFeed: c1921,
-          subsAtStoppage: R2.subsAtStoppage,
+          // with queued changes the bench opens at once (2.0.3): nothing to ask for
+          subsAtStoppage: R2.subsAtStoppage && !R2.subsQueued,
           // a match already under way (switched to from the classic screen) carries on from where he was
           from: lm.cursor > 0 ? lm.cursor : undefined,
           probe: typeof navigator !== 'undefined' && navigator.webdriver,

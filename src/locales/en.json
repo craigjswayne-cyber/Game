@@ -1413,6 +1413,9 @@
   "derbyFirst": " Your first one. Win it and they'll sing your name. Lose it and they won't forget that either.",
   "derbyLedger": " Your ledger against {club}: ",
   "derbyTag": "{derby}: expect a cauldron",
+  "queuedHead": "Waiting for a scrum, penalty or lineout",
+  "queuedRow": "{on} for {off}",
+  "queuedCancel": "Cancel",
   "doneChanges": {
    "one": "Done ({n} change made)",
    "other": "Done ({n} changes made)"
@@ -8096,6 +8099,7 @@
   "injuryDown": "{player} is down and can't carry on: {injury_k}.{rush_k}",
   "injuryRushedBack": " He was rushed back too soon.",
   "subComesOn": "{player} comes on in his place.{brief_k}",
+  "subCalledOff": "Change called off: {on} can no longer replace {off}.",
   "subFromBench": "Change from the bench: {on} replaces {off}.{brief_k}",
   "subChangeOfPlan": "Change of plan on the touchline: {on} goes on instead of {off}.{brief_k}",
   "briefImpact": " He's on to run at them.",
@@ -8562,6 +8566,7 @@
   "notInStartingXV": "That player is not in the starting side.",
   "inTheBin": "He is in the sin bin, and the ten minutes must be served before that shirt can change.",
   "notAvailable": "He is not available.",
+  "subQueued": "{on} will come on for {off} at the next scrum, penalty or lineout.",
   "willComeOn": "{on} will come on for {off}.",
   "notOnPitch": "He is not on the pitch.",
   "takesShirtInstead": "{on} takes the shirt instead of {off}.",
@@ -10254,6 +10259,7 @@
  },
  "mstatus": {
   "subsWaitAria": "Replacements: the bench opens at the next stoppage. Tap again to cancel.",
+  "subsQueued": "Changes waiting: {n}",
   "subsWait": "Changes at the next stoppage",
   "subs": "Replacements {left}/{max}"
  },

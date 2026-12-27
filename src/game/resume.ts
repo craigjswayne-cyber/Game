@@ -64,7 +64,7 @@
  */
 import type { Fixture, GameState } from './model'
 import {
-  openDressingRoom, applyTacticsChange, applyTeamTalk, beginMatch, makeSubstitution, playSegment,
+  openDressingRoom, applyTacticsChange, applyTeamTalk, beginMatch, makeSubstitution, queueSubstitution, cancelQueuedSub, playSegment,
   resolveDecision, stepTick, swapInjuryCover, coverInjury, swapShirts, teamShort, undoSubstitution, type LiveCtx,
 } from './matchEngine'
 import { matchRng, weekRng } from './season'
@@ -82,6 +82,10 @@ export type MatchCmdBody =
   | { kind: 'decide'; choice: 'posts' | 'corner' | 'tap' }
   | { kind: 'talk'; talk: import('./teamtalk').HtTone }
   | { kind: 'sub'; outId: number; inId: number }
+  /** a change called in play, made at the next set piece (2.0.3), and one
+   *  taken back before it went in */
+  | { kind: 'qsub'; outId: number; inId: number }
+  | { kind: 'unqsub'; inId: number }
   | { kind: 'cover'; onId: number; inId: number }
   /** his pick for an injured man the match waited on (1.9.1) */
   | { kind: 'inj'; hurtId: number; inId: number | null }
@@ -177,6 +181,12 @@ export function replayMatch(state: GameState, rec: MatchResume): Resumed | null 
           break
         case 'sub':
           makeSubstitution(state, ctx, c.outId, c.inId)
+          break
+        case 'qsub':
+          queueSubstitution(state, ctx, c.outId, c.inId)
+          break
+        case 'unqsub':
+          cancelQueuedSub(ctx, c.inId)
           break
         case 'cover':
           swapInjuryCover(state, ctx, c.onId, c.inId)

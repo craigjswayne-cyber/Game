@@ -23,6 +23,8 @@
  * coverInjury, swapShirts, undoSubstitution, applyTeamTalk and
  * applyTacticsChange. The words are 1.9.20's own keys.
  */
+import { R2 } from '../../game/release2'
+import { benchTank } from '../../game/match/subs'
 import { markup } from './markup'
 // an HIA stand-in sent back when the man passes may come on again (1.9.21)
 import { usedUp } from '../../game/match/side'
@@ -30,7 +32,7 @@ import { Glyph } from '../../ui/glyphs'
 import { t, posName } from '../../game/i18n'
 import {
   MAX_SUBS, goalKicker, teamShort, isFrontRower, needsFrontRower, shirtNumber, uncontestedNote,
-  makeSubstitution, swapInjuryCover, coverInjury, swapShirts, undoSubstitution, applyTeamTalk, applyTacticsChange,
+  makeSubstitution, requestSubstitution, cancelQueuedSub, swapInjuryCover, coverInjury, swapShirts, undoSubstitution, applyTeamTalk, applyTacticsChange,
   type SideCtx, type LiveCtx,
 } from '../../game/matchEngine'
 import { fieldLineup } from '../../game/match/side'
@@ -101,6 +103,8 @@ export interface TouchActions {
   injPick: (hurtId: number, onId: number | null) => string
   swap: (aId: number, bId: number) => string
   undo: (inId: number) => string
+  /** take back a change still waiting for its set piece */
+  unqueue: (inId: number) => void
   /** leaving the sheet commits this stoppage's changes */
   commit: () => void
   /** the club's dials have been changed: the side plays to them now */
@@ -111,7 +115,8 @@ export interface TouchActions {
 export function engineActions(g: GameState, ctx: LiveCtx): TouchActions {
   return {
     talk: tone => applyTeamTalk(g, ctx, tone),
-    sub: (a, b) => makeSubstitution(g, ctx, a, b),
+    sub: (a, b) => R2.subsQueued ? requestSubstitution(g, ctx, a, b) : makeSubstitution(g, ctx, a, b),
+    unqueue: id => cancelQueuedSub(ctx, id),
     coverSwap: (a, b) => swapInjuryCover(g, ctx, a, b),
     injPick: (h, b) => coverInjury(g, ctx, h, b),
     swap: (a, b) => swapShirts(g, ctx, a, b),
@@ -488,7 +493,10 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   const squadModel = () => {
     const mine = mineOf()!
     const m = sq.mode
-    const lawLeft = MAX_SUBS - ctx.subsUsed
+    // changes waiting for their set piece count against the law already
+    const queued = ctx.subQueue ?? []
+    const qOff = new Set(queued.map(q => q.outId)), qOn = new Set(queued.map(q => q.inId))
+    const lawLeft = MAX_SUBS - ctx.subsUsed - queued.length
     const worn = fieldLineup(mine)
     const xv = worn.slice(0, 15).map((id, i) => ({
       shirt: (id != null ? shirtNumber(mine, id) : undefined) ?? i + 1, p: id != null ? g.players[id] : null,
@@ -501,7 +509,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       .map(id => (id != null ? g.players[id] : null))
       .filter((p): p is Player => !!p && !p.injury && !mine.onPitch.has(p.id) && mine.ratings.has(p.id) && isFrontRower(p)
         && !mine.binned.has(p.id) && !mine.sentOff?.has(p.id))
-    const left = Math.min(lawLeft, bench.length)
+    const left = Math.min(lawLeft, bench.filter(p => !qOn.has(p.id)).length)
     const off = sq.offId != null ? g.players[sq.offId] : null
     const offSlot = sq.offId != null ? worn.indexOf(sq.offId) : -1
     const shirtPos: Pos | null = off ? (offSlot >= 0 && offSlot < 15 ? XV_SLOTS[offSlot].pos : off.pos) : null
@@ -519,7 +527,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     // 390x844, so the sheet looked like a frozen match and Play did nothing. With the
     // cover on the pitch the sheet is settled: Play closes it and keeps him.
     const settled = m.waitId != null ? !waiting(m) : !m.mustDecide || sq.decided || !sq.freeLeft || coverOn
-    return { mine, lawLeft, xv, waitP, bench, benchSorted, left, off, shirtPos, covers, isFreeSwap, frShirt, frOnly, blocked, hurtP, isWait, coverOn, settled }
+    return { mine, queued, qOff, qOn, lawLeft, xv, waitP, bench, benchSorted, left, off, shirtPos, covers, isFreeSwap, frShirt, frOnly, blocked, hurtP, isWait, coverOn, settled }
   }
   const squadHtml = () => {
     const M = squadModel()
@@ -539,6 +547,9 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const unc = M.hurtP ? uncontestedNote(g, ctx, mine) : null
     if (unc) html += `<p class="tl-hint"><b>${esc(t(unc.k, unc.v))}</b></p>`
     html += `<p class="tl-hint">${m.note ? `${esc(m.note)} ` : ''}${esc(hint)}</p></div>`
+    if (M.queued.length) {
+      html += `<div class="tl-queued" data-queued><em>${esc(t('matchday.queuedHead'))}</em>${M.queued.map(q => `<div><span>${esc(t('matchday.queuedRow', { on: g.players[q.inId]?.name ?? '', off: g.players[q.outId]?.name ?? '' }))}</span><button type="button" class="tl-pill" data-unq="${q.inId}">${esc(t('matchday.queuedCancel'))}</button></div>`).join('')}</div>`
+    }
     // two men with one surname (Ollie and Lewis Chessum) get their initials (QA, 6 Dec 2026)
     const sn = new Map<string, number>()
     for (const p of [...M.xv.map(x => x.p), ...M.benchSorted]) sn.set(surname(p.name), (sn.get(surname(p.name)) ?? 0) + 1)
@@ -550,10 +561,10 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       const r = mine.ratings.get(p.id)
       const binned = (mine.yellowUntil.get(p.id) ?? 0) > ctx.tick * 4
       const canFree = sq.freeLeft && p.id === m.freeCoverId
-      const dis = p.id === M.waitP?.id ? false : !!M.waitP || !on || (M.lawLeft <= 0 && !canFree)
+      const dis = p.id === M.waitP?.id ? false : !!M.waitP || !on || M.qOff.has(p.id) || (M.lawLeft <= 0 && !canFree)
       html += `<button type="button" class="tl-row${sq.offId === p.id ? ' armed' : ''}" data-xv="${p.id}"${dis ? ' disabled' : ''}>
         <span class="n">${shirt}</span><span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(nm(p))}</span>
-        ${binned ? `<i class="flag yc" title="${esc(t('matchday.inTheBin'))}"></i>` : ''}${p.injury ? `<i class="flag med" title="${esc(t('matchday.injuredFlag'))}">${glyph('medical')}</i>` : ''}${!on && !binned && !p.injury ? `<i class="flag rc" title="${esc(t('matchday.sentOff'))}"></i>` : ''}
+        ${M.qOff.has(p.id) ? '<i class="flag q">⇄</i>' : ''}${binned ? `<i class="flag yc" title="${esc(t('matchday.inTheBin'))}"></i>` : ''}${p.injury ? `<i class="flag med" title="${esc(t('matchday.injuredFlag'))}">${glyph('medical')}</i>` : ''}${!on && !binned && !p.injury ? `<i class="flag rc" title="${esc(t('matchday.sentOff'))}"></i>` : ''}
         ${r != null ? `<span class="rt">${r.toFixed(1)}</span>` : '<span class="rt"></span>'}<span class="nrg ${energyTone(e)}" title="${esc(condWord(e))}">${e}%</span></button>`
     }
     // THE BENCH AT THE FOOT OF THE SHEET (owner, 6 Dec 19:12: "bench should be down the bottom in-game")
@@ -568,12 +579,13 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     if (off && M.frShirt && M.benchSorted.length > 0 && (M.frOnly || !ctx.uncontested)) html += `<p class="tl-hint small">${esc(t(M.frOnly ? 'matchday.frOnlyNote' : 'matchday.frNoneNote'))}</p>`
     if (!M.benchSorted.length) html += `<p class="tl-hint small">${esc(t('matchday.benchEmpty'))}</p>`
     for (const p of M.benchSorted) {
-      const dis = !off || (M.left <= 0 && !M.isFreeSwap && !M.isWait) || M.blocked(p)
+      const dis = !off || (M.left <= 0 && !M.isFreeSwap && !M.isWait) || M.blocked(p) || (M.qOn.has(p.id) && !M.isWait)
       // what he was told before kick-off, so the choice is informed (SquadSheet.tsx, F4)
       const seat = mine.seatOf.get(p.id)
       const brief = seat != null ? briefForSeat(g.clubs[mine.teamId], seat) : 'orders'
+      const tank = Math.round(mine.energy.get(p.id) ?? benchTank(p))
       html += `<button type="button" class="tl-row bench${off && M.covers(p) ? ' cover' : ''}" data-bench="${p.id}"${dis ? ' disabled' : ''}>
-        <span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(nm(p))}</span><span class="fl">${brief !== 'orders' ? `<i class="flag brief" data-brief="${brief}" title="${esc(t(BRIEF_BY_ID[brief].name))}">${briefIcon(brief)}</i>` : ''}${off && M.covers(p) ? `<i class="flag ok" title="${esc(t('matchday.naturalCover'))}">✓</i>` : ''}</span><span class="rt">${p.ca}</span></button>`
+        <span class="n">${shirtNumber(mine, p.id) ?? ''}</span><span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(nm(p))}</span><span class="fl">${M.qOn.has(p.id) ? '<i class="flag q">⇄</i>' : ''}${brief !== 'orders' ? `<i class="flag brief" data-brief="${brief}" title="${esc(t(BRIEF_BY_ID[brief].name))}">${briefIcon(brief)}</i>` : ''}${off && M.covers(p) ? `<i class="flag ok" title="${esc(t('matchday.naturalCover'))}">✓</i>` : ''}</span><span class="rt">${p.ca}</span><span class="nrg ${energyTone(tank)}" title="${esc(condWord(tank))}">${tank}%</span></button>`
     }
     html += `</div></div>`
     html += sq.log.map(l => `<p class="tl-log">${esc(l)}</p>`).join('')
@@ -630,7 +642,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const msg = M.isFreeSwap ? A.coverSwap(sq.offId, inP.id) : A.sub(sq.offId, inP.id)
     d.changed()
     // a refused change changes nothing here either
-    if (!M.mine.onPitch.has(inP.id)) { log(msg); return }
+    if (!M.mine.onPitch.has(inP.id) && !ctx.subQueue?.some(q => q.inId === inP.id)) { log(msg); return }
     if (M.isFreeSwap) sq.freeLeft = false
     log(msg)
     sq.made++; sq.decided = true; sq.offId = null
@@ -689,6 +701,13 @@ export function createTouchline(d: TouchlineDeps): Touchline {
         row.classList.add('ring')
         window.setTimeout(() => row.classList.remove('ring'), 1600)
       }
+      return
+    }
+    if (el.dataset.unq) {
+      A.unqueue(Number(el.dataset.unq))
+      sq.made = Math.max(0, sq.made - 1)
+      sq.log = []
+      d.changed(); draw(); status()
       return
     }
     if (el.dataset.xv) { tapXv(Number(el.dataset.xv)); draw(); return }
@@ -765,12 +784,13 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   const tiring = () => {
     const mine = mineOf()
     if (!mine || view || ctx.subsUsed >= 5 || ctx.seg === 3) return
+    const going = new Set(ctx.subQueue?.map(q => q.outId))
     const bench = mine.lineup.slice(15).map(id => id != null ? g.players[id] : null)
       .filter(p => p && !p.injury && !mine.onPitch.has(p.id) && !usedUp(mine, p.id))
     for (const id of mine.onPitch) {
       const e = mine.energy.get(id) ?? 100
       const p = g.players[id]
-      if (!p || e >= 38 || flagged.has(id)) continue
+      if (!p || e >= 38 || flagged.has(id) || going.has(id)) continue
       flagged.add(id)
       const cover = bench.find(b => b && (b.pos === p.pos || b.alt.includes(p.pos)))
       nudge.innerHTML = `<em>${esc(t('matchday.assistantNotes'))}</em><span>${esc(cover
@@ -818,8 +838,9 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const mine = mineOf()
     const subs = match.querySelector<HTMLElement>('.status .subs'), badge = match.querySelector<HTMLElement>('.puck .badge')
     if (!mine) { if (subs) subs.textContent = ''; if (badge) badge.hidden = true; return }
-    const left = usableChanges(g, mine, ctx.subsUsed)
-    if (subs) subs.textContent = `⇄ ${d.waiting?.() ? t('mstatus.subsWait') : t('mstatus.subs', { left, max: MAX_SUBS })}`
+    const queued = ctx.seg === 3 ? 0 : ctx.subQueue?.length ?? 0
+    const left = Math.max(0, usableChanges(g, mine, ctx.subsUsed + queued))
+    if (subs) subs.textContent = `⇄ ${queued ? t('mstatus.subsQueued', { n: queued }) : d.waiting?.() ? t('mstatus.subsWait') : t('mstatus.subs', { left, max: MAX_SUBS })}`
     if (badge) {
       badge.textContent = String(left)
       // amber while a man is out on his feet and there is someone to send on

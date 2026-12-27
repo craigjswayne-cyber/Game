@@ -119,6 +119,7 @@ export function storeActions(api: MatchStore): TouchActions {
     injPick: (h, b) => st().injuryPick(h, b),
     swap: (a, b) => st().swapPositions(a, b),
     undo: id => st().undoSub(id),
+    unqueue: id => st().cancelSub(id),
     commit: () => st().commitSubs(),
     tactics: () => st().liveTactics(),
   }

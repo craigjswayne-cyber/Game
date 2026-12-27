@@ -788,7 +788,7 @@ export function Live() {
               // AT THE NEXT STOPPAGE (release2 subsAtStoppage): in play, the tap asks
               // for the bench and the match plays on to the next stop; a second tap
               // takes the ask back
-              if (R2.subsAtStoppage && !stopNow) {
+              if (R2.subsAtStoppage && !R2.subsQueued && !stopNow) {
                 setSettings(false); setDrawer(false)
                 if (subAsk != null) { setSubAsk(null); return }
                 setSubAsk(cursor)
@@ -826,7 +826,7 @@ export function Live() {
           {/* the touchline at a glance (1.8.0): replacements left and how you
               are kicking, the two things a manager changes mid-match */}
           <div className="match-status">
-            <span data-subs-wait={subAsk != null ? '' : undefined}>⇄ {subAsk != null ? t('mstatus.subsWait') : t('mstatus.subs', { left: usableChanges(game, ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away, ctx.subsUsed), max: MAX_SUBS })}</span>
+            <span data-subs-wait={subAsk != null ? '' : undefined}>⇄ {ctx.subQueue?.length && !done ? t('mstatus.subsQueued', { n: ctx.subQueue.length }) : subAsk != null ? t('mstatus.subsWait') : t('mstatus.subs', { left: usableChanges(game, ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away, ctx.subsUsed + (ctx.subQueue?.length ?? 0)), max: MAX_SUBS })}</span>
             <span>{t(KICK_STYLE_LABEL[game.clubs[ctx.userSideId ?? '']?.tactic.kickStyle ?? 'balanced'] ?? 'tacticsScreen.kickBalanced')}</span>
           </div>
           {/* THE FEED (round 5): a fixed box, newest line at the foot, the

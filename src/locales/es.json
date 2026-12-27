@@ -1435,6 +1435,9 @@
   "derbyFirst": " El primero para ti. Gánalo y cantarán tu nombre. Piérdelo y tampoco lo olvidarán.",
   "derbyLedger": " Tu cuenta contra {club}: ",
   "derbyTag": "{derby}: espera una caldera",
+  "queuedHead": "A la espera de melé, golpe o touche",
+  "queuedRow": "{on} por {off}",
+  "queuedCancel": "Cancelar",
   "doneChanges": {
    "one": "Hecho ({n} cambio realizado)",
    "other": "Hecho ({n} cambios realizados)"
@@ -8359,6 +8362,7 @@
   "injuryDown": "{player} está en el suelo y no puede seguir: {injury_k}.{rush_k}",
   "injuryRushedBack": " Se le hizo volver demasiado pronto.",
   "subComesOn": "{player} entra en su lugar.{brief_k}",
+  "subCalledOff": "Cambio anulado: {on} ya no puede sustituir a {off}.",
   "subFromBench": "Cambio desde el banquillo: {on} sustituye a {off}.{brief_k}",
   "subChangeOfPlan": "Cambio de planes en la banda: {on} entra en lugar de {off}.{brief_k}",
   "briefImpact": " Entra para ir a por ellos.",
@@ -8561,6 +8565,7 @@
   "inTheBin": "Está excluido: hay que cumplir los diez minutos antes de poder tocar ese dorsal.",
   "inTheBin_f": "Está excluida: hay que cumplir los diez minutos antes de poder tocar ese dorsal.",
   "notAvailable": "No está disponible.",
+  "subQueued": "{on} entrará por {off} en la próxima melé, golpe de castigo o touche.",
   "willComeOn": "{on} entrará por {off}.",
   "notOnPitch": "No está en el campo.",
   "takesShirtInstead": "{on} se queda con el dorsal en lugar de {off}.",
@@ -10182,6 +10187,7 @@
  },
  "mstatus": {
   "subsWaitAria": "Cambios: el banquillo se abre en la próxima interrupción. Toca otra vez para cancelar.",
+  "subsQueued": "Cambios pendientes: {n}",
   "subsWait": "Cambios en la próxima interrupción",
   "subs": "Cambios {left}/{max}"
  },

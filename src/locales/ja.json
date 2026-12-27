@@ -1396,6 +1396,9 @@
   "derbyFirst": " あなたにとって初めてのダービーだ。勝てば名前が歌われる。負ければ、それも忘れてはもらえない。",
   "derbyLedger": " {club}との通算成績：",
   "derbyTag": "{derby}。煮えたぎる大釜を覚悟しろ",
+  "queuedHead": "スクラム、ペナルティ、ラインアウト待ち",
+  "queuedRow": "{off} → {on}",
+  "queuedCancel": "取り消す",
   "doneChanges": {
    "one": "完了（交代{n}件）",
    "other": "完了（交代{n}件）"
@@ -8012,6 +8015,7 @@
   "injuryDown": "{player}が倒れた。プレー続行は無理だ：{injury_k}。{rush_k}",
   "injuryRushedBack": "復帰を急がせすぎた。",
   "subComesOn": "{player}が代わりにピッチへ。{brief_k}",
+  "subCalledOff": "交代は取り消し。{on}は{off}と交代できなくなりました。",
   "subFromBench": "ベンチから交代：{off}に代わって{on}が入る。{brief_k}",
   "subChangeOfPlan": "タッチラインで作戦変更：{off}ではなく{on}が投入される。{brief_k}",
   "briefImpact": " 役目は相手に向かって走り込むことだ。",
@@ -8201,6 +8205,7 @@
   "notInStartingXV": "その選手は先発メンバーにいない。",
   "inTheBin": "シンビンの最中だ。その背番号を替えるには、まず10分間を務め上げねばならない。",
   "notAvailable": "その選手は出場できない。",
+  "subQueued": "次のスクラム、ペナルティ、ラインアウトで{off}に代わって{on}が入ります。",
   "willComeOn": "{off}に代わって{on}が出場する。",
   "notOnPitch": "その選手はピッチにいない。",
   "takesShirtInstead": "{off}に代わって{on}がそのシャツを着る。",
@@ -9781,6 +9786,7 @@
  },
  "mstatus": {
   "subsWaitAria": "交代：次のプレー中断でベンチが開きます。もう一度タップで取り消し。",
+  "subsQueued": "交代待ち: {n}",
   "subsWait": "次のプレー中断で交代",
   "subs": "交代 {left}/{max}"
  },
