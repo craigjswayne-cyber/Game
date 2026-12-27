@@ -31,10 +31,9 @@ export function ProSlotSheet({ onClose }: { onClose: () => void }) {
     <Veil onClose={onClose} role="dialog" label={title} settleMs={300}>
       <div className="grab" />
       <div className="pro-slots" data-pro-slots={store ? 'store' : 'ask'}>
-        <h3>{title}</h3>
         {store
           ? <Suspense fallback={null}><Store /></Suspense>
-          : <div className="meta pro-slots-line">{t('slotPro.line')}</div>}
+          : <h3>{t('slotPro.line')}</h3>}
         <div className="btn-row sv-over-btns">
           <button type="button" className="btn ghost" data-pro-later onClick={onClose}>{store ? t('pro.close') : t('slotPro.later')}</button>
           {!store && <button type="button" className="btn gold" data-pro-store onClick={() => setStore(true)}>{t('slotPro.store')}</button>}
