@@ -43,7 +43,7 @@ try {
         if (await b.isVisible().catch(() => false)) await b.click({ timeout: 1000 }).catch(() => {})
       }
     }
-    for (let tries = 0; tries < 8 && !queued; tries++) {
+    for (let tries = 0; tries < 30 && !queued; tries++) {
       await answer()
       await squad.click()
       await sheet.first().waitFor({ timeout: 2500 }).catch(() => {})
