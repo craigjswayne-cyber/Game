@@ -194,6 +194,8 @@ async function threeD() {
     const s = await state()
     if (s.open) { await closeSheet(); await page.waitForTimeout(200); continue }
     if (s.len > 0 && s.at >= s.len && (await events()).some(e => e.type === 'FT')) break
+    // some matches say it only once: leave the puck the rest of the match
+    if (tried && ((await events())[s.at - 1]?.min ?? 0) >= 35) break
     if (s.nudge && s.mode === 'story' && !s.asked) {
       if (await judge(`3D tired-player note ${tried + 1}`, () => page.evaluate(S(`const d = window.__match3d.dead(); r.querySelector('.tl-nudge').click(); return d`)))) tried++
       continue
