@@ -22,28 +22,34 @@ import { Veil } from './Veil'
  * lines revealed so far; territory is where the engine had the ball on each of
  * those lines (MatchEvent.fld). Nothing is invented for the look of it, and
  * nothing is read from lines the viewer has not seen yet.
+ *
+ * The engine plays ahead of the story, so the 3D screen hands in the match as
+ * told (`told`, world/match/runner.ts toldCtx): the line-ups, condition, ratings
+ * and tackles as at the line reached. null: nothing was kept that early, and
+ * only the panels counted off the lines are offered.
  */
 type Panel = 'lineups' | 'room' | 'players' | 'zones' | 'visits'
 const PANELS: Panel[] = ['lineups', 'room', 'players', 'zones', 'visits']
 
-export function MatchPanels({ onClose }: { onClose: () => void }) {
+export function MatchPanels({ onClose, told }: { onClose: () => void; told?: LiveCtx | null }) {
   const game = useStore(s => s.game)!
   const live = useStore(s => s.liveMatch)!
   const [i, setI] = useState(0)
   // whose 23 the telemetry strip shows: the manager's, or the other side's
   const [opp, setOpp] = useState(false)
-  const ctx = live.ctx
+  const ctx = told ?? live.ctx
   const shown = ctx.events.slice(0, live.cursor)
-  const panel = PANELS[i]
+  const panels: Panel[] = told === null ? ['zones', 'visits'] : PANELS
+  const panel = panels[i]
   return (
     <Veil onClose={onClose} className={`modal-veil${panel === 'lineups' ? ' mp-clear' : ''}`} boxClassName={`modal mpanels${panel === 'lineups' ? ' tele-mode' : ''}`}>
       <div className="mp-head">
         <button className="btn ghost tiny" aria-label={t('mpanel.prev')} disabled={i === 0} onClick={() => setI(i - 1)}>◀</button>
         <b>{t(`mpanel.${panel}`)}</b>
-        <button className="btn ghost tiny" aria-label={t('mpanel.next')} disabled={i === PANELS.length - 1} onClick={() => setI(i + 1)}>▶</button>
+        <button className="btn ghost tiny" aria-label={t('mpanel.next')} disabled={i === panels.length - 1} onClick={() => setI(i + 1)}>▶</button>
       </div>
       <div className="mp-dots">
-        {PANELS.map((p, k) => (
+        {panels.map((p, k) => (
           <button key={p} className={k === i ? 'on' : ''} aria-label={t(`mpanel.${p}`)} onClick={() => setI(k)} />
         ))}
       </div>

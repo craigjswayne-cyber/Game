@@ -241,7 +241,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
       {/* the first match's tip: where Key, Extended and Full commentary are (2.0.0) */}
       {!fullTime && <HlTip where="3d" onShow={() => { screen.current?.pause(true); setSettings(true) }} />}
 
-      {menu && <MatchPanels onClose={() => { setMenu(false); resume() }} />}
+      {menu && <MatchPanels told={screen.current?.told() ?? null} onClose={() => { setMenu(false); resume() }} />}
 
       {settings && (
         // MATCH SETTINGS IN THE GROUND'S OWN LOOK (Craig, 15 Dec 22:35: "The in-game

@@ -26,7 +26,7 @@ import comm1921Css from './comm1921.css?inline'
 import type { GameState, Fixture } from '../../game/model'
 import type { LiveCtx } from '../../game/matchEngine'
 import type { HtTone } from '../../game/teamtalk'
-import { snapOf, type Runner, type Snap, type Stop } from './runner'
+import { snapOf, type Runner, type Snap, type Stop, menOf } from './runner'
 import type { TouchActions } from './touchline'
 import { mountMatchScreen, type MatchScreen } from './screen'
 import { feel } from '../../ui/audio'
@@ -70,7 +70,7 @@ export function shadowCss(css: string): string {
 export function storeRunner(api: MatchStore): Runner {
   const st = () => api.getState()
   const ctx = st().liveMatch!.ctx
-  const tkl: Snap[] = [{ ev: 0, h: 0, a: 0, ph: 0, pa: 0 }]
+  const tkl: Snap[] = [{ ev: 0, h: 0, a: 0, ph: 0, pa: 0, men: ctx.tick > 0 ? undefined : menOf(ctx) }]
   // a match already under way (switched to from the classic screen): the counts as
   // they stand, so the stats and the possession carry on rather than start at nothing
   if (ctx.tick > 0) tkl.push({ ...snapOf(ctx), ev: Math.max(0, ctx.events.length - 1) })

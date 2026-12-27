@@ -58,7 +58,7 @@ import { flowHtml, FLOW_CSS } from './flow'
 import { createWalkout, previewIntl, pointsOf, type Walkout } from './walkout'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natcolours'
 import type { LiveCtx } from '../../game/matchEngine'
-import { snapAt, type Runner } from './runner'
+import { snapAt, toldCtx, type Runner } from './runner'
 import { createTouchline, type Touchline, type TouchActions } from './touchline'
 import { isHighlight } from '../../game/highlights'
 import { R2 } from '../../game/release2'
@@ -151,6 +151,8 @@ export interface MatchScreen {
   /** hold or release play (a sheet of the host's is open) */
   pause: (p: boolean) => void
   paused: () => boolean
+  /** the match as far as the story has told it (runner.ts toldCtx) */
+  told: () => LiveCtx | null
   /** stop every loop and listener and let the world go */
   dispose: () => void
 }
@@ -1994,6 +1996,7 @@ if (o.probe) {
 return {
   pause: (p: boolean) => { held = p },
   paused: () => paused || held || !!touch?.busy(),
+  told: () => toldCtx(TKL, ctx, shownTo),
   dispose: () => {
     if (!alive) return
     alive = false
