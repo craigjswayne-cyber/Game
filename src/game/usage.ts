@@ -477,7 +477,7 @@ export function noteBuyTap(sku: string): void {
 /** That tap ended in a sale. */
 export function noteBought(): void {
   noteUse('bought')
-  noteFact(`from.${/^[a-z]{1,20}$/.test(buyFrom) ? buyFrom : 'other'}`)
+  noteFact('from.' + (/^[a-z]{1,20}$/.test(buyFrom) ? buyFrom : 'other'))
 }
 
 /** The player backed out of that purchase (1.9.19). Reports read "taps 2,

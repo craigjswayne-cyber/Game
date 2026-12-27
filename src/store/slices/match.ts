@@ -286,7 +286,7 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     }
     noteUse('watched')
     noteFact(mode === 'highlights' ? 'view.big' : 'view.full')
-    noteFact(`pitch.${readMatchPrefs().highlights}`)
+    noteFact('pitch.' + readMatchPrefs().highlights)
     if (preTalk) noteUse('talk')
     // structuredClone, not a JSON round trip (1.9.1): the same copy IndexedDB
     // would make, at a fraction of the main-thread time on a 7MB career

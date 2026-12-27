@@ -137,7 +137,7 @@ function drive(stop: (p: Point | null) => boolean): Point | null {
     if (c.seg === 3 && !c.decision) { if (hit('ft')) return 'ft'; return null }
     if (c.tick >= 5 && c.tick < 10 && !c.decision) {
       // a change from the bench mid-half, the first time through only
-      if (c.subsUsed === 0) {
+      if (c.subsUsed === 0 && !c.subQueue?.length) {
         const mine = c.home.teamId === c.userSideId ? c.home : c.away
         const off = [...mine.onPitch][3]
         const on = [...mine.benchIds].find(id => !mine.onPitch.has(id) && !mine.ratings.has(id))

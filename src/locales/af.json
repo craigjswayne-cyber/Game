@@ -74,12 +74,12 @@
   "wire": "Nuus"
  },
  "slotPro": {
-  "line": "Word ’n Pro-bestuurder om meer stoorplekke oop te maak.",
+  "line": "Word 'n Pro-bestuurder om meer stoorplekke oop te maak.",
   "store": "Gaan na die Winkel",
   "later": "Nie nou nie"
  },
  "groups": {
-  "becomePro": "Word ’n Pro-bestuurder",
+  "becomePro": "Word 'n Pro-bestuurder",
   "youAndGame": "Jy en die spel",
   "club": "Klub",
   "scouting": "Talentsoek",
@@ -11306,7 +11306,7 @@
  "social": {
   "tabRoom": "Perskamer",
   "tabFeed": "Sosiaal",
-  "empty": "Nog stil. Speel ’n amptelike wedstryd en mense sal iets te sê hê.",
+  "empty": "Nog stil. Speel 'n amptelike wedstryd en mense sal iets te sê hê.",
   "supporter": "Ondersteuner",
   "winJ0": "{team} {us}-{them} {opp}. Werk gedoen, en die punteleer vra nie hoe nie.",
   "winJ1": "{team} kom verby {opp}, {us}-{them}. Genoeg gehalte toe dit saak maak.",

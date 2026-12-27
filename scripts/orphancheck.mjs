@@ -26,6 +26,7 @@ const SCRIPTS = join(ROOT, 'scripts')
 // no verdict to give: screenshots, art, build steps, comparisons between builds
 const TOOLS = new Set([
   // the 2.0.0 release audit's tools (16 to 18 Dec 2026): run by hand, never in CI
+  'scripts/subsstopprobe.mjs',    // the rule with release2 subsQueued off: needs its own build, so run by hand
   'scripts/lib/r2sets.ts',          // sets of release2 switches the results checks turn off together
   'scripts/qa-ui/arrows120.ts',     // table movement arrows on every league, from a 1.9.20 career
   'scripts/qa-ui/match.mjs',        // before-and-after shots of the 3D match fixes

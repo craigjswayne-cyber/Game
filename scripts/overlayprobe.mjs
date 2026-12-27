@@ -70,7 +70,7 @@ try {
   const react = page.locator('.talk-react .btn.ghost.tiny')
   if (await react.count()) { await react.first().click(); await page.waitForTimeout(200) }
   const rows = await page.evaluate(() => [...document.querySelectorAll('.live-stats .ls-row .ls-label')].map(e => e.textContent))
-  ok(rows.length === 10 && rows.includes('Territory') && rows.includes('Kicks at goal') && rows.includes('Points per 22 visit'), `between highlights the stage is the live stats (${rows.join(', ')})`)
+  ok(rows.length === 13 && rows.includes('Territory') && rows.includes('Kicks at goal') && rows.includes('Points per 22 visit'), `between highlights the stage is the live stats (${rows.join(', ')})`)
   ok(await page.evaluate(() => !document.querySelector('.pitch')), 'and there is no always-on pitch')
   // CLEAN COMMENTARY (owner, 27 Sep 2026: "remove any emojis and bullet
   // points from commentary, make it super clean")
