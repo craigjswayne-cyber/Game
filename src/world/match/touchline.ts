@@ -142,6 +142,9 @@ export interface TouchlineDeps {
   changed: () => void
   /** a replacement is asked for and waits on the next stoppage (screen.ts subAsk) */
   waiting?: () => boolean
+  /** the story has reached full time (or its ceremony is playing): nothing about
+   *  replacements is left to say or to press */
+  over?: () => boolean
   /** ASK FOR THE BENCH THE WAY THE SQUAD PUCK DOES (2.0.0, QA E3): the note about a
    *  tiring man goes through the screen's rule for replacements at a stoppage
    *  (release2 subsAtStoppage), so in open play it is an ask and the bench opens
@@ -837,7 +840,13 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   const status = () => {
     const mine = mineOf()
     const subs = match.querySelector<HTMLElement>('.status .subs'), badge = match.querySelector<HTMLElement>('.puck .badge')
-    if (!mine) { if (subs) subs.textContent = ''; if (badge) badge.hidden = true; return }
+    // AT FULL TIME NOTHING IS WAITING (owner, 2.0.3: "Changes at the next stoppage
+    // but it's full time"): no words, no badge, and the puck is put out
+    const over = !!d.over?.()
+    const puck = match.querySelector<HTMLButtonElement>('[data-act=squad]')
+    if (puck) puck.disabled = over
+    if (!mine || over) { if (subs) subs.textContent = ''; if (badge) badge.hidden = true; if (over) nudge.hidden = true; return }
+    if (badge) badge.hidden = false
     const queued = ctx.seg === 3 ? 0 : ctx.subQueue?.length ?? 0
     const left = Math.max(0, usableChanges(g, mine, ctx.subsUsed + queued))
     if (subs) subs.textContent = `⇄ ${queued ? t('mstatus.subsQueued', { n: queued }) : d.waiting?.() ? t('mstatus.subsWait') : t('mstatus.subs', { left, max: MAX_SUBS })}`

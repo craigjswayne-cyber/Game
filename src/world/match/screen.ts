@@ -1686,7 +1686,9 @@ root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
 let touch: Touchline | undefined = undefined
 /** a replacement asked for in play, waiting on the next stoppage (below) */
 let subAsk = false
-touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() }, waiting: () => subAsk, askSquad: () => squadTap(true), flow: flowPanel })
+let toldOver = false
+function fullTimeTold() { return $('.match').classList.contains('fulltime') || storyAt > ftLine() }
+touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() }, waiting: () => subAsk, over: () => fullTimeTold(), askSquad: () => squadTap(true), flow: flowPanel })
 // the match menu: the game's own (line-ups, the room, who did what)
 /** PLAY ON TO THE STOPPAGE (1.9.21, store toStoppage; feedback of 8 Dec 2026:
  *  "if you make a change before, you already know who gets the yellow"). The
@@ -1755,6 +1757,8 @@ $('[data-act=squad]').addEventListener('click', () => squadTap())
 /** each frame: an ask waiting on the ball going dead (a sheet of the match's own, half
  *  time or an injury, answers it: each has the replacements in it) */
 function askAtStop() {
+  const over = fullTimeTold()
+  if (over !== toldOver) { toldOver = over; if (over && subAsk) { subAsk = false; showAsk() } touch?.status() }
   if (!subAsk) return
   if (touch?.busy() || htHold > 0) { subAsk = false; showAsk(); return }
   if (mode !== 'story' || walk?.busy() || !askStopped() || storyAt < events.length) return

@@ -683,3 +683,4 @@ html.still .story > .notice { animation: none; }
 .card-big { display: block; width: 24px; height: 34px; border-radius: 4px; transform: rotate(-8deg); box-shadow: 0 3px 8px rgba(0, 0, 0, .35); }
 .sting.yc .card-big { background: #f2c94c; } .sting.rc .card-big { background: #e5484d; }
 :where(html.wide) .sting.cardband b { font-size: 1.7rem; letter-spacing: .04em; animation-name: trackSoft; }
+.puck:disabled { opacity: .4; cursor: default; }
