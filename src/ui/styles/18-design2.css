@@ -24,7 +24,9 @@
 .more-sheet .mlbl { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
 
 /* ================= Roles: the pitch ================= */
-.flat-pitch { margin: 8px 16px 12px; }
+/* the grass is dark in day mode too, so the fitness bar takes the fills that
+   read on it, not the daylight text colours (brown and deep green on green) */
+.flat-pitch { margin: 8px 16px 12px; --text-positive: var(--positive-fill); --gold: var(--gold-fill); --danger: var(--danger-fill); }
 .app .flat-pitch .form-pitch {
   position: relative; height: 550px; margin: 0; padding: 0; overflow: hidden;
   border: 0; border-radius: 14px; box-shadow: none;

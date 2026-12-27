@@ -95,6 +95,8 @@
   --danger: #f27a71;
   --danger-fill: #ff9d8f;
   --danger-tint: #3a1f1d;
+  /* a good figure drawn on grass or the hero, the same in day and night */
+  --positive-fill: #4ed88c;
 
   /* informational - comparison screens, analyst notes, links. Info vs
      gold encodes player A vs player B so primary never encodes identity. */
