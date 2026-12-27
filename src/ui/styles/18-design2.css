@@ -292,7 +292,6 @@ html.slim .wknd-row .side.right { flex-direction: column-reverse; }
 .card.slot-pro-card h3 { font-size: 0.875rem; }
 .pro-slots { padding: 0 4px 4px; }
 .pro-slots h3 { font-size: 1.125rem; margin: 2px 14px 8px; color: var(--gold); }
-.pro-slots-line { margin: 0 14px 6px; }
 
 /* the development target (2.0.3, devtarget.ts) */
 .dev-target .dt-bar { display: flex; align-items: center; gap: 10px; margin: 4px 0 6px; }
@@ -316,7 +315,9 @@ html.slim .wknd-row .side.right { flex-direction: column-reverse; }
 .bulk-who > span:last-child { min-width: 0; display: flex; flex-direction: column; }
 .bulk-who small { color: var(--text-muted); font-size: 0.75rem; }
 .bulk-terms { display: flex; gap: 8px; padding: 4px 0 2px 30px; }
-.bulk-terms .inline-input { flex: 1; min-width: 0; margin: 0; }
+.bulk-terms label { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; font-size: 0.75rem; color: var(--text-muted); }
+.bulk-terms .inline-input { width: 100%; min-width: 0; margin: 0; }
+.bulk-sub { padding: 0 14px 4px; font-size: 0.8125rem; color: var(--text-muted); }
 .bulk-said { color: var(--text-negative); padding-left: 30px; white-space: normal; }
 .bulk-said.ok { color: var(--text-positive); }
 .bulk-foot { flex: none; padding: 8px 14px 4px; border-top: 1px solid var(--border-strong); }

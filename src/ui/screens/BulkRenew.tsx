@@ -66,7 +66,8 @@ export default function BulkRenew({ onClose }: { onClose: () => void }) {
   return (
     <Veil onClose={onClose} boxClassName="modal bulk-sheet">
       <div className="grab" />
-      <SectionTitle sub={t('bulk.sub')}>{t('bulk.title')}</SectionTitle>
+      <SectionTitle>{t('bulk.title')}</SectionTitle>
+      <div className="bulk-sub">{t('bulk.sub')}</div>
       <div className="bulk-all">
         <span>{t('bulk.allLength')}</span>
         {FREE_TERMS.map(y => (
@@ -88,6 +89,7 @@ export default function BulkRenew({ onClose }: { onClose: () => void }) {
               </label>
               {ticked && (
                 <div className="bulk-terms">
+                  <label><span>{t('bulk.length')}</span>
                   <select className="inline-input" aria-label={`${p.name}: ${t('bulk.length')}`} value={yearsOf(p)}
                     onChange={e => {
                       // a new length is a new asking figure, as on his page
@@ -95,10 +97,11 @@ export default function BulkRenew({ onClose }: { onClose: () => void }) {
                       const nw = { ...wages }; delete nw[p.id]; setWages(nw)
                     }}>
                     {lengths(game.season, p).map(y => <option key={y} value={y}>{t('player.faYears', { n: y })}</option>)}
-                  </select>
+                  </select></label>
+                  <label><span>{t('bulk.wage')}</span>
                   <input className="inline-input" type="text" inputMode="numeric" aria-label={`${p.name}: ${t('bulk.wage')}`}
                     value={wages[p.id] ?? String(asks(p))}
-                    onChange={e => setWages({ ...wages, [p.id]: e.target.value.replace(/[^0-9]/g, '') })} />
+                    onChange={e => setWages({ ...wages, [p.id]: e.target.value.replace(/[^0-9]/g, '') })} /></label>
                 </div>
               )}
               {(r || block) && <div className={`meta bulk-said${r?.ok ? ' ok' : ''}`}>{r ? r.msg : block}</div>}
