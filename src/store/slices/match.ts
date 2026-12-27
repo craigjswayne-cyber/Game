@@ -18,11 +18,12 @@ import {
 import { fileFindings } from '../../game/matchfindings'
 import { fileEvidence } from '../../game/evidence'
 import { natPlanOf } from '../../game/natcamp'
-import { noteUse } from '../../game/usage'
+import { noteFact, noteUse } from '../../game/usage'
 import type { GetState, SetState, Store } from '../types'
 import { readMatchPrefs, setMatchTicker } from '../../ui/matchPrefs'
 
 /** Where in which match the last in-match tactics change was counted (usage.ts). */
+let lastSkipped = ''
 let lastLiveTactics = ''
 
 export const matchSlice = (set: SetState, get: GetState) => ({
@@ -110,7 +111,7 @@ export const matchSlice = (set: SetState, get: GetState) => ({
       settleKnockout(base, out.ctx)
       fileFindings(base, out.ctx)
       fileEvidence(base, out.ctx)
-      if (!watched) notePlayedOut(base, out.fixture, fromMin)
+      if (!watched) { notePlayedOut(base, out.fixture, fromMin); noteFact('closed') }
       countForPro(base, out.fixture)
       base.newsFrom = base.nextId
       settleWeek(base, get)
@@ -284,6 +285,8 @@ export const matchSlice = (set: SetState, get: GetState) => ({
       return
     }
     noteUse('watched')
+    noteFact(mode === 'highlights' ? 'view.big' : 'view.full')
+    noteFact(`pitch.${readMatchPrefs().highlights}`)
     if (preTalk) noteUse('talk')
     // structuredClone, not a JSON round trip (1.9.1): the same copy IndexedDB
     // would make, at a fraction of the main-thread time on a 7MB career
@@ -505,6 +508,9 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     // resume has to make the same ones. Skipping ahead answers each kickable
     // penalty with 'posts'; if those went unrecorded the replay would stop at the
     // first one waiting for an answer that never came, and the match would drift.
+    // once a match, however many periods he skips
+    const skipKey = `${game.seed}:${game.season}:${liveMatch.fixture.id}`
+    if (skipKey !== lastSkipped) { lastSkipped = skipKey; noteFact('skipped') }
     let took = 0
     const noted = (choice: 'posts') => { took++; get().noteCmd({ kind: 'decide', choice }) }
     while (!ctx.awaiting && ctx.seg < 3) {

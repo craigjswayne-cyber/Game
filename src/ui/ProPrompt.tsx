@@ -5,6 +5,7 @@ import {
   PRO_INTRO_SKU, SUPPORTER_SKU, adBridgePresent, buyOwnable, canBuy, hasSupporter, msSincePurchase,
   proDiscount, proPrices, purchaseActive, 
 } from '../game/monetise'
+import { setBuyDoor } from '../game/usage'
 import { proDue, proOfferAnswered, proShown, readFunnel, writeFunnel, type ProKind } from '../game/profunnel'
 import { userMatchThisWeek } from '../game/season'
 import { readUsage } from '../game/usage'
@@ -166,6 +167,7 @@ export function ProPrompt() {
     if (busy) return
     setBusy(true); setMsg(null)
     try {
+      setBuyDoor('offer')
       const out = await buyOwnable(open.sku)
       if (out === 'owned') {
         if (isOffer && !isMoment) writeFunnel(proOfferAnswered(readFunnel(), true))

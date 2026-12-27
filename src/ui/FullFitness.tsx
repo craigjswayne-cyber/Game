@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../store'
 import { HEAL_SKU, bankReceipts, buyConsumable, claimHeld, creditCount, heldConsumables, tillOpen } from '../game/monetise'
+import { setBuyDoor } from '../game/usage'
 import { healReady } from '../game/grants'
 import { t } from '../game/i18n'
 import { endingText, spendCredit } from './purchase'
@@ -96,6 +97,7 @@ export default function FullFitness({ compact }: { compact?: boolean }) {
       // meet Play's sheet again (claimHeld does the banking itself)
       const owed = await claimHeld(HEAL_SKU)
       if (owed === 'stuck') { setMsg(t('till.owedHeld')); return }
+      setBuyDoor('fitness')
       const out = owed === 'credit' ? 'owned' as const : await buyConsumable(HEAL_SKU)
       if (out === 'owned') { setPending(true); await apply() }
       else setMsg(out === 'cancelled' ? null : endingText(out))

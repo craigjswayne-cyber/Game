@@ -18,7 +18,7 @@ import { genderOf } from '../src/game/gender'
 import { DEV_CONTACT, MAILTO_LIMIT, mailtoUrl, noteScreen } from '../src/game/bugreport'
 import {
   ACTIONS, FEEDBACK_SUBJECT, MAIN_SCREENS, USAGE_KEY, buildFeedbackReport, countFinished, countMatch, countWeek,
-  REPORT_ROOM, careerSnap, countScreen, dueMilestone, feedbackDue, freshUsage, neverOpened, noteBuyFail, noteBuyTap, noteUse, parseUsage, readUsage, withBuyFail, withBuyTap, withOffered, withTime, writeUsage,
+  REPORT_ROOM, careerSnap, countScreen, dueMilestone, feedbackDue, freshUsage, neverOpened, noteBuyFail, noteBuyTap, noteFact, noteUse, parseUsage, readUsage, withBuyFail, withBuyTap, withOffered, withPlay, writeUsage,
   type Usage,
 } from '../src/game/usage'
 import { bridge, buyConsumable, buyOwnable, CHARTER_SKU, HEAL_SKU, setBillingCause, setBillingCode, SUPPORTER_SKU, type BillingBridge, type PurchaseOutcome } from '../src/game/monetise'
@@ -108,7 +108,7 @@ console.log('--- the report')
     "and says women's and tablet when they are")
   for (const sec of ['SCREENS OPENED', 'NEVER OPENED', 'ACTIONS']) ok(r.includes(`\n${sec}\n`), `it has a ${sec} section`)
   ok(/Team 2/.test(r) && /Player page 3/.test(r) && /Tactics 1/.test(r), 'screens read by name, with their counts')
-  ok(/Match watched 2/.test(r) && /Instant result 1/.test(r) && /Transfer bid made 0/.test(r), 'actions read by name, zeros included')
+  ok(/Match watched 2/.test(r) && /Instant result 1/.test(r) && /Anything not listed: 0/.test(r) && !/Transfer bid made/.test(r), 'actions read by name, the unused ones summed in one line')
 
   // nothing identifying
   const names = club.players.slice(0, 40).map(id => g.players[id].name)
@@ -254,20 +254,20 @@ console.log('--- the season milestones')
 // ---- 1.9.13: play time, by screen, in sessions ----------------------------------
 console.log('--- play time')
 {
-  let u = freshUsage()
-  const t0 = 1_000_000_000_000
-  u = withTime(u, t0, 'squad')                       // a session opens on Team
-  u = withTime(u, t0 + 90_000, 'player')             // 90 seconds on Team
-  u = withTime(u, t0 + 90_000 + 40 * 60_000, 'player') // left for 40 minutes on Player: a new session, nothing counted
-  u = withTime(u, t0 + 90_000 + 40 * 60_000 + 12 * 60_000, 'tactics') // 12 minutes, capped at 5
-  ok(u.sessions === 2, `a gap over half an hour is a new session (${u.sessions})`)
-  ok(u.time.squad === 90 && u.time.player === 300, `time goes to the screen it was spent on, an idle stretch capped (${JSON.stringify(u.time)})`)
-  ok(u.secs === 390, `and adds up (${u.secs}s)`)
-  const r = report({ ...u, secs: 7_800, sessions: 12, time: { squad: 3_000, player: 1_800, tactics: 900, inbox: 120, press: 61, fixtures: 30 } })
-  ok(/PLAY TIME\n2h 10m over 12 sessions, 11m average\n/.test(r), 'the report gives the total, the sessions and the average')
-  ok(/most time: Team 50m, Player page 30m, Tactics 15m, Inbox 2m, Press room 1m\n/.test(r), 'and the five screens most time went to, by name')
-  ok(!/Fixtures and results \d+m/.test(r.split('SCREENS OPENED')[0]), 'under a minute is left out')
-  ok(/PLAY TIME\nnot measured yet\n/.test(report(freshUsage())), 'a ledger from before 1.9.13 says so rather than reading zero')
+  const t0 = Date.parse('2026-12-20T12:00:00Z')
+  let u = withPlay(freshUsage(), t0, t0 + 90_000, 'squad')
+  u = withPlay(u, t0 + 90_000, t0 + 390_000, 'player')
+  u = withPlay(u, t0 + 2 * 86_400_000, t0 + 2 * 86_400_000 + 60_000, 'tactics')
+  ok(u.sessions === 2 && u.ends.player === 1, `a gap over half an hour is a new session, and the last one ended on the screen it stopped on (${JSON.stringify(u.ends)})`)
+  ok(u.secs === 450 && u.time.squad === 90 && u.time.player === 300, 'time goes to the screen it was spent on')
+  ok(u.days === 2, `two days played (${u.days})`)
+  const r = report({ ...u, secs: 7_800, sessions: 12, time: { squad: 3_000, player: 1_800, tactics: 900, inbox: 120, press: 61, fixtures: 30 } }, { sent: '2026-12-27' })
+  ok(/PLAY TIME \(since 2\.0\.3\)\n2h 10m over 12 sessions, 11m average\n/.test(r), 'the report gives the total, the sessions and the average')
+  ok(/most time: Team 50m, Player page 30m, Tactics 15m, Inbox 2m, Press room 1m\n/.test(r), 'and the five screens most time went to')
+  ok(/days played 2, first 7 days ago\nsessions ended on: Player page 1\n/.test(r), 'days played and where sessions end')
+  ok(/PLAY TIME \(since 2\.0\.3\)\nnot measured yet\n/.test(report(freshUsage())), 'nothing measured reads as such')
+  const old = parseUsage(JSON.stringify({ v: 1, secs: 900, sessions: 3, time: { squad: 900 }, lastAt: t0, matches: 4 }))
+  ok(old.secs === 0 && old.sessions === 0 && !Object.keys(old.time).length && old.matches === 4, 'the old clock totals are dropped, the counts kept')
 }
 
 // ---- 1.9.13: the career and the settings, as numbers -----------------------------
@@ -363,6 +363,18 @@ console.log('--- which product, and why it failed (1.9.18)')
   const after = report(heavy, over)
   ok(after.length <= MAILTO_LIMIT, `the heaviest report still fits with every tally full (${after.length} of ${MAILTO_LIMIT})`)
   ok(after.replace(/^(tapped|failed): .*\n/gm, '') === before, 'and nothing else in it was cut to make the room')
+}
+
+console.log('--- how he plays (2.0.3)')
+{
+  mem.clear()
+  for (const k of ['view.full', 'view.big', 'view.big', 'pitch.key', 'skipped', 'closed', 'crash', 'from.offer']) noteFact(k)
+  noteFact('someone@example.com')
+  const u = readUsage()
+  ok(!JSON.stringify(u.facts).includes('example'), 'only fixed keys are kept')
+  const r = report(u)
+  ok(/MATCH VIEW\nfull commentary 1, big moments 2, assistant 0\npitch key 1, extended 0\nskipped ahead 1, closed mid-match 1\n/.test(r), 'the match view lines')
+  ok(/crashes\s+1\n/.test(r) && /bought from: offer card 1\n/.test(r), 'crashes, and where the sale was made')
 }
 
 console.log('--- the two purchase doors say which product and why')

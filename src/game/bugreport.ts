@@ -22,7 +22,7 @@
  */
 import type { GameState } from './model'
 import { billingReason, lookupReason } from './monetise'
-import { countScreen } from './usage'
+import { countScreen, noteFact } from './usage'
 import { nativePlatform } from './shell'
 
 /**
@@ -102,6 +102,7 @@ export function noteScreen(screen: string, param?: string | number): void {
 export function recordCrash(kind: Crash['kind'], message: string, stack?: string): void {
   const msg = String(message ?? 'unknown').slice(0, 400)
   if (crashes.some(c => c.message === msg)) return
+  noteFact('crash')
   crashes.push({
     kind,
     message: msg,

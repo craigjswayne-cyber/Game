@@ -117,7 +117,7 @@ const SCREEN_NAMES: Record<string, string> = {
   handbook: 'Handbook', settings: 'Settings', bug: 'Report a bug', about: 'About',
   saves: 'Save and load', tables: 'Competitions', jobs: 'Jobs', nations: 'Nations',
   dreamteam: 'Dream team', agency: 'Agency', history: 'History', offers: 'Offers',
-  player: 'Player page', matchday: 'Match day', results: 'Week results', day: 'Day room',
+  home: 'Home', scouting: 'Scouting', player: 'Player page', matchday: 'Match day', results: 'Week results', day: 'Day room',
   country: 'Test side', wire: 'Wire bulletin', draw: 'Draw', annual: 'Annual',
   seasonreview: 'Season review', newgame: 'New career', menu: 'Title screen',
 }
@@ -156,13 +156,12 @@ export interface Usage {
   offered: boolean
   /** the match count when it was, so a Pro card never shares that flow; -1 never */
   offeredAt: number
-  /** PLAY TIME (1.9.13): active seconds in all, by screen, and sessions. A
-   *  stretch on one screen counts up to IDLE_CAP, so a phone left on a table
-   *  is not an hour of Team; a gap over SESSION_GAP starts a new session. */
+  /** PLAY TIME (2.0.3): seconds the game was on screen and in use, by screen,
+   *  and sessions, measured by a clock of its own (ui/playclock.ts). */
   secs: number
   time: Record<string, number>
   sessions: number
-  /** when the last screen was opened or the last action taken (ms), and where */
+  /** when play was last counted (ms), and on which screen */
   lastAt: number
   cur: string
   /** the season milestones the card has been offered at (FEEDBACK_AT) */
@@ -173,6 +172,17 @@ export interface Usage {
   fails: Record<string, number>
   /** Buy taps the player backed out of, by product (1.9.19) */
   cancels?: Record<string, number>
+  /** which clock measured the time: older figures are not comparable */
+  clock: number
+  /** how the player plays (2.0.3): match views, skips, crashes, where a sale
+   *  was made. Fixed keys, counts only. */
+  facts: Record<string, number>
+  /** sessions by the screen they ended on */
+  ends: Record<string, number>
+  /** days played on, the first of them and the latest (YYYY-MM-DD) */
+  days: number
+  firstDay: string
+  lastDay: string
 }
 
 export const USAGE_KEY = 'rm-use'
@@ -181,11 +191,14 @@ export const freshUsage = (): Usage => ({
   v: 1, screens: {}, acts: {}, matches: 0, weeks: 0, lastWeek: '', seasons: 0, lastSeason: '', finished: 0, lastFinished: '', seen: [], offered: false, offeredAt: -1,
   secs: 0, time: {}, sessions: 0, lastAt: 0, cur: '', offeredFor: [],
   buys: {}, fails: {},
+  clock: CLOCK, facts: {}, ends: {}, days: 0, firstDay: '', lastDay: '',
 })
 
-/** A stretch on one screen counts at most this long (an idle phone). */
-export const IDLE_CAP = 5 * 60 * 1000
-/** A gap longer than this between taps starts a new session. */
+/** With no touch for this long (and no match running) the clock stops. */
+export const IDLE_CAP = 2 * 60 * 1000
+/** Bumped when play time is measured differently: the old totals are dropped. */
+export const CLOCK = 2
+/** A gap longer than this between stretches of play starts a new session. */
 export const SESSION_GAP = 30 * 60 * 1000
 /** OFFERED AGAIN AS A CAREER GROWS (owner, 1.9.13: "add it for the end of
  *  season 3, 5 and 10 and 20"): the first season, then these. Each once. */
@@ -194,6 +207,14 @@ export const FEEDBACK_AT = [1, 3, 5, 10, 20] as const
 const int = (n: unknown, d: number) => (typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.floor(n)) : d)
 const SCREEN_ID = /^[a-z]{1,20}$/
 const MAX_SCREENS = 80
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+const FACT = /^[a-z]{1,10}(\.[a-z]{1,20})?$/
+/** The phone's own date: a day is the player's day, not Greenwich's. */
+export const localDay = (ms: number): string => {
+  const d = new Date(ms)
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
+}
 
 /** A stored tally, keeping only the keys that pass and whole positive counts. */
 function tally(raw: unknown, sound: (k: string) => boolean): Record<string, number> {
@@ -225,8 +246,16 @@ export function parseUsage(raw: string | null): Usage {
         if (typeof v === 'number' && Number.isFinite(v) && v > 0) acts[a] = Math.floor(v)
       }
     }
+    const timed = o.clock === CLOCK
+    const day = (d: unknown) => (timed && typeof d === 'string' && DAY.test(d) ? d : '')
     return {
       v: 1,
+      clock: CLOCK,
+      facts: tally(o.facts, k => FACT.test(k)),
+      ends: timed ? tally(o.ends, k => SCREEN_ID.test(k)) : {},
+      days: timed ? int(o.days, 0) : 0,
+      firstDay: day(o.firstDay),
+      lastDay: day(o.lastDay),
       screens,
       acts,
       matches: int(o.matches, 0),
@@ -239,8 +268,8 @@ export function parseUsage(raw: string | null): Usage {
       seen: Array.isArray(o.seen) ? o.seen.filter((k): k is string => typeof k === 'string').slice(-8) : [],
       offered: o.offered === true,
       offeredAt: typeof o.offeredAt === 'number' && Number.isFinite(o.offeredAt) ? Math.max(-1, Math.floor(o.offeredAt)) : -1,
-      secs: int(o.secs, 0),
-      time: (() => {
+      secs: timed ? int(o.secs, 0) : 0,
+      time: !timed ? {} : (() => {
         const t: Record<string, number> = {}
         if (o.time && typeof o.time === 'object' && !Array.isArray(o.time)) {
           for (const [k, v] of Object.entries(o.time).slice(0, MAX_SCREENS)) {
@@ -249,8 +278,8 @@ export function parseUsage(raw: string | null): Usage {
         }
         return t
       })(),
-      sessions: int(o.sessions, 0),
-      lastAt: int(o.lastAt, 0),
+      sessions: timed ? int(o.sessions, 0) : 0,
+      lastAt: timed ? int(o.lastAt, 0) : 0,
       cur: typeof o.cur === 'string' && SCREEN_ID.test(o.cur) ? o.cur : '',
       // a ledger from before 1.9.13 that was offered had its first-season card
       offeredFor: Array.isArray(o.offeredFor)
@@ -266,18 +295,28 @@ export function parseUsage(raw: string | null): Usage {
 
 // ---- pure steps (the probe tests these without a browser) ----
 
-/** The time since the last tap, onto the screen it was spent on; a long gap
- *  closes the session and opens the next. `now` is passed in so the probe can
- *  drive it. */
-export function withTime(u: Usage, now: number, screen?: string): Usage {
-  const gap = u.lastAt > 0 ? now - u.lastAt : Infinity
-  let { secs, time, sessions } = u
-  if (gap >= 0 && gap < SESSION_GAP) {
-    const add = Math.round(Math.min(gap, IDLE_CAP) / 1000)
-    if (add > 0 && u.cur) { secs += add; time = { ...time, [u.cur]: (time[u.cur] ?? 0) + add } }
-  } else sessions += 1
-  const cur = screen && SCREEN_ID.test(screen) ? screen : u.cur
-  return { ...u, secs, time, sessions, lastAt: now, cur }
+/** A stretch of real play, `from` to `to` (ms) on one screen. The clock
+ *  (ui/playclock.ts) only hands over time the game was on screen and in use.
+ *  A gap over SESSION_GAP since the last stretch starts a new session, and the
+ *  screen the last one stopped on is where that session ended. */
+export function withPlay(u: Usage, from: number, to: number, screen: string): Usage {
+  const secs = Math.round((to - from) / 1000)
+  if (secs <= 0 || !SCREEN_ID.test(screen)) return u
+  const fresh = u.lastAt <= 0 || from - u.lastAt >= SESSION_GAP
+  const ends = fresh && u.lastAt > 0 && u.cur ? { ...u.ends, [u.cur]: (u.ends[u.cur] ?? 0) + 1 } : u.ends
+  const day = localDay(to)
+  return {
+    ...u,
+    secs: u.secs + secs,
+    time: { ...u.time, [screen]: (u.time[screen] ?? 0) + secs },
+    sessions: u.sessions + (fresh ? 1 : 0),
+    ends,
+    days: u.days + (day !== u.lastDay ? 1 : 0),
+    firstDay: u.firstDay || day,
+    lastDay: day,
+    lastAt: to,
+    cur: screen,
+  }
 }
 
 function withScreen(u: Usage, screen: string): Usage {
@@ -397,8 +436,7 @@ let thisVisit = new Set<Action>()
 /** A screen was opened. Called from bugreport.noteScreen on every navigation. */
 export function countScreen(screen: string): void {
   thisVisit = new Set()
-  const now = Date.now()
-  update(u => withScreen(withTime(u, now, screen), screen))
+  update(u => withScreen(u, screen))
 }
 
 /** An action was taken. `perVisit` counts it at most once per screen visit. */
@@ -407,29 +445,52 @@ export function noteUse(a: Action, perVisit = false): void {
     if (thisVisit.has(a)) return
     thisVisit.add(a)
   }
-  const now = Date.now()
-  update(u => withAction(withTime(u, now), a))
+  update(u => withAction(u, a))
 }
+
+/** Count one of the fixed facts (view.full, skipped, crash and so on). */
+export function noteFact(key: string): void {
+  if (!FACT.test(key)) return
+  update(u => ({ ...u, facts: bump(u.facts, key) }))
+}
+
+/** The clock's stretch of play, onto the device ledger. */
+export function countPlay(from: number, to: number, screen: string): void {
+  update(u => withPlay(u, from, to, screen))
+}
+
+/** WHERE A SALE WAS MADE (2.0.3). The offer card and Full Fitness sell
+ *  without a Store visit and say so here; otherwise it is the screen showing. */
+let buyDoor: string | null = null
+let buyFrom = 'other'
+let screenNow = (): string => 'other'
+export function setScreenSource(fn: () => string): void { screenNow = fn }
+export function setBuyDoor(door: 'offer' | 'fitness'): void { buyDoor = door }
 
 /** A Buy was tapped for this product (monetise.ts's two purchase doors). */
 export function noteBuyTap(sku: string): void {
-  const now = Date.now()
-  update(u => withBuyTap(withTime(u, now), sku))
+  buyFrom = buyDoor ?? screenNow()
+  buyDoor = null
+  update(u => withBuyTap(u, sku))
+}
+
+/** That tap ended in a sale. */
+export function noteBought(): void {
+  noteUse('bought')
+  noteFact(`from.${/^[a-z]{1,20}$/.test(buyFrom) ? buyFrom : 'other'}`)
 }
 
 /** The player backed out of that purchase (1.9.19). Reports read "taps 2,
  *  cancelled 2" with no way to tell which product people look at and leave:
  *  the game shows no prices, so the payment sheet is where the price is. */
 export function noteBuyCancel(sku: string): void {
-  const now = Date.now()
   const id = sku.replace(/^phase\./, '')
-  update(u => { const n = withTime(u, now); return BUY_ID.test(id) && Object.keys(n.cancels ?? {}).length < MAX_BUYS ? { ...n, cancels: bump(n.cancels ?? {}, id) } : n })
+  update(u => BUY_ID.test(id) && Object.keys(u.cancels ?? {}).length < MAX_BUYS ? { ...u, cancels: bump(u.cancels ?? {}, id) } : u)
 }
 
 /** That purchase failed, and this is the store's kind of "no". */
 export function noteBuyFail(sku: string, why: string): void {
-  const now = Date.now()
-  update(u => withBuyFail(withTime(u, now), sku, why))
+  update(u => withBuyFail(u, sku, why))
 }
 
 /** A week has turned (store.ts landOnNextWeek, every way a week ends). */
@@ -528,16 +589,30 @@ export function buildFeedbackReport(i: FeedbackInput): string {
   out += line('seasons', u.seasons)
   out += line('finished', `${u.finished} season${u.finished === 1 ? '' : 's'}`)
   out += line('matches', `${u.matches} competitive`)
+  out += line('crashes', u.facts.crash ?? 0)
   out += '\n'
 
   // PLAY TIME AND WHERE IT WENT (1.9.13): opens say where a player went, the
   // minutes say whether they stayed. Top five only, to fit a mail body.
   const hm = (sec: number) => { const mins = Math.round(sec / 60); return mins >= 600 ? `${Math.round(mins / 60)}h` : mins >= 60 ? `${Math.floor(mins / 60)}h${mins % 60 ? ` ${mins % 60}m` : ''}` : `${mins}m` }
-  out += 'PLAY TIME\n'
+  out += 'PLAY TIME (since 2.0.3)\n'
   out += u.sessions ? `${hm(u.secs)} over ${u.sessions} session${u.sessions === 1 ? '' : 's'}, ${hm(u.secs / u.sessions)} average\n` : 'not measured yet\n'
   const timed = Object.entries(u.time).filter(([, v]) => v >= 60).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 5)
   if (timed.length) out += 'most time: ' + timed.map(([k, v]) => `${SCREEN_NAMES[k] ?? k} ${hm(v)}`).join(', ') + '\n'
+  if (u.days) {
+    const since = i.sent && u.firstDay ? Math.max(0, Math.round((Date.parse(i.sent) - Date.parse(u.firstDay)) / 86_400_000)) : null
+    out += `days played ${u.days}${since != null && Number.isFinite(since) ? `, first ${since} day${since === 1 ? '' : 's'} ago` : ''}\n`
+  }
+  const ends = Object.entries(u.ends).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3)
+  if (ends.length) out += 'sessions ended on: ' + ends.map(([k, n]) => `${SCREEN_NAMES[k] ?? k} ${n}`).join(', ') + '\n'
   out += '\n'
+
+  // HOW MATCHES ARE TAKEN (2.0.3): the words are the game's own buttons
+  const f = (k: string) => u.facts[k] ?? 0
+  out += 'MATCH VIEW\n'
+  out += `full commentary ${f('view.full')}, big moments ${f('view.big')}, assistant ${u.acts.instant ?? 0}\n`
+  out += `pitch key ${f('pitch.key')}, extended ${f('pitch.extended')}\n`
+  out += `skipped ahead ${f('skipped')}, closed mid-match ${f('closed')}\n\n`
 
   if (i.career) {
     const c = i.career
@@ -559,6 +634,9 @@ export function buildFeedbackReport(i: FeedbackInput): string {
   if (i.store) {
     out += 'STORE\n'
     out += `visits ${u.screens.supporter ?? 0}, taps ${u.acts.buyTap ?? 0}, bought ${u.acts.bought ?? 0}, cancelled ${u.acts.buyCancel ?? 0}, failed ${u.acts.buyFail ?? 0}\n`
+    const doors = Object.entries(u.facts).filter(([k]) => k.startsWith('from.'))
+    const door: Record<string, string> = { offer: 'offer card', fitness: 'Full Fitness', supporter: 'Store' }
+    if (doors.length) out += 'bought from: ' + doors.map(([k, n]) => `${door[k.slice(5)] ?? SCREEN_NAMES[k.slice(5)] ?? k.slice(5)} ${n}`).join(', ') + '\n'
   }
   // the product and reason lines go here, once the rest has been measured
   const head = out
@@ -567,14 +645,18 @@ export function buildFeedbackReport(i: FeedbackInput): string {
   // the Store's visits are on its own line when there is one
   const screens = Object.entries(u.screens).filter(([k]) => !(i.store && k === 'supporter')).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
   out += 'SCREENS OPENED\n'
-  out += screens.length ? screens.map(([k, n]) => `${SCREEN_NAMES[k] ?? k} ${n}`).join(', ') + '\n\n' : 'none yet\n\n'
+  const opened = screens.map(([k, n]) => `${SCREEN_NAMES[k] ?? k} ${n}`)
+  const list = opened.length ? opened.join(', ') : 'none yet'
+  out += list + '\n\n'
 
   const never = neverOpened(u, i.store)
   out += 'NEVER OPENED\n'
   out += never.length ? never.map(k => SCREEN_NAMES[k] ?? k).join(', ') + '\n\n' : 'none, every main screen was opened\n\n'
 
   out += 'ACTIONS\n'
-  out += ACTIONS.filter(a => !STORE_ACTS.includes(a)).map(a => `${ACTION_NAMES[a]} ${u.acts[a] ?? 0}`).join(', ') + '\n\n'
+  // only what was done (2.0.3): the zeros made room for how he plays
+  const done = ACTIONS.filter(a => !STORE_ACTS.includes(a) && (u.acts[a] ?? 0) > 0).map(a => `${ACTION_NAMES[a]} ${u.acts[a]}`)
+  out += (done.length ? done.join(', ') + '. ' : '') + 'Anything not listed: 0\n\n'
 
   // shorter since 1.9.14, to make room for the STORE line in a mail body
   out += 'Counts only: no names, no save.\n'
@@ -590,6 +672,13 @@ export function buildFeedbackReport(i: FeedbackInput): string {
       if (l.length <= room) return l
     }
     return ''
+  }
+  // A MAIL BODY IS THE LIMIT: the least opened screens give way first, and
+  // the list says how many it left off
+  for (let keep = opened.length - 1; keep > 0 && head.length + out.length > REPORT_ROOM; keep--) {
+    const before = out.indexOf('SCREENS OPENED\n') + 'SCREENS OPENED\n'.length
+    const after = out.indexOf('\n\n', before)
+    out = out.slice(0, before) + `${opened.slice(0, keep).join(', ')}, +${opened.length - keep} more` + out.slice(after)
   }
   let failed = '', tapped = '', backed = ''
   if (i.store) {
