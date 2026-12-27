@@ -11257,12 +11257,12 @@
   "natUp": "Called up by {nationThe_k}.",
   "natDown": "Left out of the squad for {nationThe_k}.",
   "none": "Nothing pushing it either way.",
-  "note": "Form, selection and call-ups move it. Selection and country count a little on match day. Form counts on its own."
+  "note": "Form, selection and call-ups move it. Selection and call-ups also count a little on match day."
  },
  "social": {
   "tabRoom": "Press room",
   "tabFeed": "Social",
-  "empty": "Quiet so far. Play a match and people will have things to say.",
+  "empty": "Quiet so far. Play a competitive match and people will have things to say.",
   "supporter": "Supporter",
   "winJ0": "{team} {us}-{them} {opp}. A job done, and the table will not ask how.",
   "winJ1": "{team} get past {opp}, {us}-{them}. Enough quality when it counted.",

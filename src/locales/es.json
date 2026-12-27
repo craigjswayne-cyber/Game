@@ -11252,12 +11252,12 @@
   "natUp": "Convocatoria con la selección: {nationThe_k}.",
   "natDown": "Fuera de la lista de la selección: {nationThe_k}.",
   "none": "Nada la empuja en un sentido u otro.",
-  "note": "La forma, las alineaciones y las convocatorias la mueven. La alineación y la selección pesan un poco el día del partido. La forma cuenta aparte."
+  "note": "La forma, las alineaciones y las convocatorias la mueven. Las alineaciones y las convocatorias también pesan un poco el día del partido."
  },
  "social": {
   "tabRoom": "Sala de prensa",
   "tabFeed": "Redes",
-  "empty": "Todo tranquilo. Juega un partido y habrá opiniones.",
+  "empty": "Todo tranquilo. Juega un partido oficial y habrá opiniones.",
   "supporter": "Afición",
   "winJ0": "{team} {us}-{them} {opp}. Trabajo hecho, y la tabla no preguntará cómo.",
   "winJ1": "{team} supera a {opp}, {us}-{them}. Calidad suficiente cuando importaba.",

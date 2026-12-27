@@ -11512,12 +11512,12 @@
     "natUp": "Appel en sélection : {nationThe_k}.",
     "natDown": "Absence de la liste en sélection : {nationThe_k}.",
     "none": "Rien ne la pousse dans un sens ou dans l'autre.",
-    "note": "La forme, la sélection et les appels la font bouger. La sélection en club et en équipe nationale pèse un peu le jour du match. La forme compte à part."
+    "note": "La forme, les compositions et les sélections la font bouger. Compositions et sélections pèsent aussi un peu le jour du match."
   },
   "social": {
     "tabRoom": "Salle de presse",
     "tabFeed": "Réseaux",
-    "empty": "Calme pour le moment. Jouez un match et les avis vont tomber.",
+    "empty": "Calme pour le moment. Jouez un match officiel et les avis vont tomber.",
     "supporter": "Public",
     "winJ0": "{team} {us}-{them} {opp}. Travail fait, le classement ne demandera pas comment.",
     "winJ1": "{team} vient à bout de {opp}, {us}-{them}. Assez de qualité au bon moment.",

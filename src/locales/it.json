@@ -11328,12 +11328,12 @@
   "natUp": "Convocazione in nazionale: {nationThe_k}.",
   "natDown": "Esclusione dalla lista della nazionale: {nationThe_k}.",
   "none": "Niente la spinge in un senso o nell'altro.",
-  "note": "Forma, scelte e convocazioni la muovono. Le scelte di club e nazionale pesano un po' il giorno della partita. La forma conta a parte."
+  "note": "Forma, scelte e convocazioni la muovono. Scelte e convocazioni pesano un po’ anche il giorno della partita."
  },
  "social": {
   "tabRoom": "Sala stampa",
   "tabFeed": "Social",
-  "empty": "Per ora tutto tace. Gioca una partita e arriveranno i commenti.",
+  "empty": "Per ora tutto tace. Gioca una partita ufficiale e arriveranno i commenti.",
   "supporter": "Tifo",
   "winJ0": "{team} {us}-{them} {opp}. Lavoro fatto, e la classifica non chiede come.",
   "winJ1": "{team} supera {opp}, {us}-{them}. Qualità al momento giusto.",
