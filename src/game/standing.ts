@@ -99,8 +99,8 @@ export function applyStanding(state: GameState): void {
  * that overachieved could not attract better men, and one that collapsed kept
  * its pull. With the switch every other club moves too, more gently than the
  * manager's (the leagues and budgets were balanced against these numbers):
- * three to five places better than its name +1, six or more +2; three to five
- * worse -1, six or more -2; a top-flight title +1; between 30 and 92. Run
+ * nine or more places better than its name +1, nine or more worse -1;
+ * between 30 and 92. Run
  * where applyStanding runs, off the same final tables, no draw.
  */
 export function applyWorldStanding(state: GameState): void {
@@ -114,8 +114,12 @@ export function applyWorldStanding(state: GameState): void {
       const pos = i + 1
       const expected = 1 + order.filter(o => o !== id && (state.clubs[o]?.rep ?? 0) > club.rep).length
       const over = expected - pos
-      let delta = over >= 6 ? 2 : over >= 3 ? 1 : over <= -6 ? -2 : over <= -3 ? -1 : 0
-      if (comp.champion === id && !SECOND_TIERS.some(t => comp.id.endsWith(t))) delta += 1
+      // 2.0.3: it was +-1 from three places, +-2 from six and +1 for a title.
+      // A riser's income grew with his name while a faller's losses were caught
+      // by the debt floor and the unions, so the world's money only went up
+      // (scripts/aiecon.ts, distressprobe.ts). Now only a remarkable season
+      // moves a name.
+      const delta = over >= 9 ? 1 : over <= -9 ? -1 : 0
       club.rep = Math.max(30, Math.min(92, club.rep + delta))
     })
   }

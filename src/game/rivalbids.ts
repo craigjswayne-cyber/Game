@@ -513,9 +513,10 @@ const SUMMER_BUY = 0
 // trade at the ordinary window rate in aiTransfers.
 const SUMMER_SELL = 0
 /** release2 aiMarket: a club's chance each summer week of buying for need, and
- *  a listed man's of finding a buyer (measured in docs/release-2.0.0.md) */
-const AI_SUMMER_BUY = 0.06
-const AI_SUMMER_SELL = 0.3
+ *  a listed man's of finding a buyer. Halved in 2.0.3 (from 0.06 and 0.3) with
+ *  the gentler reputation drift in standing.ts (scripts/aiecon.ts) */
+const AI_SUMMER_BUY = 0.03
+const AI_SUMMER_SELL = 0.15
 /** The chance, each summer week, of an approach for one of the manager's
  *  fringe men. */
 const SUMMER_BID = 0.6
