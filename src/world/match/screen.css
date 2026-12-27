@@ -692,3 +692,7 @@ html.still .story > .notice { animation: none; }
 .match.narrow .dock { padding-left: 6px; padding-right: 6px; }
 .match.narrow .puck { width: 44px; height: 44px; }
 .match.narrow .puck.play { width: 58px; height: 58px; }
+/* A SHORT PHONE WITH A BANNER (large text on 360x640): the commentary gives up its
+   height first, so the dock never slides under the advert */
+:where(html:not(.wide)) .match:not(.no-ad) { grid-template-rows: auto minmax(0, 1fr) minmax(0, max-content) auto var(--ad-row); }
+:where(html:not(.wide)) .match:not(.no-ad) .feed { min-height: 0; max-height: 100%; }
