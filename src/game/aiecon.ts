@@ -194,6 +194,13 @@ const WAGE_SHARE = 0.92
  *  44%, then 21-38%, then 12% of the lower leagues in the red at season 14,
  *  31% once the transfer allowance stopped reading it, aiTransferBudget). */
 const RESERVE_WEEKS = 12
+/** release2 tightBooks203: 2.0's Pacific money and free-agent rules left
+ *  almost no club ever in the red (peak 4 of 123, scripts/aiecon.ts, against
+ *  10 or more before them). A board now rests on a thinner cushion, spends
+ *  dead money a little sooner (SURPLUS_WEEKS_203) and the Pacific grant is
+ *  smaller (model/facilities.ts). */
+const RESERVE_WEEKS_203 = 5
+const reserveWeeks = () => (R2.tightBooks203 ? RESERVE_WEEKS_203 : RESERVE_WEEKS)
 
 /** A shortfall against that cushion is planned to be made up over this many
  *  ledger weeks: one season. */
@@ -265,7 +272,7 @@ export function aiPayRate(state: GameState, club: Club, room?: number): number {
   const r = room ?? aiWageRooms(state, club).get(club.id) ?? 0
   const bill = club.players.reduce((s, id) => s + (state.players[id]?.wage ?? 0), 0)
   if (bill <= 0) return 1
-  const afford = r + Math.min(0, club.balance - RESERVE_WEEKS * bill) / REPAY_WEEKS
+  const afford = r + Math.min(0, club.balance - reserveWeeks() * bill) / REPAY_WEEKS
   // squared, because only the deals that come up this year can move the
   // bill: a club fifteen per cent over its means has to offer about a
   // quarter under the scale on those to close the gap in a contract cycle
@@ -286,7 +293,7 @@ export function aiCanCarry(state: GameState, club: Club, wage: number, room?: nu
   if (isMyClub(state, club.id) || club.balance <= 0) return false
   const r = room ?? aiWageRooms(state, club).get(club.id) ?? 0
   const bill = club.players.reduce((s, id) => s + (state.players[id]?.wage ?? 0), 0) + wage
-  return r + Math.min(0, club.balance - RESERVE_WEEKS * bill) / REPAY_WEEKS >= bill
+  return r + Math.min(0, club.balance - reserveWeeks() * bill) / REPAY_WEEKS >= bill
 }
 
 /**
@@ -370,6 +377,7 @@ const DEBT_FLOOR_WEEKS = 20
 // cent): see COMMERCIAL_PER_REP. Swept on four worlds over fourteen seasons.
 const SURPLUS_WEEKS = 16
 const REINVEST_SHARE = 0.5
+const SURPLUS_WEEKS_203 = 13
 
 interface AiLedger {
   gate: number
@@ -519,7 +527,7 @@ export function aiBoardsReinvest(state: GameState): void {
   for (const club of Object.values(state.clubs)) {
     if (isMyClub(state, club.id)) continue
     const wages = aiWeek(state, club, index).wages
-    const keep = wages * SURPLUS_WEEKS
+    const keep = wages * (R2.tightBooks203 ? SURPLUS_WEEKS_203 : SURPLUS_WEEKS)
     if (wages <= 0 || club.balance <= keep) continue
     club.balance -= Math.round((club.balance - keep) * REINVEST_SHARE)
   }
