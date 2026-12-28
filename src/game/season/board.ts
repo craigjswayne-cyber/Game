@@ -3,6 +3,7 @@
 // season.ts, which re-exports the public parts.
 import { proBlocksMoney } from '../prochallenge'
 import { capBill } from '../cap'
+import { R2 } from '../release2'
 import { SEASON_WEEKS } from '../model'
 import type { FacilityId, Fixture, GameState } from '../model'
 import { offerResult, offerRun } from '../records'
@@ -385,6 +386,11 @@ export function requestWages(state: GameState): string {
 
 /** board confidence a week at a title favourite for a sheet the manager never claimed */
 const ABSENT_SHEET = 1.1
+/** release2 absentBoss203: the same, doubled. 2.0.3's economy left the absent
+ *  manager's Bath in crisis 13 seasons in 72, under the one in four
+ *  scripts/autopilotprobe.ts asks of a title favourite. Only an unclaimed
+ *  sheet is charged, so a manager who names his own side loses nothing. */
+const ABSENT_SHEET_203 = 2.2
 export function boardReaction(state: GameState, fx: Fixture, delegated = false) {
   const club = state.clubs[state.userClubId]
   const isHome = fx.homeId === club.id
@@ -479,7 +485,7 @@ export function boardReaction(state: GameState, fx: Fixture, delegated = false) 
   // board is patient, untouched (0 of 36, worst 26).
   if (!delegated && club.tactic.userPicked !== true) {
     const giant = clamp((boardPatience(club.rep) - 1) / 0.9, 0, 1)
-    if (giant > 0) club.boardConfidence = clamp(club.boardConfidence - ABSENT_SHEET * giant, 0, 100)
+    if (giant > 0) club.boardConfidence = clamp(club.boardConfidence - (R2.absentBoss203 ? ABSENT_SHEET_203 : ABSENT_SHEET) * giant, 0, 100)
   }
 
   // The dressing room keeps its own book, and it is slower to move than the
