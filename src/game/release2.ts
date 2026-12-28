@@ -279,10 +279,23 @@
  *                  shown with its reasons on his profile; selection and country
  *                  move his match day a little (confidence.ts). Moves results.
  *                  Off: nothing written or read.
- *   lastYear203    a man in the final year of his contract costs a fifth less,
+ *   lastYear203    a man in the final year of his contract costs 15% less,
  *                  not the quarter of 1.9.13 (transferRules.ts): the 2.0 world
  *                  left too many better men affordable. Moves results.
  *                  Off: a quarter, as 2.0.2.
+ *   tightBooks203  AI boards keep five weeks of wages in the bank, not twelve,
+ *                  spend dead money over twelve weeks, not sixteen, and the
+ *                  Pacific union grant is halved (aiecon.ts,
+ *                  model/facilities.ts): some clubs run short of money again,
+ *                  so there are men to buy from them. Moves results.
+ *                  Off: 2.0.2's.
+ *   starGrowth203  from 84 rating a summer's growth rounds down (rollover/
+ *                  ageing.ts), so fewer men pass 85 over a long career. Moves
+ *                  results. Off: 2.0.2's.
+ *   absentBoss203  a big club's board takes a team sheet left to the assistant
+ *                  twice as hard (season/board.ts). Nothing changes for a
+ *                  manager who names his own side. Moves results.
+ *                  Off: 2.0.2's.
  *   socialFeed     invented writers and supporters post about what happened in
  *                  the save (social.ts), a tab in the press room. Words only.
  *                  Off: no tab, and no debut noted on a player.
@@ -353,6 +366,9 @@ export interface Release2 {
   campLoad202: boolean
   confidence: boolean
   lastYear203: boolean
+  tightBooks203: boolean
+  starGrowth203: boolean
+  absentBoss203: boolean
   socialFeed: boolean
 }
 
@@ -409,7 +425,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: true,
     matchFix202: true,
     finalWarn203: true,
-    writingFix203: true, campLoad202: true, confidence: true, lastYear203: true, socialFeed: true,
+    writingFix203: true, campLoad202: true, confidence: true, lastYear203: true, tightBooks203: true, starGrowth203: true, absentBoss203: true, socialFeed: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -450,7 +466,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false, confidence: false, lastYear203: false, socialFeed: false,
+    writingFix203: false, campLoad202: false, confidence: false, lastYear203: false, tightBooks203: false, starGrowth203: false, absentBoss203: false, socialFeed: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -491,7 +507,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false, confidence: false, lastYear203: false, socialFeed: false,
+    writingFix203: false, campLoad202: false, confidence: false, lastYear203: false, tightBooks203: false, starGrowth203: false, absentBoss203: false, socialFeed: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -532,7 +548,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: true,
     matchFix202: true,
     finalWarn203: true,
-    writingFix203: true, campLoad202: true, confidence: true, lastYear203: true, socialFeed: true,
+    writingFix203: true, campLoad202: true, confidence: true, lastYear203: true, tightBooks203: true, starGrowth203: true, absentBoss203: true, socialFeed: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -573,7 +589,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false, confidence: false, lastYear203: false, socialFeed: false,
+    writingFix203: false, campLoad202: false, confidence: false, lastYear203: false, tightBooks203: false, starGrowth203: false, absentBoss203: false, socialFeed: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

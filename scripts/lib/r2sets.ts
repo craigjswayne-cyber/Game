@@ -20,7 +20,7 @@ export const FIX_202_OFF: Partial<Release2> = { matchFix202: false }
 export const FIX_203_OFF: Partial<Release2> = { finalWarn203: false, writingFix203: false }
 
 /** 2.0.3's confidence (form, selection and call-ups on match day) */
-export const CONF_203_OFF: Partial<Release2> = { confidence: false, socialFeed: false, lastYear203: false }
+export const CONF_203_OFF: Partial<Release2> = { confidence: false, socialFeed: false, lastYear203: false, tightBooks203: false, starGrowth203: false, absentBoss203: false }
 
 /** every switch added to step 3 on 16 Dec that moves a result: the audit's
  *  simulation fixes, the goal-line siege and the press room's facts (MAJ-1,

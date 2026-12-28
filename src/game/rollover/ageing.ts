@@ -12,6 +12,7 @@ import { isMyClub, BASE_YEAR, careerRows, emptyStats, fmtMoney, type GameState, 
 import { clubSurnames, regenName, worldNames } from '../nations'
 import { clamp, mulberry32, type Rng } from '../rng'
 import { activePlan } from '../season/training'
+import { R2 } from '../release2'
 
 /** The minutes term's centring, so the young pros' growth mean is unmoved
  *  (valuationprobe holds it). */
@@ -131,6 +132,10 @@ export function agePlayers(state: GameState, rng: Rng, rooms?: Map<string, numbe
       // generated prospect ran at full pace through the 80s: ten seasons took
       // the world from 30 men rated 90+ to over 150 and the best 200 two and a
       // half points higher, younger every year. No new draw: a rounding.
+      // release2 starGrowth203: from 84 the same damping rounds down, so a
+      // three-point summer is one point, not two. Fifteen seasons on, the men
+      // rated 85+ sat at the edge of their band (scripts/releasesim.ts).
+      : R2.starGrowth203 && p.ca >= 84 ? Math.max(1, Math.floor(base * 0.65))
       : p.ca >= 83 ? Math.max(1, Math.round(base * 0.65))
       : base
     // the dev factor scales the roll; the fraction is settled by a second

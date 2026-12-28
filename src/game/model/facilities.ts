@@ -384,6 +384,8 @@ const COMPANY_BACKING = 55_000
 const COMPANY_FLOOR = 750_000
 /** the Pacific unions' weekly grant (release2 pacificMoney), paid like COMPANY_BACKING */
 const UNION_GRANT = 40_000
+/** release2 tightBooks203 (aiecon.ts): the grant no longer covers everything */
+const UNION_GRANT_203 = 20_000
 
 /** the leagues whose small grounds draw the solidarity share (weeklyCentral) */
 const SOLIDARITY = ['prem', 'top14', 'urc']
@@ -442,7 +444,7 @@ export function weeklyCentral(club: Club): number {
   // competition the national unions hold the players' contracts and fund the
   // franchises centrally. So, like Japan's company cheque, a union grant while
   // the club's balance is low; it stops once the club is on its feet.
-  const union = R2.pacificMoney && club.leagueId === 'srp' && club.balance < COMPANY_FLOOR ? UNION_GRANT : 0
+  const union = R2.pacificMoney && club.leagueId === 'srp' && club.balance < COMPANY_FLOOR ? (R2.tightBooks203 ? UNION_GRANT_203 : UNION_GRANT) : 0
   return Math.round(commercial + missingSeats * perSeat + shortSeason + company + union)
 }
 
