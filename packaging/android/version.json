@@ -123,12 +123,13 @@
     "87 IS 2.0.2 (26 Dec 2026): international camp training load, new player help, a final warning before a sacking over results, academy cap warning, fixes to match laws, saves, purchases, screens and all six languages.",
     "88 IS 2.0.3 (27 Dec 2026): confidence, the social feed, queued substitutions, squad tools, more match stats, play-time reporting and screen fixes.",
     "89 IS 2.0.3 rebuilt (28 Dec 2026): 88 may have been uploaded from main; adds the balance changes.",
+    "90 IS 2.0.3 with the last balance fixes and the highlight passing fix (29 Dec 2026): 89 may have been uploaded.",
     "versionName comes from the root package.json.",
     "billingLibrary is the Play Billing Library version PhaseBilling.java is",
     "written against. Play refuses anything below 8.0.0 (learned 4 Sep 2026).",
     "reviewLibrary is the Play In-App Review library behind PhaseBilling.review() (1.9.3)."
   ],
-  "versionCode": 89,
+  "versionCode": 90,
   "billingLibrary": "8.0.0",
   "reviewLibrary": "2.0.2"
 }

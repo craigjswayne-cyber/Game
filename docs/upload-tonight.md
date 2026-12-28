@@ -5,7 +5,7 @@ A build from `main` is missing tonight's last fixes and shows 2.0.2 on the title
 
 ## Version numbers
 
-Android is now **code 89** on this branch, so it cannot clash with any 88 you uploaded before.
+Android is now **code 90** on this branch, so it cannot clash with any 88 or 89 you built before.
 Do not release a build made from `main` or one with code 88. For Apple, keep version 2.0.3 and use
 a **Build** number higher than any you have uploaded. If you already pressed Submit on an older
 build, remove the version from review first.
@@ -31,7 +31,7 @@ The last line must show **2.0.3**.
     ./scaffold.sh
     npx cap open android
 
-Near the end, Terminal must say **versionCode 89**.
+Near the end, Terminal must say **versionCode 90**.
 
 1. In Android Studio, wait until the bar at the bottom stops moving.
 2. Build, Generate Signed App Bundle / APK, Android App Bundle, Next.
