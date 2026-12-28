@@ -385,7 +385,7 @@ const COMPANY_FLOOR = 750_000
 /** the Pacific unions' weekly grant (release2 pacificMoney), paid like COMPANY_BACKING */
 const UNION_GRANT = 40_000
 /** release2 tightBooks203 (aiecon.ts): the grant no longer covers everything */
-const UNION_GRANT_203 = 22_000
+const UNION_GRANT_203 = 20_000
 
 /** the leagues whose small grounds draw the solidarity share (weeklyCentral) */
 const SOLIDARITY = ['prem', 'top14', 'urc']

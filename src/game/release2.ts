@@ -279,13 +279,13 @@
  *                  shown with its reasons on his profile; selection and country
  *                  move his match day a little (confidence.ts). Moves results.
  *                  Off: nothing written or read.
- *   lastYear203    a man in the final year of his contract costs a fifth less,
+ *   lastYear203    a man in the final year of his contract costs 15% less,
  *                  not the quarter of 1.9.13 (transferRules.ts): the 2.0 world
  *                  left too many better men affordable. Moves results.
  *                  Off: a quarter, as 2.0.2.
  *   tightBooks203  AI boards keep five weeks of wages in the bank, not twelve,
- *                  spend dead money over thirteen weeks, not sixteen, and the
- *                  Pacific union grant is smaller (aiecon.ts,
+ *                  spend dead money over fourteen weeks, not sixteen, and the
+ *                  Pacific union grant is halved (aiecon.ts,
  *                  model/facilities.ts): some clubs run short of money again,
  *                  so there are men to buy from them. Moves results.
  *                  Off: 2.0.2's.
