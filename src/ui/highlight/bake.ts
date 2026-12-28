@@ -934,17 +934,26 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
       }
     } else if (strikeS === scorer) finishRun(scorer)
     else {
-      // the break, and the scorer in support takes the last pass
-      phases.push({ k: 'run', to: { x: 0, y: 0 }, who: strikeS, line: -1, end: 'feed', dur: 0.45, tackler: -1, ctrl: { x: 7, y: 0 }, across: 0.6 })
+      // the scorer in support takes the last pass. (2.0.3, a player: a man
+      // clean through, nobody in front, passed anyway.) Where the scorer is
+      // already behind him he gives it after a stride and the scorer makes the
+      // break; only where the scorer has to catch up does he carry on first,
+      // or the pass would go forward.
+      const end = tr!.ball[tr!.ball.length - 1][0] + 0.6
+      const s0 = posAt(strikeS, end) ?? trackStart(strikeS), s1 = posAt(scorer, end) ?? trackStart(scorer)
+      const behind = !!s0 && !!s1 && (s0.x - s1.x) * d > 0.5
+      phases.push({ k: 'run', to: { x: 0, y: 0 }, who: strikeS, line: -1, end: 'feed', dur: 0.45, tackler: -1, ctrl: { x: behind ? 2 : 7, y: 0 }, across: behind ? 0.2 : 0.6 })
       phases.push({ k: 'pass', who: scorer, dur: 0 })
       finishRun(scorer)
     }
   } else {
     phases.push({ k: 'dig', q: last, dur: 0.35 })
     if (c.style === 'overlap' || c.style === 'move') {
-      // three passes along the line: 9 to the first receiver, two more, and the
-      // last man is outside his marker
-      for (const s of [10, 12, 13, 15, 11, 14].filter(s => s !== scorer).slice(0, 2)) feed(s)
+      // along the line and only ever outwards: the men fed are the ones inside
+      // the scorer. (2.0.3, a player: it went out to 12 and then back in to a
+      // forward or the 10.) A scorer inside them all takes it off the ruck.
+      const OUT: Record<number, number> = { 10: 1, 12: 2, 13: 3, 15: 4, 11: 5, 14: 5 }
+      for (const s of [10, 12, 13].filter(s => OUT[s] < (OUT[scorer] ?? 0)).slice(0, 2)) feed(s)
       phases.push({ k: 'pass', who: scorer, dur: 0 })
       finishRun(scorer)
     } else if (c.style === 'chip') {
