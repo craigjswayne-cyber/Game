@@ -284,7 +284,7 @@
  *                  left too many better men affordable. Moves results.
  *                  Off: a quarter, as 2.0.2.
  *   tightBooks203  AI boards keep five weeks of wages in the bank, not twelve,
- *                  spend dead money over fourteen weeks, not sixteen, and the
+ *                  spend dead money over twelve weeks, not sixteen, and the
  *                  Pacific union grant is halved (aiecon.ts,
  *                  model/facilities.ts): some clubs run short of money again,
  *                  so there are men to buy from them. Moves results.

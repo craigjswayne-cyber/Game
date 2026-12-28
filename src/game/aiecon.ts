@@ -377,7 +377,7 @@ const DEBT_FLOOR_WEEKS = 20
 // cent): see COMMERCIAL_PER_REP. Swept on four worlds over fourteen seasons.
 const SURPLUS_WEEKS = 16
 const REINVEST_SHARE = 0.5
-const SURPLUS_WEEKS_203 = 14
+const SURPLUS_WEEKS_203 = 12
 
 interface AiLedger {
   gate: number
