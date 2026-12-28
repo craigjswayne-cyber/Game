@@ -54,7 +54,9 @@ export function freeDeal(state: GameState, p: Player): boolean {
 /** Asking price for a player from his current club's perspective. */
 /** What a club asks for a man in the final year of his contract, as a share
  *  of what it would ask otherwise (1.9.13). */
-export const CONTRACT_END_F = 0.8
+export const CONTRACT_END_F = 0.75
+/** and with release2 lastYear203 (2.0.3) */
+export const CONTRACT_END_F_203 = 0.8
 
 export function askingPrice(state: GameState, p: Player): number {
   const club = p.clubId ? state.clubs[p.clubId] : null
@@ -93,8 +95,9 @@ export function askingPrice(state: GameState, p: Player): number {
   // doubled the share of better men a club could afford (28% to 56%), which is
   // the challenge going; a quarter off kept it at 34%, the leagues no further
   // apart (spread drift 0.86 to 0.00) and the titles still changing hands.
-  // 2.0.3: the 2.0 world read 36 to 37% at a quarter off; a fifth off now.
-  if (p.contractEnds <= state.season) f *= CONTRACT_END_F
+  // 2.0.3: the 2.0 world read 36 to 37% at a quarter off; a fifth off now
+  // (release2 lastYear203).
+  if (p.contractEnds <= state.season) f *= R2.lastYear203 ? CONTRACT_END_F_203 : CONTRACT_END_F
   return Math.round((p.value * f) / 10_000) * 10_000
 }
 

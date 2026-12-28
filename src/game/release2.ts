@@ -279,6 +279,10 @@
  *                  shown with its reasons on his profile; selection and country
  *                  move his match day a little (confidence.ts). Moves results.
  *                  Off: nothing written or read.
+ *   lastYear203    a man in the final year of his contract costs a fifth less,
+ *                  not the quarter of 1.9.13 (transferRules.ts): the 2.0 world
+ *                  left too many better men affordable. Moves results.
+ *                  Off: a quarter, as 2.0.2.
  *   socialFeed     invented writers and supporters post about what happened in
  *                  the save (social.ts), a tab in the press room. Words only.
  *                  Off: no tab, and no debut noted on a player.
@@ -348,6 +352,7 @@ export interface Release2 {
   writingFix203: boolean
   campLoad202: boolean
   confidence: boolean
+  lastYear203: boolean
   socialFeed: boolean
 }
 
@@ -404,7 +409,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: true,
     matchFix202: true,
     finalWarn203: true,
-    writingFix203: true, campLoad202: true, confidence: true, socialFeed: true,
+    writingFix203: true, campLoad202: true, confidence: true, lastYear203: true, socialFeed: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -445,7 +450,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false, confidence: false, socialFeed: false,
+    writingFix203: false, campLoad202: false, confidence: false, lastYear203: false, socialFeed: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -486,7 +491,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false, confidence: false, socialFeed: false,
+    writingFix203: false, campLoad202: false, confidence: false, lastYear203: false, socialFeed: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -527,7 +532,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: true,
     matchFix202: true,
     finalWarn203: true,
-    writingFix203: true, campLoad202: true, confidence: true, socialFeed: true,
+    writingFix203: true, campLoad202: true, confidence: true, lastYear203: true, socialFeed: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -568,7 +573,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false, campLoad202: false, confidence: false, socialFeed: false,
+    writingFix203: false, campLoad202: false, confidence: false, lastYear203: false, socialFeed: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS
