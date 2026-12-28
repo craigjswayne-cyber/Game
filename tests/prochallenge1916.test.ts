@@ -47,10 +47,10 @@ const freeAgents = (g: GameState) => Object.values(g.players).filter(p => p.club
 const has = (g: GameState, pid: number) => g.clubs[g.userClubId].players.includes(pid)
 const PRO_ACADEMY = () => t('reply.proAcademy')
 const PRO_NOFUNDS = () => t('reply.proNoFunds')
-const toNextSeason = (g: GameState) => {
+const toNextSeason = (g: GameState, hold?: (g: GameState) => void) => {
   const s = g.season
   let prev = clone(g), guard = 0
-  while (g.season === s && guard++ < 80) { if (g.week >= 40) prev = clone(g); processWeekAndAdvance(g) }
+  while (g.season === s && guard++ < 80) { hold?.(g); if (g.week >= 40) prev = clone(g); processWeekAndAdvance(g) }
   return prev
 }
 const finishSeason = (g: GameState) => { const s = g.season; let guard = 0; while (g.season === s && guard++ < 80) processWeekAndAdvance(g) }
@@ -244,7 +244,12 @@ describe('Shoestring: "Half the transfer budget every summer and no extra wage r
   it('every summer: the new budget is half the board\'s allowance, wage room is nil again, and the verdict feeds the run', () => {
     const g = started('shoestring'); g.boardGrace = 999_999
     for (let summer = 1; summer <= 2; summer++) {
-      const pre = toNextSeason(g)
+      // THE CAREER HAS TO OUTLAST BOTH SUMMERS (2.0.3). boardGrace does not
+      // cover the season-end review (boardreview.ts), and a sacked manager has
+      // no challenge to halve anything. A balance change re-dealt this seed's
+      // second season and he was sacked in it, so the board is held content.
+      const pre = toNextSeason(g, x => { x.clubs[uid].boardConfidence = 100 })
+      expect(g.unemployed, `summer ${summer}: still in the job`).toBeFalsy()
       // the same summer under the other no-board-money rule, which does not halve
       const twin = clone(pre); twin.proChallenge = { ...twin.proChallenge!, id: 'firesale' }
       finishSeason(twin)
