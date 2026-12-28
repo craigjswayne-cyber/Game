@@ -1,20 +1,14 @@
-# 2.0.3 upload, 27 December
+# 2.0.3 upload
 
 Wait for the go from Claude before you start. Build from `release/2.0.3-rc`, **not** `main`.
 A build from `main` is missing tonight's last fixes and shows 2.0.2 on the title screen.
 
-## If you already uploaded a build made from `main`
+## Version numbers
 
-Do not release it. Follow the steps below with these two changes.
-
-* **Google Play:** code 88 is used up, even if you never released it. After step 1, run:
-
-      cd ~/Game/packaging/android
-      sed -i '' 's/"versionCode": 88,/"versionCode": 89,/' version.json
-
-  Then step 2 must say **89**. If 88 is waiting for review or already live, carry on: 89 replaces it.
-* **Apple:** keep version 2.0.3 and give the new build a higher **Build** number. On the 2.0.3
-  page, pick the new build. If you already pressed Submit, first remove the version from review.
+Android is now **code 89** on this branch, so it cannot clash with any 88 you uploaded before.
+Do not release a build made from `main` or one with code 88. For Apple, keep version 2.0.3 and use
+a **Build** number higher than any you have uploaded. If you already pressed Submit on an older
+build, remove the version from review first.
 
 ## 1. Get the code (Terminal on your Mac)
 
@@ -37,7 +31,7 @@ The last line must show **2.0.3**.
     ./scaffold.sh
     npx cap open android
 
-Near the end, Terminal must say **versionCode 88** (or 89, see above).
+Near the end, Terminal must say **versionCode 89**.
 
 1. In Android Studio, wait until the bar at the bottom stops moving.
 2. Build, Generate Signed App Bundle / APK, Android App Bundle, Next.
